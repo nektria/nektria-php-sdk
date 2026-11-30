@@ -7392,12 +7392,12 @@
       "source": {
         "type": "git",
         "url": "https://github.com/PHP-CS-Fixer/PHP-CS-Fixer.git",
-        "reference": "81f2254af444362710f5a2e781689b4d848ebd2d"
+        "reference": "5f1cea3f8aa91d2b772bda8f0bc571d14822f108"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/PHP-CS-Fixer/PHP-CS-Fixer/zipball/81f2254af444362710f5a2e781689b4d848ebd2d",
-        "reference": "81f2254af444362710f5a2e781689b4d848ebd2d",
+        "url": "https://api.github.com/repos/PHP-CS-Fixer/PHP-CS-Fixer/zipball/5f1cea3f8aa91d2b772bda8f0bc571d14822f108",
+        "reference": "5f1cea3f8aa91d2b772bda8f0bc571d14822f108",
         "shasum": ""
       },
       "require": {
@@ -7489,8 +7489,8 @@
           "type": "github"
         }
       ],
-      "time": "2026-11-27T12:01:33+00:00",
-      "published-time": "2026-11-27T12:01:41+00:00"
+      "time": "2026-11-30T13:42:07+00:00",
+      "published-time": "2026-11-30T13:42:14+00:00"
     },
     {
       "name": "myclabs/deep-copy",

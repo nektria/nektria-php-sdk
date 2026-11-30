@@ -759,105 +759,119 @@ readonly class PostmanController extends Controller
                 continue;
             }
 
-            if (str_contains($line, '->requestData->hasField')) {
+            if (
+                str_contains($line, '->requestData->hasField')) {
                 continue;
             }
 
             $optional = false;
+            $pagination = false;
             $matches = [];
-            if (str_contains($line, '->getFile')) {
+            if (str_contains($line, '->retrievePagination')) {
                 $optional = true;
-                $pattern = '/get(\w+)\((\'|")([^\'"]+)\2/';
-            } elseif (str_contains($line, '->retrieveFile')) {
-                $pattern = '/retrieve(\w+)\((\'|")([^\'"]+)\2/';
-            } elseif (str_contains($line, '->requestData->retrieve')) {
-                $pattern = '/requestData->retrieve(\w+)\((\'|")([^\'"]+)\2/';
-            } else {
-                $optional = true;
-                $pattern = '/requestData->get(\w+)\((\'|")([^\'"]+)\2/';
-            }
-            preg_match($pattern, $line, $matches);
-
-            if (count($matches) === 0) {
-                throw new RuntimeException();
-            }
-            $found = true;
-            $type = $matches[1];
-            $name = $matches[3];
-
-            $sample = match ($type) {
-                'Address' => [
-                    'addressLine1' => 'string',
-                    'addressLine2' => 'string',
-                    'city' => 'string',
-                    'countryCode' => 'string',
-                    'elevator' => true,
-                    'latitude' => 0.1,
-                    'longitude' => 0.2,
-                    'postalCode' => 'string',
-                ],
-                'File' => [],
-                'Array' => [],
-                'Bool' => true,
-                'Clock', 'ClockAsLocal', 'LocalClock', 'ClockFromLocal' => (string) $defaultNow,
-                'ClockTz' => $defaultNow->iso8601String(),
-                'Date', 'LocalDate' => $defaultNow->dateString(),
-                'Float' => 1.2,
-                'Id' => '9baff5ad-db09-4fc0-b876-948b44e4158a',
-                'IdsCSV' => 'ID_1,ID_2,...,ID_N',
-                'Int' => 1,
-                'Length' => [],
-                'String' => 'string',
-                'StringArray' => ['string'],
-                'IntArray' => [1],
-                'Metadata' => [],
-                default => '?',
-            };
-
-            if (str_contains($name, 'startTime')) {
-                $sample = (string) $defaultStartTime;
-            } elseif (str_contains($name, 'endTime')) {
-                $sample = (string) $defaultEndTime;
+                $pagination = true;
             }
 
-            if ($sample === '?') {
-                throw new RuntimeException($type);
-            }
-
-            $parts = array_reverse(explode('.', $name));
-            $partsLen = count($parts);
-
-            foreach ($parts as $i => $iValue) {
-                $part = $iValue;
-                if ($i === ($partsLen - 1)) {
-                    if ($optional) {
-                        $body["-{$part}"] = $sample;
-                    } else {
-                        $body[$part] = $sample;
-                    }
-
-                    break;
-                }
-
-                if (str_contains($part, '$')) {
-                    $sample = [$sample];
+            if (!$pagination) {
+                if (str_contains($line, '->getFile')) {
+                    $optional = true;
+                    $pattern = '/get(\w+)\((\'|")([^\'"]+)\2/';
+                } elseif (str_contains($line, '->retrieveFile')) {
+                    $pattern = '/retrieve(\w+)\((\'|")([^\'"]+)\2/';
+                } elseif (str_contains($line, '->requestData->retrieve')) {
+                    $pattern = '/requestData->retrieve(\w+)\((\'|")([^\'"]+)\2/';
                 } else {
-                    $remain = '';
-                    for ($j = $i + 1; $j < $partsLen; ++$j) {
-                        $remain .= $parts[$j];
-                    }
-
-                    $mix = [];
-                    if ($remain !== '') {
-                        $mix = $hash[$remain] ?? [];
-                    }
-
-                    $mix[$part] = $sample;
-                    $sample = $mix;
-                    ksort($sample);
-
-                    $hash[$remain] = $sample;
+                    $optional = true;
+                    $pattern = '/requestData->get(\w+)\((\'|")([^\'"]+)\2/';
                 }
+
+                preg_match($pattern, $line, $matches);
+
+                if (count($matches) === 0) {
+                    throw new RuntimeException();
+                }
+                $found = true;
+                $type = $matches[1];
+                $name = $matches[3];
+
+                $sample = match ($type) {
+                    'Address' => [
+                        'addressLine1' => 'string',
+                        'addressLine2' => 'string',
+                        'city' => 'string',
+                        'countryCode' => 'string',
+                        'elevator' => true,
+                        'latitude' => 0.1,
+                        'longitude' => 0.2,
+                        'postalCode' => 'string',
+                    ],
+                    'File' => [],
+                    'Array' => [],
+                    'Bool' => true,
+                    'Clock', 'ClockAsLocal', 'LocalClock', 'ClockFromLocal' => (string) $defaultNow,
+                    'ClockTz' => $defaultNow->iso8601String(),
+                    'Date', 'LocalDate' => $defaultNow->dateString(),
+                    'Float' => 1.2,
+                    'Id' => '9baff5ad-db09-4fc0-b876-948b44e4158a',
+                    'IdsCSV' => 'ID_1,ID_2,...,ID_N',
+                    'Int' => 1,
+                    'Length' => [],
+                    'String' => 'string',
+                    'StringArray' => ['string'],
+                    'IntArray' => [1],
+                    'Metadata' => [],
+                    default => '?',
+                };
+
+                if (str_contains($name, 'startTime')) {
+                    $sample = (string) $defaultStartTime;
+                } elseif (str_contains($name, 'endTime')) {
+                    $sample = (string) $defaultEndTime;
+                }
+
+                if ($sample === '?') {
+                    throw new RuntimeException($type);
+                }
+
+                $parts = array_reverse(explode('.', $name));
+                $partsLen = count($parts);
+
+                foreach ($parts as $i => $iValue) {
+                    $part = $iValue;
+                    if ($i === ($partsLen - 1)) {
+                        if ($optional) {
+                            $body["-{$part}"] = $sample;
+                        } else {
+                            $body[$part] = $sample;
+                        }
+
+                        break;
+                    }
+
+                    if (str_contains($part, '$')) {
+                        $sample = [$sample];
+                    } else {
+                        $remain = '';
+                        for ($j = $i + 1; $j < $partsLen; ++$j) {
+                            $remain .= $parts[$j];
+                        }
+
+                        $mix = [];
+                        if ($remain !== '') {
+                            $mix = $hash[$remain] ?? [];
+                        }
+
+                        $mix[$part] = $sample;
+                        $sample = $mix;
+                        ksort($sample);
+
+                        $hash[$remain] = $sample;
+                    }
+                }
+            } else {
+                $found = true;
+                $body['maxResults'] = 100;
+                $body['page'] = 1;
             }
         }
 

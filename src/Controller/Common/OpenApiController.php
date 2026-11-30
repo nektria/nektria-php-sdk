@@ -16,8 +16,8 @@ readonly class OpenApiController extends Controller
     #[Route(method: 'GET')]
     public function getOpenApiDocumentation(string $projectDir): BinaryFileResponse
     {
-        $context = $this->requestData->getInt('context');
-        $type = $this->requestData->getInt('type');
+        $context = $this->requestData->getString('context');
+        $type = $this->requestData->getString('type');
 
         $file = "{$projectDir}/public/{$type}.{$context}.yaml";
 
