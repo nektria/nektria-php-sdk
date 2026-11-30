@@ -16,18 +16,17 @@ readonly class OpenApiController extends Controller
     #[Route(method: 'GET')]
     public function getOpenApiDocumentation(string $projectDir): BinaryFileResponse
     {
-        $private = $this->requestData->getInt('private') === 1;
-        $file = "{$projectDir}/openapi.yaml";
-        if ($private) {
-            $file = "{$projectDir}/openapi.private.yaml";
-        }
+        $context = $this->requestData->getInt('context');
+        $type = $this->requestData->getInt('type');
+
+        $file = "{$projectDir}/public/{$type}.{$context}.yaml";
 
         if (!file_exists($file)) {
             throw new ResourceNotFoundException('Documentation', null);
         }
 
         $response = new BinaryFileResponse($file);
-        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'openapi.yaml');
+        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, "{$type}.{$context}.yaml");
 
         return $response;
     }
