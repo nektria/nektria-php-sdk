@@ -10,6 +10,7 @@ use PHPUnit\Framework\ExpectationFailedException;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
+use function count;
 use function gettype;
 use function in_array;
 use function is_array;
@@ -38,6 +39,25 @@ class TestCase extends WebTestCase
     private array $inits = [];
 
     private static bool $onBootExecuted = false;
+
+    public function getTestName(): string
+    {
+        $key = '';
+        $traces = debug_backtrace();
+        foreach ($traces as $trace) {
+            if (strncmp($trace['function'], 'test', 4) === 0) {
+                $key = ($trace['class'] ?? '') . '::' . $trace['function'];
+
+                break;
+            }
+        }
+
+        if ($key === '') {
+            throw new NektriaException('Test function starting with "test" has not been found.');
+        }
+
+        return str_replace(['::', '\\'], ['__', '_'], $key);
+    }
 
     /**
      * @param mixed[] $expected
@@ -70,6 +90,7 @@ class TestCase extends WebTestCase
         self::assertJsonTypeInternal([
             'list[]' => $expected,
         ], $target, '');
+        self::assertGreaterThan(0, count($target['list']));
     }
 
     /**
@@ -96,6 +117,7 @@ class TestCase extends WebTestCase
                 'totalPages' => 'int',
             ],
         ], $target, '');
+        self::assertGreaterThan(0, count($target['list']));
     }
 
     protected function boot(): void
@@ -121,25 +143,6 @@ class TestCase extends WebTestCase
                 }
             }
         }
-    }
-
-    public function getTestName(): string
-    {
-        $key = '';
-        $traces = debug_backtrace();
-        foreach ($traces as $trace) {
-            if (strncmp($trace['function'], 'test', 4) === 0) {
-                $key = ($trace['class'] ?? '') . '::' . $trace['function'];
-
-                break;
-            }
-        }
-
-        if ($key === '') {
-            throw new NektriaException('Test function starting with "test" has not been found.');
-        }
-
-        return str_replace(['::', '\\'], ['__', '_'], $key);
     }
 
     protected function init(): void
