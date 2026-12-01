@@ -97,16 +97,7 @@ class TestCase extends WebTestCase
      * @param mixed[] $expected
      * @param mixed[] $target
      */
-    protected static function assertJsonType(array $expected, array $target): void
-    {
-        self::assertJsonTypeInternal($expected, $target, '');
-    }
-
-    /**
-     * @param mixed[] $expected
-     * @param mixed[] $target
-     */
-    protected static function assertJsonpaginationType(array $expected, array $target): void
+    protected static function assertJsonPaginationType(array $expected, array $target): void
     {
         self::assertJsonTypeInternal([
             'list[]' => $expected,
@@ -118,6 +109,15 @@ class TestCase extends WebTestCase
             ],
         ], $target, '');
         self::assertGreaterThan(0, count($target['list']));
+    }
+
+    /**
+     * @param mixed[] $expected
+     * @param mixed[] $target
+     */
+    protected static function assertJsonType(array $expected, array $target): void
+    {
+        self::assertJsonTypeInternal($expected, $target, '');
     }
 
     protected function boot(): void
