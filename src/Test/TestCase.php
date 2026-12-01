@@ -102,10 +102,10 @@ class TestCase extends WebTestCase
         self::assertJsonTypeInternal([
             'list[]' => $expected,
             'info' => [
-                'page' => 'int',
-                'pageSize' => 'int',
-                'totalItems' => 'int',
-                'totalPages' => 'int',
+                'page' => 'integer',
+                'pageSize' => 'integer',
+                'totalItems' => 'integer',
+                'totalPages' => 'integer',
             ],
         ], $target, '');
         self::assertGreaterThan(0, count($target['list']));
