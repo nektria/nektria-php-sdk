@@ -707,6 +707,18 @@ readonly class YieldmanagerClient extends AbstractService
         );
     }
 
+    public function saveWarehouseDailyInfo(string $warehouseId, LocalClock $date, ?bool $dayOff, ?int $maxOrders): void
+    {
+        $this->requestClient()->put(
+            "{$this->yieldmanagerHost}/api/bo/warehouses/{$warehouseId}/daily-infos/{$date->dateString()}",
+            data: [
+                'dayOff' => $dayOff,
+                'maxOrders' => $maxOrders,
+            ],
+            headers: $this->getHeaders(),
+        )->json();
+    }
+
     public function saveWarehouseDailyInfoDayOff(
         string $warehouseId,
         LocalClock $date,

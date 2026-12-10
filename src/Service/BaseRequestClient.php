@@ -108,13 +108,14 @@ readonly class BaseRequestClient extends AbstractService
             }
 
             $returnResponse = new RequestResponse(
-                $method,
-                $url,
-                $status,
-                '',
-                $headers,
-                $respHeaders,
-                $cookies,
+                method: $method,
+                url: $url,
+                status: $status,
+                responseTime: 0,
+                body: '',
+                requestHeaders: $headers,
+                responseHeaders: $respHeaders,
+                cookies: $cookies,
             );
 
             $end = (microtime(true) - $start) * 1000;
@@ -417,15 +418,14 @@ readonly class BaseRequestClient extends AbstractService
 
             $response = new RequestResponse(
                 'POST',
-                $url,
-                $status,
-                $content,
-                $headers,
-                $respHeaders,
-                $cookies,
+                url: $url,
+                status: $status,
+                responseTime: (microtime(true) - $start) * 1000,
+                body: $content,
+                requestHeaders: $headers,
+                responseHeaders: $respHeaders,
+                cookies: $cookies,
             );
-
-            (microtime(true) - $start) * 1000;
         } catch (Throwable $e) {
             throw NektriaException::extend($e);
         }
@@ -544,13 +544,14 @@ readonly class BaseRequestClient extends AbstractService
             $respHeaders = $response->getHeaders(false);
 
             $response = new RequestResponse(
-                'POST',
-                $url,
-                $status,
-                $content,
-                $headers,
-                $respHeaders,
-                $cookies,
+                method: 'POST',
+                url: $url,
+                status: $status,
+                responseTime: 0,
+                body: $content,
+                requestHeaders: $headers,
+                responseHeaders: $respHeaders,
+                cookies: $cookies,
             );
         } catch (Throwable $e) {
             throw NektriaException::extend($e);
@@ -667,17 +668,19 @@ readonly class BaseRequestClient extends AbstractService
                 }
             }
 
+            $end = (microtime(true) - $start) * 1000;
+
             $response = new RequestResponse(
-                $method,
-                $url,
-                $status,
-                $content,
-                $headers,
-                $respHeaders,
-                $cookies,
+                method: $method,
+                url: $url,
+                status: $status,
+                responseTime: $end,
+                body: $content,
+                requestHeaders: $headers,
+                responseHeaders: $respHeaders,
+                cookies: $cookies,
             );
 
-            $end = (microtime(true) - $start) * 1000;
         } catch (Throwable $e) {
             throw NektriaException::extend($e);
         }

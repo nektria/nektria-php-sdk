@@ -18,6 +18,7 @@ readonly class RequestResponse
         public string $method,
         public string $url,
         public int $status,
+        public float $responseTime,
         public string $body,
         public array $requestHeaders,
         public array $responseHeaders,
