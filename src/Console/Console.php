@@ -13,6 +13,7 @@ use Nektria\Infrastructure\SecurityServiceInterface;
 use Nektria\Message\Command as CommandMessage;
 use Nektria\Message\Query;
 use Nektria\Service\AlertService;
+use Nektria\Service\LogService;
 use Nektria\Service\OutputService;
 use Nektria\Util\Console\OutputFormatterStyle;
 use RuntimeException;
@@ -72,6 +73,14 @@ abstract class Console extends BaseCommand
         $alertService = $this->container()->get(AlertService::class);
 
         return $alertService;
+    }
+
+    protected function logService(): LogService
+    {
+        /** @var LogService $logService */
+        $logService = $this->container()->get(LogService::class);
+
+        return $logService;
     }
 
     protected function beep(): void
@@ -222,10 +231,39 @@ abstract class Console extends BaseCommand
         $output->getFormatter()->setStyle('white5', new OutputFormatterStyle('white', null, ['blink']));
         $output->getFormatter()->setStyle('white6', new OutputFormatterStyle('white', null, ['reverse']));
 
+        $start = microtime(true);
+
         try {
             $this->play();
+            $end = microtime(true);
+
+            $this->logService()->info([
+                'httpRequest' => [
+                    'requestMethod' => 'COMMAND',
+                    'requestUrl' => $this->getName(),
+                    'status' => 200,
+                    'latency' => $end - $start,
+                ],
+                'body' => [
+                    'args' => $_SERVER['argv'],
+                ],
+            ], $this->getName() ?? '');
         } catch (Throwable $e) {
+            $end = microtime(true);
+            $error = NektriaException::extend($e);
             $isSilent = $e instanceof NektriaException && $e->convertToAlert;
+
+            $this->logService()->error([
+                'httpRequest' => [
+                    'requestMethod' => 'COMMAND',
+                    'requestUrl' => $this->getName(),
+                    'status' => $error->status,
+                    'latency' => $end - $start,
+                ],
+                'body' => [
+                    'args' => $_SERVER['argv'],
+                ],
+            ], $this->getName() ?? '');
 
             if (!$isSilent) {
                 try {

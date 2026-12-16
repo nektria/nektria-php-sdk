@@ -8,6 +8,7 @@ use Nektria\Dto\Clock;
 use RuntimeException;
 use Throwable;
 
+use function array_map;
 use function is_bool;
 
 /**
