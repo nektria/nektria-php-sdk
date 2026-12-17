@@ -205,7 +205,40 @@ abstract class MessageListener implements EventSubscriberInterface
             $this->cleanMemory();
 
             gc_collect_cycles();
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            $transportStamp = $event->getEnvelope()->last(TransportNamesStamp::class);
+
+            $message = $event->getEnvelope()->getMessage();
+            $class = $message::class;
+            $exchangeName = '?';
+            $exchangeStamp = $event->getEnvelope()->last(DoctrineReceivedStamp::class);
+            if ($exchangeStamp !== null) {
+                $exchangeName = $exchangeStamp->getId();
+            }
+            $transport = null;
+            if ($transportStamp !== null) {
+                $transport = $transportStamp->getTransportNames()[0];
+            }
+            $messageClass = StringUtil::className($message);
+
+            $this->logService->exception(
+                exception: $e,
+                extra: [
+                    'context' => 'messenger2',
+                    'role' => $this->contextService->context(),
+                    'code' => $this->normalizeClass($class),
+                    'messageReceivedAt' => $this->messageStartedAt,
+                    'messageCompletedAt' => $this->messageCompletedAt,
+                    'queue' => $exchangeName,
+                    'transport' => $transport,
+                    'httpRequest' => [
+                        'requestUrl' => "/{$messageClass}/???",
+                        'requestMethod' => 'QUEUE',
+                        'status' => 500,
+                        'latency' => max(0.001, round(microtime(true) - $this->executionTime, 3)) . 's',
+                    ],
+                ],
+            );
         }
     }
 
