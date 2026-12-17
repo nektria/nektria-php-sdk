@@ -115,18 +115,6 @@ abstract class MessageListener implements EventSubscriberInterface
             }
 
             $originalException = $exception->throwable;
-            if (
-                $originalException instanceof DriverException
-                || $originalException instanceof ConnectionException
-            ) {
-                exit(1);
-            }
-
-            $exchangeName = '?';
-            $exchangeStamp = $event->getEnvelope()->last(DoctrineReceivedStamp::class);
-            if ($exchangeStamp !== null) {
-                $exchangeName = $exchangeStamp->getId();
-            }
 
             if (isset($data['user']['email'])) {
                 $data['user']['email'] = '******';
@@ -142,6 +130,12 @@ abstract class MessageListener implements EventSubscriberInterface
 
             if (isset($data['oldUser']['dniNie'])) {
                 $data['user']['dniNie'] = '******';
+            }
+
+            $exchangeName = '?';
+            $exchangeStamp = $event->getEnvelope()->last(DoctrineReceivedStamp::class);
+            if ($exchangeStamp !== null) {
+                $exchangeName = $exchangeStamp->getId();
             }
 
             $this->logService->temporalLogs();
@@ -164,6 +158,13 @@ abstract class MessageListener implements EventSubscriberInterface
                     ],
                 ],
             );
+
+            if (
+                $originalException instanceof DriverException
+                || $originalException instanceof ConnectionException
+            ) {
+                exit(1);
+            }
 
             $tenantName = $this->securityService->currentUser()?->tenant->name ?? 'none';
 
