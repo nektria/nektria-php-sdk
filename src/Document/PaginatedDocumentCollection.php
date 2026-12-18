@@ -23,6 +23,16 @@ readonly class PaginatedDocumentCollection extends Document
         parent::__construct();
     }
 
+    public function isFirstPage(): bool
+    {
+        return $this->page === 1;
+    }
+
+    public function isLastPage(): bool
+    {
+        return $this->page * $this->pageSize >= $this->totalItems;
+    }
+
     protected function transformToArray(?ContextService $context): array
     {
         $data = $this->items->transformToArray($context);
