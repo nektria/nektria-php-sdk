@@ -130,8 +130,8 @@ readonly class LogService extends AbstractService
                     ...[
                         'app' => $this->contextService->project(),
                         'env' => $this->contextService->env(),
-                        'tenant' => $user->tenant->alias ?? 'none',
-                        'tenantName' => $user->tenant->id ?? 'none',
+                        'tenantName' => $user->tenant->alias ?? 'none',
+                        'tenant' => $user->tenant->id ?? 'none',
                         'auth' => $user->id ?? 'none',
                         'apiVersion' => $this->contextService->apiVersion,
                     ],

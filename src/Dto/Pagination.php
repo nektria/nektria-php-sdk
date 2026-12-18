@@ -14,4 +14,14 @@ readonly class Pagination
     ) {
         Validate::pagination($this->page, $this->maxResults);
     }
+
+    public function next(): self
+    {
+        return new self($this->page + 1, $this->maxResults);
+    }
+
+    public function previous(): self
+    {
+        return new self($this->page - 1, $this->maxResults);
+    }
 }

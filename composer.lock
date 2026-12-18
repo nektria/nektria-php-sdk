@@ -7396,12 +7396,12 @@
       "source": {
         "type": "git",
         "url": "https://github.com/PHP-CS-Fixer/PHP-CS-Fixer.git",
-        "reference": "b8884709c436c6e5ac40a000edea12e445f5867f"
+        "reference": "22762a734d91c2d2fe47925b1dfdfc72ecc9fb7f"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/PHP-CS-Fixer/PHP-CS-Fixer/zipball/b8884709c436c6e5ac40a000edea12e445f5867f",
-        "reference": "b8884709c436c6e5ac40a000edea12e445f5867f",
+        "url": "https://api.github.com/repos/PHP-CS-Fixer/PHP-CS-Fixer/zipball/22762a734d91c2d2fe47925b1dfdfc72ecc9fb7f",
+        "reference": "22762a734d91c2d2fe47925b1dfdfc72ecc9fb7f",
         "shasum": ""
       },
       "require": {
@@ -7493,8 +7493,8 @@
           "type": "github"
         }
       ],
-      "time": "2026-12-17T18:13:36+00:00",
-      "published-time": "2026-12-17T18:13:43+00:00"
+      "time": "2026-12-17T21:44:45+00:00",
+      "published-time": "2026-12-17T21:44:51+00:00"
     },
     {
       "name": "nikic/php-parser",
@@ -9154,12 +9154,12 @@
       "source": {
         "type": "git",
         "url": "https://github.com/Roave/SecurityAdvisories.git",
-        "reference": "eccde294a92ccf69be481ca87ef404a117856ca3"
+        "reference": "f7d2669d2d02b94249f2a51756800cbaa43d5818"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Roave/SecurityAdvisories/zipball/eccde294a92ccf69be481ca87ef404a117856ca3",
-        "reference": "eccde294a92ccf69be481ca87ef404a117856ca3",
+        "url": "https://api.github.com/repos/Roave/SecurityAdvisories/zipball/f7d2669d2d02b94249f2a51756800cbaa43d5818",
+        "reference": "f7d2669d2d02b94249f2a51756800cbaa43d5818",
         "shasum": ""
       },
       "conflict": {
@@ -9625,7 +9625,7 @@
         "islandora/islandora": ">=2,<2.4.1",
         "itzbund/gsb-core": ">=5.5,<5.8.3|>=5.9.0.0-beta1,<5.9.0.0-beta27|>=5.9.0.0-RC1,<5.9.0.0-RC27",
         "ivankristianto/phpwhois": "<=4.3",
-        "j0k3r/graby": "<=2.5",
+        "j0k3r/graby": "<2.5.2",
         "j0k3r/httplug-ssrf-plugin": "<=3.0.1",
         "jackalope/jackalope-doctrine-dbal": "<1.7.4",
         "jambagecom/div2007": "<0.10.2",
@@ -9889,7 +9889,7 @@
         "phanan/koel": "<=9.7",
         "pheditor/pheditor": "<2.0.8",
         "phenx/php-svg-lib": "<0.5.2",
-        "php": "<8.2.36|>=8.3,<8.3.37|>=8.4,<8.4.28|>=8.5,<8.5.13",
+        "php": "<8.2.37|>=8.3,<8.3.38|>=8.4,<8.4.29|>=8.5,<8.5.14|>=8.6,<8.6.1",
         "php-censor/php-censor": "<2.0.13|>=2.1,<2.1.5",
         "php-mod/curl": "<2.3.2",
         "php-standard-library/h2": ">=6.1,<6.1.2|>=6.2,<6.2.1",
@@ -10440,8 +10440,8 @@
           "type": "tidelift"
         }
       ],
-      "time": "2026-12-17T17:05:25+00:00",
-      "published-time": "2026-12-17T17:05:31+00:00"
+      "time": "2026-12-17T21:49:47+00:00",
+      "published-time": "2026-12-17T21:49:52+00:00"
     },
     {
       "name": "sebastian/cli-parser",
