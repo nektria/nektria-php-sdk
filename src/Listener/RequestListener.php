@@ -45,7 +45,7 @@ abstract class RequestListener extends BaseRequestListener
         $route = $request->attributes->get('_route') ?? '';
         $apiKey = $this->readApiKey($request);
 
-        if (str_starts_with($route, 'app_private_') || $request->headers->has('Authorization')) {
+        if (str_starts_with($route, 'app_private_')) {
             $authorization = $request->headers->get('Authorization');
             $tenantId = $request->attributes->get('tenantId') ?? '';
 
@@ -146,7 +146,19 @@ abstract class RequestListener extends BaseRequestListener
 
     protected function readApiKey(Request $request): string
     {
-        if ($request->headers->has('X-Authorization')) {
+        if ($request->headers->has('Authorization')) {
+            $authorization = $request->headers->get('Authorization');
+            if (
+                $authorization === null
+                || !str_starts_with($authorization, 'Bearer ')
+            ) {
+                throw new InvalidAuthorizationException();
+            }
+
+            $token = substr($authorization, 7);
+
+            return $token;
+        } elseif ($request->headers->has('X-Authorization')) {
             $header = 'X-Authorization';
         } elseif ($request->headers->has('X-Api-Id')) {
             $header = 'X-Api-Id';
