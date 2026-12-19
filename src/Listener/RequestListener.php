@@ -45,7 +45,7 @@ abstract class RequestListener extends BaseRequestListener
         $route = $request->attributes->get('_route') ?? '';
         $apiKey = $this->readApiKey($request);
 
-        if (str_starts_with($route, 'app_private_')) {
+        if (str_starts_with($route, 'app_private_') || $request->headers->has('Authorization')) {
             $authorization = $request->headers->get('Authorization');
             $tenantId = $request->attributes->get('tenantId') ?? '';
 
