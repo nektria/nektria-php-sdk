@@ -26,6 +26,8 @@ use const PHP_INT_MAX;
 #[Route('/postman')]
 readonly class PostmanController extends Controller
 {
+    private const string SAMPLE_ID = '9baff5ad-db09-4fc0-b876-948b44e4158a';
+
     #[Route(method: 'GET')]
     public function getPostmanDocumentation(ContextService $contextService): BinaryFileResponse
     {
@@ -821,15 +823,16 @@ readonly class PostmanController extends Controller
                     'Coordinates' => ['latitude' => 0.1, 'longitude' => 0.2],
                     'Date', 'LocalDate' => $defaultNow->dateString(),
                     'Float', 'NaturalFloat', 'PositiveFloat' => 1.2,
-                    'Id' => '9baff5ad-db09-4fc0-b876-948b44e4158a',
+                    'Id' => self::SAMPLE_ID,
+                    'IdArray' => [self::SAMPLE_ID],
                     'IdsCSV' => 'ID_1,ID_2,...,ID_N',
-                    'Int', 'NaturalInteger', 'PositiveInteger' => 1,
+                    'Int', 'NaturalInt', 'PositiveInt' => 1,
                     'Latitude' => 0.1,
                     'Length' => [],
                     'LimitedString' => $this->limitedStringSample($line),
                     'Longitude' => 0.2,
                     'String', 'NonEmptyString' => 'string',
-                    'StringArray' => ['string'],
+                    'StringArray', 'NonEmptyStringArray' => ['string'],
                     'IntArray' => [1],
                     'Metadata' => [],
                     default => '?',

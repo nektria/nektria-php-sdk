@@ -176,6 +176,9 @@ readonly class Controller
         return $this->userService->retrieveCurrentUser()->tenant;
     }
 
+    /**
+     * @return uuid
+     */
     protected function retrieveTenantId(): string
     {
         return $this->retrieveUser()->tenantId;

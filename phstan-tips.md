@@ -374,14 +374,14 @@ En [ArrayDataFetcher](src/Util/ArrayDataFetcher.php), `get…` devuelve `null` s
 |---|---|---|---|
 | `getNonEmptyString` | `retrieveNonEmptyString` | `non-empty-string` | Queda texto tras normalizar los espacios. Se admite `'0'`. |
 | `getLimitedString` | `retrieveLimitedString` | `string<2, 10>` para los límites `2, 10` | Mínimo y máximo incluidos, en caracteres UTF-8. |
-| `getPositiveInteger` | `retrievePositiveInteger` | `positive-int` | Entero mayor que 0. |
-| `getNaturalInteger` | `retrieveNaturalInteger` | `non-negative-int` | Entero mayor o igual que 0. |
+| `getPositiveInt` | `retrievePositiveInt` | `positive-int` | Entero mayor que 0. |
+| `getNaturalInt` | `retrieveNaturalInt` | `non-negative-int` | Entero mayor o igual que 0. |
 | `getPositiveFloat` | `retrievePositiveFloat` | `positive-float` | Decimal finito mayor que 0. |
 | `getNaturalFloat` | `retrieveNaturalFloat` | `non-negative-float` | Decimal finito mayor o igual que 0. |
 | `getLatitude` | `retrieveLatitude` | `latitude` | De −90 a 90 grados, ambos incluidos. |
 | `getLongitude` | `retrieveLongitude` | `longitude` | De −180 a 180 grados, ambos incluidos. |
 
-Los métodos `get…` añaden `|null` al tipo de la tabla. Para un campo `?int` como `weight`, usa `getNaturalInteger('weight')`. Los lectores numéricos admiten los formatos de `getInt()` y `getFloat()`, incluidas las cadenas numéricas de la URL.
+Los métodos `get…` añaden `|null` al tipo de la tabla. Para un campo `?int` como `weight`, usa `getNaturalInt('weight')`. Los lectores numéricos admiten los formatos de `getInt()` y `getFloat()`, incluidas las cadenas numéricas de la URL.
 
 ```php
 use Nektria\Util\ArrayDataFetcher;
@@ -389,7 +389,7 @@ use Nektria\Util\ArrayDataFetcher;
 $data = new ArrayDataFetcher(['name' => ' día ', 'weight' => '0', 'price' => '2.5']);
 
 $name = $data->retrieveLimitedString('name', 3, 3); // 'día', string<3, 3>
-$weight = $data->getNaturalInteger('weight');       // 0, non-negative-int|null
+$weight = $data->getNaturalInt('weight');           // 0, non-negative-int|null
 $price = $data->retrievePositiveFloat('price');     // 2.5, positive-float
 ```
 
@@ -423,7 +423,7 @@ function readOrder(ArrayDataFetcher $data): NewSaveOrder
     return new NewSaveOrder(
         orderNumber: $data->retrieveNonEmptyString('orderNumber'),
         area: $data->getNonEmptyString('area'),
-        weight: $data->getNaturalInteger('weight'),
+        weight: $data->getNaturalInt('weight'),
         shiftId: $data->getId('shiftId'),
     );
 }

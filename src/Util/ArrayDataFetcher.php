@@ -391,7 +391,7 @@ readonly class ArrayDataFetcher
     }
 
     /** @return non-negative-int|null */
-    public function getNaturalInteger(string $field): ?int
+    public function getNaturalInt(string $field): ?int
     {
         $value = $this->getInt($field);
         if ($value !== null && $value < 0) {
@@ -440,7 +440,7 @@ readonly class ArrayDataFetcher
     }
 
     /** @return positive-int|null */
-    public function getPositiveInteger(string $field): ?int
+    public function getPositiveInt(string $field): ?int
     {
         $value = $this->getInt($field);
         if ($value !== null && $value <= 0) {
@@ -735,9 +735,9 @@ readonly class ArrayDataFetcher
     }
 
     /** @return non-negative-int */
-    public function retrieveNaturalInteger(string $field): int
+    public function retrieveNaturalInt(string $field): int
     {
-        return $this->getNaturalInteger($field) ?? throw new MissingRequestParamException($field);
+        return $this->getNaturalInt($field) ?? throw new MissingRequestParamException($field);
     }
 
     /** @return non-empty-string */
@@ -767,9 +767,9 @@ readonly class ArrayDataFetcher
     }
 
     /** @return positive-int */
-    public function retrievePositiveInteger(string $field): int
+    public function retrievePositiveInt(string $field): int
     {
-        return $this->getPositiveInteger($field) ?? throw new MissingRequestParamException($field);
+        return $this->getPositiveInt($field) ?? throw new MissingRequestParamException($field);
     }
 
     public function retrieveString(string $field): string
