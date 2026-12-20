@@ -57,6 +57,7 @@ readonly class ValidateOpt
 
     // Strings
 
+    /** @phpstan-assert latitude|null $value */
     public static function latitude(?float $value): void
     {
         if ($value !== null) {
@@ -78,6 +79,7 @@ readonly class ValidateOpt
         }
     }
 
+    /** @phpstan-assert longitude|null $value */
     public static function longitude(?float $value): void
     {
         if ($value !== null) {
@@ -109,6 +111,7 @@ readonly class ValidateOpt
         }
     }
 
+    /** @phpstan-assert non-negative-int|non-negative-float|null $number */
     public static function naturalNumber(int | float | null $number): void
     {
         if ($number !== null) {
@@ -116,6 +119,7 @@ readonly class ValidateOpt
         }
     }
 
+    /** @phpstan-assert non-empty-string|null $value */
     public static function notEmpty(?string $value): void
     {
         if ($value !== null) {

@@ -19,6 +19,9 @@ use Throwable;
 
 use function count;
 use function is_array;
+use function is_string;
+
+use const PHP_INT_MAX;
 
 #[Route('/postman')]
 readonly class PostmanController extends Controller
@@ -740,6 +743,12 @@ readonly class PostmanController extends Controller
         foreach ($lines as $line) {
             $line = $previousLine . StringUtil::trim($line);
             $previousLine = '';
+            // A comma can separate the field and the two limits across multiple lines.
+            if (preg_match('/->(?:get|retrieve)LimitedString\([^)]*$/', $line) === 1) {
+                $previousLine = $line;
+
+                continue;
+            }
             if (
                 !str_ends_with($line, ',')
                 && !str_ends_with($line, ';')
@@ -778,11 +787,10 @@ readonly class PostmanController extends Controller
                     $pattern = '/get(\w+)\((\'|")([^\'"]+)\2/';
                 } elseif (str_contains($line, '->retrieveFile')) {
                     $pattern = '/retrieve(\w+)\((\'|")([^\'"]+)\2/';
-                } elseif (str_contains($line, '->requestData->retrieve')) {
-                    $pattern = '/requestData->retrieve(\w+)\((\'|")([^\'"]+)\2/';
                 } else {
-                    $optional = true;
-                    $pattern = '/requestData->get(\w+)\((\'|")([^\'"]+)\2/';
+                    $optional = !str_contains($line, '->requestData->retrieve');
+                    $prefix = $optional ? 'get' : 'retrieve';
+                    $pattern = '/requestData->' . $prefix . '(\w+)\(\s*(?:[^()]*?\bfield:\s*)?(\'|")([^\'"]+)\2/';
                 }
 
                 preg_match($pattern, $line, $matches);
@@ -799,7 +807,7 @@ readonly class PostmanController extends Controller
                         'addressLine1' => 'string',
                         'addressLine2' => 'string',
                         'city' => 'string',
-                        'countryCode' => 'string',
+                        'countryCode' => 'ES',
                         'elevator' => true,
                         'latitude' => 0.1,
                         'longitude' => 0.2,
@@ -810,23 +818,29 @@ readonly class PostmanController extends Controller
                     'Bool' => true,
                     'Clock', 'ClockAsLocal', 'LocalClock', 'ClockFromLocal' => (string) $defaultNow,
                     'ClockTz' => $defaultNow->iso8601String(),
+                    'Coordinates' => ['latitude' => 0.1, 'longitude' => 0.2],
                     'Date', 'LocalDate' => $defaultNow->dateString(),
-                    'Float' => 1.2,
+                    'Float', 'NaturalFloat', 'PositiveFloat' => 1.2,
                     'Id' => '9baff5ad-db09-4fc0-b876-948b44e4158a',
                     'IdsCSV' => 'ID_1,ID_2,...,ID_N',
-                    'Int' => 1,
+                    'Int', 'NaturalInteger', 'PositiveInteger' => 1,
+                    'Latitude' => 0.1,
                     'Length' => [],
-                    'String' => 'string',
+                    'LimitedString' => $this->limitedStringSample($line),
+                    'Longitude' => 0.2,
+                    'String', 'NonEmptyString' => 'string',
                     'StringArray' => ['string'],
                     'IntArray' => [1],
                     'Metadata' => [],
                     default => '?',
                 };
 
-                if (str_contains($name, 'startTime')) {
-                    $sample = (string) $defaultStartTime;
-                } elseif (str_contains($name, 'endTime')) {
-                    $sample = (string) $defaultEndTime;
+                if (is_string($sample) && $type !== 'LimitedString') {
+                    if (str_contains($name, 'startTime')) {
+                        $sample = (string) $defaultStartTime;
+                    } elseif (str_contains($name, 'endTime')) {
+                        $sample = (string) $defaultEndTime;
+                    }
                 }
 
                 if ($sample === '?') {
@@ -882,5 +896,24 @@ readonly class PostmanController extends Controller
         ksort($body);
 
         return $body;
+    }
+
+    private function limitedStringSample(string $line): string
+    {
+        if (preg_match('/->(?:get|retrieve)LimitedString\(([^)]*)\)/', $line, $call) !== 1) {
+            return 'string';
+        }
+
+        $limits = ['minLength' => 0, 'maxLength' => PHP_INT_MAX];
+        foreach (explode(',', $call[1]) as $index => $argument) {
+            if (preg_match('/^\s*(?:(minLength|maxLength):\s*)?(\d+)\s*$/', $argument, $match) !== 1) {
+                continue;
+            }
+
+            $key = $match[1] !== '' ? $match[1] : ($index === 1 ? 'minLength' : 'maxLength');
+            $limits[$key] = (int) $match[2];
+        }
+
+        return str_pad(substr('string', 0, $limits['maxLength']), $limits['minLength'], 'x');
     }
 }

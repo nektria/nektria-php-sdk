@@ -12,6 +12,7 @@ use PHPStan\Analyser\SpecifiedTypes;
 use PHPStan\Analyser\TypeSpecifier;
 use PHPStan\Analyser\TypeSpecifierAwareExtension;
 use PHPStan\Analyser\TypeSpecifierContext;
+use PHPStan\PhpDoc\TypeStringResolver;
 use PHPStan\Reflection\MethodReflection;
 use PHPStan\Type\StaticMethodTypeSpecifyingExtension;
 use PHPStan\Type\Type;
@@ -24,12 +25,15 @@ use function is_string;
 
 use const PHP_INT_MAX;
 
-final class ValidateStringExtension implements StaticMethodTypeSpecifyingExtension, TypeSpecifierAwareExtension
+final class ValidateTypeExtension implements StaticMethodTypeSpecifyingExtension, TypeSpecifierAwareExtension
 {
     private TypeSpecifier $typeSpecifier;
 
     /** @param class-string<Validate|ValidateOpt> $validator */
-    public function __construct(private readonly string $validator) {}
+    public function __construct(
+        private readonly string $validator,
+        private readonly TypeStringResolver $typeStringResolver,
+    ) {}
 
     public function getClass(): string
     {
@@ -43,7 +47,7 @@ final class ValidateStringExtension implements StaticMethodTypeSpecifyingExtensi
     ): bool {
         return $context->null() && in_array(
             $staticMethodReflection->getName(),
-            ['uuid4', 'minLength', 'maxLength', 'regexp'],
+            ['uuid4', 'minLength', 'maxLength', 'regexp', 'greaterThan', 'greaterOrEqualThan'],
             true,
         );
     }
@@ -54,28 +58,31 @@ final class ValidateStringExtension implements StaticMethodTypeSpecifyingExtensi
         Scope $scope,
         TypeSpecifierContext $context,
     ): SpecifiedTypes {
-        $args = $node->getArgs();
-        if (!isset($args[0]) || $args[0]->unpack) {
+        $argument = null;
+        $constraint = null;
+        foreach ($node->getArgs() as $index => $arg) {
+            if ($arg->unpack) {
+                return new SpecifiedTypes();
+            }
+            $key = $arg->name->name ?? $index;
+            if (in_array($key, [0, 'value', 'id', 'number'], true)) {
+                $argument = $arg->value;
+            } elseif (in_array($key, [1, 'length', 'regexp', 'limit'], true)) {
+                $constraint = $arg->value;
+            }
+        }
+        if ($argument === null) {
             return new SpecifiedTypes();
         }
 
         $method = $staticMethodReflection->getName();
-        $argument = $args[0];
         if ($method === 'uuid4') {
             $type = new UuidType();
         } else {
-            if (!isset($args[1]) || $args[1]->unpack) {
+            if ($constraint === null) {
                 return new SpecifiedTypes();
             }
-            // Named arguments may put the pattern or length before the value.
-            if ($args[1]->name?->name === 'value') {
-                $argument = $args[1];
-                $constraint = $args[0];
-            } else {
-                $constraint = $args[1];
-            }
-
-            $type = $this->constraintType($method, $scope->getType($constraint->value));
+            $type = $this->constraintType($method, $scope->getType($argument), $scope->getType($constraint));
             if ($type === null) {
                 return new SpecifiedTypes();
             }
@@ -85,7 +92,7 @@ final class ValidateStringExtension implements StaticMethodTypeSpecifyingExtensi
         }
 
         return $this->typeSpecifier->create(
-            $argument->value,
+            $argument,
             $type,
             TypeSpecifierContext::createTruthy(),
             scope: $scope,
@@ -97,7 +104,7 @@ final class ValidateStringExtension implements StaticMethodTypeSpecifyingExtensi
         $this->typeSpecifier = $typeSpecifier;
     }
 
-    private function constraintType(string $method, Type $constraint): ?ConstrainedStringType
+    private function constraintType(string $method, Type $argument, Type $constraint): ?Type
     {
         $values = $constraint->getConstantScalarValues();
         if (!$constraint->isConstantScalarValue()->yes() || count($values) !== 1) {
@@ -105,6 +112,16 @@ final class ValidateStringExtension implements StaticMethodTypeSpecifyingExtensi
         }
 
         $value = $values[0];
+        if ($method === 'greaterThan' || $method === 'greaterOrEqualThan') {
+            // Validate also accepts strings, where the comparison does not imply a numeric range.
+            if (!$argument->isString()->no() || ($value !== 0 && $value !== 0.0)) {
+                return null;
+            }
+
+            return $this->typeStringResolver->resolve(
+                $method === 'greaterThan' ? 'positive-int|positive-float' : 'non-negative-int|non-negative-float',
+            );
+        }
         if ($method === 'regexp' && is_string($value)) {
             return ConstrainedStringType::regex($value);
         }

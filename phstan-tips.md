@@ -7,7 +7,8 @@ Referencia para **PHPStan 2.4.0** y el SDK PHP de Nektria. Puedes usar estos tip
 | Peso entero que admite cero | `non-negative-int` |
 | Cantidad de al menos una unidad | `positive-int` |
 | Porcentaje entero | `int<0, 100>` |
-| Latitud | `float<-90, 90>` |
+| Latitud | [`latitude`](#coordenadas-en-el-sdk) |
+| Longitud geográfica | [`longitude`](#coordenadas-en-el-sdk) |
 | Número de pedido que admite `'0'` | `non-empty-string` |
 | Nombre de 2 a 10 caracteres | [`string<2, 10>`](#longitud-y-expresiones-regulares) |
 | Dos letras mayúsculas ASCII | [`regex-string<'/^[A-Z]{2}$/D'>`](#longitud-y-expresiones-regulares) |
@@ -344,13 +345,62 @@ function readShiftId(string $value): string
 }
 ```
 
-### Ejemplo aplicado a NewSaveOrder
+## Coordenadas en el SDK
 
-Si el identificador procede de una petición, usa `$data->getId('shiftId')` para validarlo antes de crear el mensaje. El constructor recibe `uuid|null`. Repetir `ValidateOpt::uuid4($shiftId)` en el constructor genera el aviso `staticMethod.alreadyNarrowedType`. La anotación por sí sola no comprueba el valor en tiempo de ejecución.
+La extensión [CoordinateResolver](src/PHPStan/CoordinateResolver.php) interpreta `latitude` como `float<-90, 90>` y `longitude` como `float<-180, 180>`. PHPStan comprueba los rangos, por lo que un valor de 120 grados sirve como longitud y queda fuera del intervalo de la latitud.
 
 ```php
-use Nektria\Util\Validate;
-use Nektria\Util\ValidateOpt;
+use Nektria\Util\ArrayDataFetcher;
+
+/** @return array{latitude, longitude} */
+function readPoint(ArrayDataFetcher $data): array
+{
+    return [
+        $data->retrieveLatitude('point.latitude'),
+        $data->retrieveLongitude('point.longitude'),
+    ];
+}
+```
+
+`getCoordinates('point')` devuelve `array{latitude, longitude}|null`. Si existe el campo, ambas coordenadas son obligatorias. Los lectores de coordenadas admiten el cero. Al construir una dirección, `getAddress()` mantiene la convención del SDK de guardar el par `[0.0, 0.0]` si falta una coordenada o alguna vale cero.
+
+Para valores externos que ya son `float`, `Validate::latitude()` y `Validate::longitude()` comprueban el rango y permiten que PHPStan lo deduzca. Las variantes de `ValidateOpt` admiten `null`. Cuando se crea `Address` directamente, el constructor presupone que los datos ya se han validado.
+
+## Leer y validar campos con ArrayDataFetcher
+
+En [ArrayDataFetcher](src/Util/ArrayDataFetcher.php), `get…` devuelve `null` si falta el campo o su valor es nulo. En ese caso `retrieve…` lanza `MissingRequestParamException`. Ambos rechazan un valor presente que incumpla la restricción con `InvalidRequestParamException` (HTTP 400).
+
+| Opcional | Obligatorio | Tipo PHPStan del valor | Condición |
+|---|---|---|---|
+| `getNonEmptyString` | `retrieveNonEmptyString` | `non-empty-string` | Queda texto tras normalizar los espacios. Se admite `'0'`. |
+| `getLimitedString` | `retrieveLimitedString` | `string<2, 10>` para los límites `2, 10` | Mínimo y máximo incluidos, en caracteres UTF-8. |
+| `getPositiveInteger` | `retrievePositiveInteger` | `positive-int` | Entero mayor que 0. |
+| `getNaturalInteger` | `retrieveNaturalInteger` | `non-negative-int` | Entero mayor o igual que 0. |
+| `getPositiveFloat` | `retrievePositiveFloat` | `positive-float` | Decimal finito mayor que 0. |
+| `getNaturalFloat` | `retrieveNaturalFloat` | `non-negative-float` | Decimal finito mayor o igual que 0. |
+| `getLatitude` | `retrieveLatitude` | `latitude` | De −90 a 90 grados, ambos incluidos. |
+| `getLongitude` | `retrieveLongitude` | `longitude` | De −180 a 180 grados, ambos incluidos. |
+
+Los métodos `get…` añaden `|null` al tipo de la tabla. Para un campo `?int` como `weight`, usa `getNaturalInteger('weight')`. Los lectores numéricos admiten los formatos de `getInt()` y `getFloat()`, incluidas las cadenas numéricas de la URL.
+
+```php
+use Nektria\Util\ArrayDataFetcher;
+
+$data = new ArrayDataFetcher(['name' => ' día ', 'weight' => '0', 'price' => '2.5']);
+
+$name = $data->retrieveLimitedString('name', 3, 3); // 'día', string<3, 3>
+$weight = $data->getNaturalInteger('weight');       // 0, non-negative-int|null
+$price = $data->retrievePositiveFloat('price');     // 2.5, positive-float
+```
+
+En `getLimitedString($field, $minLength, $maxLength)` y `retrieveLimitedString(…)`, los límites deben cumplir `0 <= minLength <= maxLength`. PHPStan conserva los límites conocidos al analizar la llamada y avisa con `nektria.invalidLengthRange` si el mínimo supera al máximo. En ejecución, un rango inválido lanza `InvalidArgumentException`. Con un mínimo de 1 o más, el resultado también sirve como `non-empty-string` una vez descartado `null`.
+
+### Ejemplo aplicado a NewSaveOrder
+
+Valida al leer la petición y declara en el mensaje los tipos que necesita el constructor. Este ejemplo muestra una parte de los campos.
+
+```php
+use Nektria\Util\ArrayDataFetcher;
 
 final readonly class NewSaveOrder
 {
@@ -358,43 +408,28 @@ final readonly class NewSaveOrder
      * @param non-empty-string $orderNumber
      * @param non-empty-string|null $area
      * @param non-negative-int|null $weight
-     * @param non-empty-string|null $shopperCode
      * @param uuid|null $shiftId
      */
     public function __construct(
         public string $orderNumber,
         public ?string $area,
         public ?int $weight,
-        public ?string $shopperCode,
         public ?string $shiftId,
-    ) {
-        Validate::notEmpty($orderNumber);
-        ValidateOpt::notEmpty($area);
-        ValidateOpt::naturalNumber($weight);
-        ValidateOpt::notEmpty($shopperCode);
-    }
+    ) {}
 }
-```
 
-Antes de aplicar `non-negative-int|null` a `productLines`, `warehouseDelayTime`, `transportDelayTime`, `firstSlotDelayTime`, `windowsOpened` o `daysOpened`, confirma que el dominio excluye los negativos. El constructor actual no comprueba esos rangos.
-
-### Cómo validar un entero recibido por la API
-
-En esta versión del SDK, `Validate::notEmpty()` y `Validate::naturalNumber()` comprueban el valor en ejecución. Para que PHPStan deduzca el rango de un entero, puedes usar una condición explícita.
-
-```php
-/** @return non-negative-int|null */
-function readWeight(?int $weight): ?int
+function readOrder(ArrayDataFetcher $data): NewSaveOrder
 {
-    if ($weight !== null && $weight < 0) {
-        throw new \InvalidArgumentException('El peso debe ser mayor o igual que cero.');
-    }
-
-    return $weight;
+    return new NewSaveOrder(
+        orderNumber: $data->retrieveNonEmptyString('orderNumber'),
+        area: $data->getNonEmptyString('area'),
+        weight: $data->getNaturalInteger('weight'),
+        shiftId: $data->getId('shiftId'),
+    );
 }
 ```
 
-Otra opción para futuros validadores del SDK es declarar [`@phpstan-assert`](https://phpstan.org/writing-php-code/narrowing-types#custom-type-checking-functions-and-methods) cuando el método garantice el tipo indicado para todas las entradas aceptadas.
+PHPStan avisa con `staticMethod.alreadyNarrowedType` si repites una validación que ya garantiza el tipo, por ejemplo `ValidateOpt::naturalNumber($order->weight)` o `ValidateOpt::uuid4($order->shiftId)`. También reconoce `notEmpty()`, `minLength()`, `maxLength()` y las comparaciones numéricas `greaterThan()` y `greaterOrEqualThan()` con cero. El PHPDoc por sí solo no valida datos en ejecución.
 
 ## Formatos que necesitan validación adicional
 

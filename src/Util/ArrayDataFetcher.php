@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nektria\Util;
 
+use InvalidArgumentException;
 use Nektria\Dto\Address;
 use Nektria\Dto\Clock;
 use Nektria\Dto\LocalClock;
@@ -16,8 +17,10 @@ use Throwable;
 use function count;
 use function is_array;
 use function is_bool;
-use function is_object;
+use function is_float;
+use function is_int;
 use function is_string;
+use function mb_strlen;
 
 use const PHP_INT_MAX;
 use const PHP_INT_MIN;
@@ -43,8 +46,8 @@ readonly class ArrayDataFetcher
             return null;
         }
 
-        $latitude = $this->getFloat("{$field}.latitude");
-        $longitude = $this->getFloat("{$field}.longitude");
+        $latitude = $this->getLatitude("{$field}.latitude");
+        $longitude = $this->getLongitude("{$field}.longitude");
 
         if (
             $latitude === null
@@ -56,16 +59,13 @@ readonly class ArrayDataFetcher
             $longitude = 0.0;
         }
 
-        Validate::latitude($latitude);
-        Validate::longitude($longitude);
-
         return new Address(
-            addressLine1: $this->retrieveString("{$field}.addressLine1"),
+            addressLine1: $this->retrieveNonEmptyString("{$field}.addressLine1"),
             addressLine2: $this->getString("{$field}.addressLine2") ?? '',
             elevator: $this->getBool("{$field}.elevator") ?? true,
-            postalCode: $this->retrieveString("{$field}.postalCode"),
+            postalCode: $this->retrieveNonEmptyString("{$field}.postalCode"),
             city: $this->retrieveString("{$field}.city"),
-            countryCode: $this->retrieveString("{$field}.countryCode"),
+            countryCode: $this->retrieveLimitedString("{$field}.countryCode", 2, 2),
             latitude: $latitude,
             longitude: $longitude,
         );
@@ -147,14 +147,14 @@ readonly class ArrayDataFetcher
     }
 
     /**
-     * @return float[]|null
+     * @return array{latitude, longitude}|null
      */
     public function getCoordinates(string $field): ?array
     {
         if ($this->hasField($field)) {
             return [
-                $this->retrieveFloat("{$field}.latitude"),
-                $this->retrieveFloat("{$field}.longitude"),
+                $this->retrieveLatitude("{$field}.latitude"),
+                $this->retrieveLongitude("{$field}.longitude"),
             ];
         }
 
@@ -213,19 +213,19 @@ readonly class ArrayDataFetcher
     {
         $value = $this->getValue($field);
 
-        if ($value === null) {
-            return null;
+        if ($value === null || is_int($value)) {
+            return $value;
         }
 
-        if (is_array($value) || is_object($value)) {
+        if (is_float($value) && $value >= PHP_INT_MIN && $value < PHP_INT_MAX && floor($value) === $value) {
+            return (int) $value;
+        }
+
+        if (!is_string($value) || (string) (int) $value !== $value) {
             throw new InvalidRequestParamException($field, 'int');
         }
 
-        if (((string) (int) $value) !== (string) $value) {
-            throw new InvalidRequestParamException($field, 'int');
-        }
-
-        return max(PHP_INT_MIN, min((int) $value, PHP_INT_MAX));
+        return (int) $value;
     }
 
     /**
@@ -244,6 +244,20 @@ readonly class ArrayDataFetcher
         }
 
         return $ret;
+    }
+
+    /** @return latitude|null */
+    public function getLatitude(string $field): ?float
+    {
+        $value = $this->getFloat($field);
+
+        try {
+            ValidateOpt::latitude($value);
+        } catch (InvalidArgumentException) {
+            throw new InvalidRequestParamException($field, 'a latitude between -90 and 90');
+        }
+
+        return $value;
     }
 
     public function getLength(string $field): int
@@ -284,6 +298,26 @@ readonly class ArrayDataFetcher
         return 0;
     }
 
+    /**
+     * @param non-negative-int $minLength
+     * @param non-negative-int $maxLength
+     */
+    public function getLimitedString(string $field, int $minLength, int $maxLength): ?string
+    {
+        self::validateLengthRange($minLength, $maxLength);
+        $value = $this->getString($field);
+        if ($value === null) {
+            return null;
+        }
+
+        $length = mb_strlen($value, 'UTF-8');
+        if ($length < $minLength || $length > $maxLength) {
+            throw new InvalidRequestParamException($field, "a string of {$minLength} to {$maxLength} characters");
+        }
+
+        return $value;
+    }
+
     public function getLocalClock(string $field): ?LocalClock
     {
         $value = $this->getValue($field);
@@ -304,6 +338,20 @@ readonly class ArrayDataFetcher
         return $this->getLocalClock($field);
     }
 
+    /** @return longitude|null */
+    public function getLongitude(string $field): ?float
+    {
+        $value = $this->getFloat($field);
+
+        try {
+            ValidateOpt::longitude($value);
+        } catch (InvalidArgumentException) {
+            throw new InvalidRequestParamException($field, 'a longitude between -180 and 180');
+        }
+
+        return $value;
+    }
+
     public function getMetadata(string $field): ?Metadata
     {
         $value = $this->getArray($field);
@@ -313,6 +361,61 @@ readonly class ArrayDataFetcher
         }
 
         return new Metadata($value);
+    }
+
+    /** @return non-negative-float|null */
+    public function getNaturalFloat(string $field): ?float
+    {
+        $value = $this->getFloat($field);
+        if ($value !== null && (!is_finite($value) || $value < 0.0)) {
+            throw new InvalidRequestParamException($field, 'a non-negative float');
+        }
+
+        return $value;
+    }
+
+    /** @return non-negative-int|null */
+    public function getNaturalInteger(string $field): ?int
+    {
+        $value = $this->getInt($field);
+        if ($value !== null && $value < 0) {
+            throw new InvalidRequestParamException($field, 'a non-negative integer');
+        }
+
+        return $value;
+    }
+
+    /** @return non-empty-string|null */
+    public function getNonEmptyString(string $field): ?string
+    {
+        $value = $this->getString($field);
+        if ($value === '') {
+            throw new InvalidRequestParamException($field, 'a non-empty string');
+        }
+
+        return $value;
+    }
+
+    /** @return positive-float|null */
+    public function getPositiveFloat(string $field): ?float
+    {
+        $value = $this->getFloat($field);
+        if ($value !== null && (!is_finite($value) || $value <= 0.0)) {
+            throw new InvalidRequestParamException($field, 'a positive float');
+        }
+
+        return $value;
+    }
+
+    /** @return positive-int|null */
+    public function getPositiveInteger(string $field): ?int
+    {
+        $value = $this->getInt($field);
+        if ($value !== null && $value <= 0) {
+            throw new InvalidRequestParamException($field, 'a positive integer');
+        }
+
+        return $value;
     }
 
     public function getString(string $field): ?string
@@ -480,6 +583,12 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /** @return latitude */
+    public function retrieveLatitude(string $field): float
+    {
+        return $this->getLatitude($field) ?? throw new MissingRequestParamException($field);
+    }
+
     public function retrieveLength(string $field): int
     {
         $fieldParts = explode('.', $field);
@@ -533,6 +642,15 @@ readonly class ArrayDataFetcher
         return 0;
     }
 
+    /**
+     * @param non-negative-int $minLength
+     * @param non-negative-int $maxLength
+     */
+    public function retrieveLimitedString(string $field, int $minLength, int $maxLength): string
+    {
+        return $this->getLimitedString($field, $minLength, $maxLength) ?? throw new MissingRequestParamException($field);
+    }
+
     public function retrieveLocalClock(string $field): LocalClock
     {
         $value = $this->getLocalClock($field);
@@ -555,6 +673,12 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /** @return longitude */
+    public function retrieveLongitude(string $field): float
+    {
+        return $this->getLongitude($field) ?? throw new MissingRequestParamException($field);
+    }
+
     public function retrieveMetadata(string $field): Metadata
     {
         $value = $this->getMetadata($field);
@@ -566,12 +690,42 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /** @return non-negative-float */
+    public function retrieveNaturalFloat(string $field): float
+    {
+        return $this->getNaturalFloat($field) ?? throw new MissingRequestParamException($field);
+    }
+
+    /** @return non-negative-int */
+    public function retrieveNaturalInteger(string $field): int
+    {
+        return $this->getNaturalInteger($field) ?? throw new MissingRequestParamException($field);
+    }
+
+    /** @return non-empty-string */
+    public function retrieveNonEmptyString(string $field): string
+    {
+        return $this->getNonEmptyString($field) ?? throw new MissingRequestParamException($field);
+    }
+
     public function retrievePagination(): Pagination
     {
         return new Pagination(
             page: $this->getInt('page') ?? 1,
             maxResults: $this->getInt('maxResults') ?? 100,
         );
+    }
+
+    /** @return positive-float */
+    public function retrievePositiveFloat(string $field): float
+    {
+        return $this->getPositiveFloat($field) ?? throw new MissingRequestParamException($field);
+    }
+
+    /** @return positive-int */
+    public function retrievePositiveInteger(string $field): int
+    {
+        return $this->getPositiveInteger($field) ?? throw new MissingRequestParamException($field);
     }
 
     public function retrieveString(string $field): string
@@ -671,5 +825,12 @@ readonly class ArrayDataFetcher
         }
 
         return null;
+    }
+
+    private static function validateLengthRange(int $minLength, int $maxLength): void
+    {
+        if ($minLength < 0 || $maxLength < $minLength) {
+            throw new InvalidArgumentException('Expected 0 <= minLength <= maxLength.');
+        }
     }
 }

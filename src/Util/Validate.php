@@ -15,6 +15,7 @@ use Throwable;
 
 use function count;
 use function in_array;
+use function is_float;
 use function mb_strlen;
 
 use const FILTER_VALIDATE_EMAIL;
@@ -74,6 +75,10 @@ class Validate
         int | float | string $limit,
         ?string $message = null,
     ): void {
+        if (is_float($number) && is_nan($number)) {
+            throw new InvalidArgumentException($message ?? 'Expected a number.');
+        }
+
         $message ??= "Invalid '{$number}', must be greater than {$limit}.";
         if ((string) $number < (string) $limit) {
             throw new InvalidArgumentException($message);
@@ -85,6 +90,10 @@ class Validate
         int | float | string $limit,
         ?string $message = null,
     ): void {
+        if (is_float($number) && is_nan($number)) {
+            throw new InvalidArgumentException($message ?? 'Expected a number.');
+        }
+
         $message ??= "Invalid '{$number}', must be greater than {$limit}.";
         if ((string) $number <= (string) $limit) {
             throw new InvalidArgumentException($message);
@@ -103,10 +112,11 @@ class Validate
         }
     }
 
+    /** @phpstan-assert latitude $value */
     public static function latitude(float $value): void
     {
-        if ($value < -90 || $value > 90) {
-            throw new InvalidArgumentException("Invalid latitude '{$value}'");
+        if (!is_finite($value) || $value < -90.0 || $value > 90.0) {
+            throw new InvalidArgumentException('Expected a latitude between -90 and 90.');
         }
     }
 
@@ -124,10 +134,11 @@ class Validate
         }
     }
 
+    /** @phpstan-assert longitude $value */
     public static function longitude(float $value): void
     {
-        if ($value < -180 || $value > 180) {
-            throw new InvalidArgumentException("Invalid longitude '{$value}'");
+        if (!is_finite($value) || $value < -180.0 || $value > 180.0) {
+            throw new InvalidArgumentException('Expected a longitude between -180 and 180.');
         }
     }
 
@@ -159,13 +170,15 @@ class Validate
         }
     }
 
+    /** @phpstan-assert non-negative-int|non-negative-float $number */
     public static function naturalNumber(int | float $number): void
     {
-        if ($number < 0) {
-            throw new InvalidArgumentException("Invalid positive number '{$number}'.");
+        if ($number < 0 || is_nan($number)) {
+            throw new InvalidArgumentException('Expected a non-negative number.');
         }
     }
 
+    /** @phpstan-assert non-empty-string $value */
     public static function notEmpty(string $value): void
     {
         if ($value === '') {

@@ -42,6 +42,10 @@ rules:
 
 services:
     -
+        class: Nektria\PHPStan\CoordinateResolver
+        tags:
+            - phpstan.phpDoc.typeNodeResolverExtension
+    -
         class: Nektria\PHPStan\UuidResolver
         tags:
             - phpstan.phpDoc.typeNodeResolverExtension
@@ -50,13 +54,18 @@ services:
         tags:
             - phpstan.phpDoc.typeNodeResolverExtension
     -
-        class: Nektria\PHPStan\ValidateStringExtension
+        class: Nektria\PHPStan\LimitedStringExtension
+        tags:
+            - phpstan.broker.dynamicMethodReturnTypeExtension
+            - phpstan.rules.rule
+    -
+        class: Nektria\PHPStan\ValidateTypeExtension
         arguments:
             validator: Nektria\Util\Validate
         tags:
             - phpstan.typeSpecifier.staticMethodTypeSpecifyingExtension
     -
-        class: Nektria\PHPStan\ValidateStringExtension
+        class: Nektria\PHPStan\ValidateTypeExtension
         arguments:
             validator: Nektria\Util\ValidateOpt
         tags:

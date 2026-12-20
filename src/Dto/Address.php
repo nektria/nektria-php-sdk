@@ -7,11 +7,17 @@ namespace Nektria\Dto;
 use Nektria\Document\Document;
 use Nektria\Service\ContextService;
 use Nektria\Util\StringUtil;
-use Nektria\Util\Validate;
 use Symfony\Component\String\Slugger\AsciiSlugger;
 
 readonly class Address extends Document
 {
+    /**
+     * @param non-empty-string $addressLine1
+     * @param non-empty-string $postalCode
+     * @param string<2, 2> $countryCode
+     * @param latitude $latitude
+     * @param longitude $longitude
+     */
     public function __construct(
         public string $addressLine1,
         public string $addressLine2,
@@ -23,13 +29,6 @@ readonly class Address extends Document
         public float $longitude,
     ) {
         parent::__construct();
-        // Validate::notEmpty($this->addressLine1);
-        // Validate::notEmpty($this->postalCode);
-        // Validate::notEmpty($this->city);
-        // Validate::minLength($this->countryCode, 2);
-        // Validate::maxLength($this->countryCode, 2);
-        Validate::latitude($this->latitude);
-        Validate::longitude($this->longitude);
     }
 
     public function hasCoordinates(): bool
@@ -50,10 +49,6 @@ readonly class Address extends Document
 
     public function shortSlug(): string
     {
-        if ($this->addressLine1 === '') {
-            return '';
-        }
-
         $slugger = new AsciiSlugger();
 
         return strtolower($slugger->slug(
@@ -65,10 +60,6 @@ readonly class Address extends Document
 
     public function slug(): string
     {
-        if ($this->addressLine1 === '') {
-            return '';
-        }
-
         $slugger = new AsciiSlugger();
 
         return strtolower($slugger->slug(
@@ -80,14 +71,14 @@ readonly class Address extends Document
 
     /**
      * @return array{
-     *     addressLine1: string,
+     *     addressLine1: non-empty-string,
      *     addressLine2: string,
      *     elevator: bool,
-     *     postalCode: string,
+     *     postalCode: non-empty-string,
      *     city: string,
-     *     countryCode: string,
-     *     latitude: float,
-     *     longitude: float,
+     *     countryCode: string<2, 2>,
+     *     latitude: latitude,
+     *     longitude: longitude,
      * }
      */
     protected function transformToArray(?ContextService $context): array
