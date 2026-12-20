@@ -80,6 +80,9 @@ readonly abstract class MessageHandler
         return $this->userService()->retrieveCurrentUser()->tenant;
     }
 
+    /**
+     * @return uuid
+     */
     protected function tenantId(): string
     {
         return $this->userService()->retrieveCurrentUser()->tenantId;
