@@ -15,7 +15,7 @@ use Throwable;
 
 use function count;
 use function in_array;
-use function strlen;
+use function mb_strlen;
 
 use const FILTER_VALIDATE_EMAIL;
 
@@ -133,7 +133,7 @@ class Validate
 
     public static function maxLength(string $value, int $length): void
     {
-        if (strlen($value) > $length) {
+        if (mb_strlen($value, 'UTF-8') > $length) {
             throw new InvalidArgumentException(
                 "Invalid string '{$value}', must be as maximum {$length} characters long.",
             );
@@ -152,9 +152,9 @@ class Validate
 
     public static function minLength(string $value, int $length): void
     {
-        if (strlen($value) < $length) {
+        if (mb_strlen($value, 'UTF-8') < $length) {
             throw new InvalidArgumentException(
-                "Invalid string '{$value}', must be be at least {$length} characters long.",
+                "Invalid string '{$value}', must be at least {$length} characters long.",
             );
         }
     }
@@ -193,7 +193,7 @@ class Validate
 
     public static function regexp(string $value, string $regexp): void
     {
-        if (preg_match($regexp, $value) === false) {
+        if (preg_match($regexp, $value) !== 1) {
             throw new InvalidArgumentException("Invalid string '{$value}', does not match with '{$regexp}'.");
         }
     }

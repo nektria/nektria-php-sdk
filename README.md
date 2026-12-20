@@ -13,17 +13,17 @@ Php tools used for Nektria PHP software.
 
 rm -Rf /tmp/phpstan/
 
-## PHPStan UUID type
+## PHPStan string types
 
-The SDK enables `uuid` in its own PHPStan configuration. In a consuming project,
-add the following entry to the existing `includes` list in the configuration
-used by PHPStan. If the Docker validation tools pass `-c /scripts/phpstan.neon`,
-add it to that configuration.
+The SDK registers `uuid`, `string<min, max>` and `regex-string<'pattern'>` in
+[phpstan.neon](phpstan.neon). To enable these types in a consuming project,
+copy the service entries for `UuidResolver`, `StringConstraintResolver` and both
+instances of `ValidateStringExtension` into its PHPStan configuration.
 
-```neon
-includes:
-    - '%currentWorkingDirectory%/vendor/nektria/php-sdk/phpstan-uuid.neon'
-```
+Length bounds are inclusive. `Validate::minLength()` and `Validate::maxLength()`
+count UTF-8 code points, so `día` has length 3. `Validate::regexp()` requires a
+successful PCRE match. The corresponding `ValidateOpt` methods also accept `null`.
+See [PHPStan examples](phstan-tips.md#longitud-y-expresiones-regulares) for usage.
 
 The native PHP type stays `string`. The PHPDoc type `uuid` follows
 `Validate::uuid4()` and accepts lowercase UUID v4 strings. Use `uuid|null`

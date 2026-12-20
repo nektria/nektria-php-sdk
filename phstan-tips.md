@@ -9,6 +9,8 @@ Referencia para **PHPStan 2.4.0** y el SDK PHP de Nektria. Puedes usar estos tip
 | Porcentaje entero | `int<0, 100>` |
 | Latitud | `float<-90, 90>` |
 | Número de pedido que admite `'0'` | `non-empty-string` |
+| Nombre de 2 a 10 caracteres | [`string<2, 10>`](#longitud-y-expresiones-regulares) |
+| Dos letras mayúsculas ASCII | [`regex-string<'/^[A-Z]{2}$/D'>`](#longitud-y-expresiones-regulares) |
 | Una o más líneas de pedido | `non-empty-list<OrderLine>` |
 | Identificador opcional de turno | `uuid\|null` con la [extensión del SDK](#uuid-en-el-sdk) |
 
@@ -254,18 +256,66 @@ Puedes especificar la [firma de un invocable](https://phpstan.org/writing-php-co
 
 Más detalles en [genéricos](https://phpstan.org/writing-php-code/phpdoc-types#generics) y [retornos condicionales](https://phpstan.org/writing-php-code/phpdoc-types#conditional-return-types).
 
-## UUID en el SDK
+## Activar los tipos de cadena del SDK
 
-`uuid` es una extensión propia de Nektria. Sigue el formato que acepta [`Validate::uuid4()`](src/Util/Validate.php) para UUID v4 en minúsculas. El SDK ya la registra en [phpstan.neon](phpstan.neon).
+El SDK registra los tres tipos en [phpstan.neon](phpstan.neon). Para activarlos en un microservicio, copia al bloque `services` de su configuración las entradas de `UuidResolver`, `StringConstraintResolver` y las dos de `ValidateStringExtension` (para `Validate` y `ValidateOpt`).
 
-En un microservicio, instala una versión del SDK que incluya [phpstan-uuid.neon](phpstan-uuid.neon) y añade esta entrada al bloque `includes` de la configuración que utiliza PHPStan.
+Si el microservicio incluía un fichero auxiliar de tipos del SDK, elimina esa entrada de `includes`. Si el comando de validación utiliza `-c`, comprueba la ruta que sigue a esa opción.
 
-```neon
-includes:
-    - '%currentWorkingDirectory%/vendor/nektria/php-sdk/phpstan-uuid.neon'
+## Longitud y expresiones regulares
+
+| Tipo del SDK | Valores admitidos |
+|---|---|
+| `string<2, 10>` | Entre 2 y 10 caracteres, ambos incluidos. |
+| `string<3, 3>` | Exactamente 3 caracteres, por ejemplo `'día'`. |
+| `string<min, 10>` | De 0 a 10 caracteres. |
+| `string<2, max>` | Al menos 2 caracteres. |
+| `regex-string<'/^[A-Z]{2}$/D'>` | Dos letras ASCII mayúsculas, por ejemplo `'ES'`. |
+| `regex-string<'/^[0-9]{5}$/D'>\|null` | Cinco dígitos o `null`. Conserva ceros iniciales como en `'08001'`. |
+
+PHPStan y los validadores del SDK miden la longitud con `mb_strlen($value, 'UTF-8')`. Cada punto de código cuenta una vez. Una letra con el acento escrito como carácter separado o un emoji compuesto pueden ocupar varios puntos de código.
+
+Usa un patrón PCRE literal con delimitadores. `preg_match()` busca una coincidencia en cualquier parte del texto. Para exigir que coincida todo el valor, los ejemplos usan `^` y `$` con el modificador `D`, que evita aceptar un salto de línea final. El formato de dos letras también admite `'ZZ'`. Si necesitas un país válido, comprueba además el catálogo de países.
+
+```php
+use Nektria\Util\Validate;
+use Nektria\Util\ValidateOpt;
+
+/** @return string<2, 10> */
+function readName(string $value): string
+{
+    Validate::minLength($value, 2);
+    Validate::maxLength($value, 10);
+
+    return $value;
+}
+
+/** @return regex-string<'/^[A-Z]{2}$/D'>|null */
+function readCountryCode(?string $value): ?string
+{
+    ValidateOpt::regexp($value, '/^[A-Z]{2}$/D');
+
+    return $value;
+}
+
+/**
+ * @param string<2, 10> $name
+ * @param regex-string<'/^[A-Z]{2}$/D'>|null $country
+ */
+function saveArea(string $name, ?string $country): void
+{
+    // ...
+}
+
+saveArea('día', 'ES');
+saveArea(readName('Madrid'), readCountryCode(null));
 ```
 
-Si el comando de validación utiliza `-c`, comprueba la ruta que sigue a esa opción. Un error como `Class App\Message\Order\uuid not found` suele indicar que esa configuración no ha cargado la extensión.
+PHPStan comprueba los literales y los tipos de retorno. Combina `minLength()` y `maxLength()` en cualquier orden. Las variantes de `ValidateOpt` conservan la posibilidad de `null`. Para inferir el tipo, PHPStan necesita conocer los límites o el patrón en el momento del análisis. Usa el mismo patrón en la anotación y en `regexp()`, ya que la extensión no deduce si dos expresiones distintas son equivalentes.
+
+## UUID en el SDK
+
+`uuid` sigue el formato que acepta [`Validate::uuid4()`](src/Util/Validate.php) para UUID v4 en minúsculas. Un error como `Class App\Message\Order\uuid not found` suele indicar que la configuración de PHPStan no ha cargado la extensión.
 
 | Expresión | Tipo que conoce PHPStan con la extensión activa |
 |---|---|
@@ -324,7 +374,7 @@ Antes de aplicar `non-negative-int|null` a `productLines`, `warehouseDelayTime`,
 
 ### Cómo validar un entero recibido por la API
 
-En esta versión del SDK, `Validate::notEmpty()` y `Validate::naturalNumber()` comprueban el valor en ejecución. La extensión de UUID solo enseña a PHPStan a interpretar las llamadas a `uuid4()`. Para que PHPStan deduzca el rango de un entero, puedes usar una condición explícita.
+En esta versión del SDK, `Validate::notEmpty()` y `Validate::naturalNumber()` comprueban el valor en ejecución. Para que PHPStan deduzca el rango de un entero, puedes usar una condición explícita.
 
 ```php
 /** @return non-negative-int|null */
@@ -342,7 +392,7 @@ Otra opción para futuros validadores del SDK es declarar [`@phpstan-assert`](ht
 
 ## Formatos que necesitan validación adicional
 
-PHPStan 2.4.0 no incluye tipos específicos para correo electrónico, URL, IP, fechas, horas, JSON, Base64, códigos de país, códigos postales, teléfonos o cadenas hexadecimales. Tampoco admite `string<2, 10>` para limitar la longitud ni `regex-string<...>` para imponer una expresión regular.
+PHPStan 2.4.0 no incluye tipos específicos para correo electrónico, URL, IP, fechas, horas, JSON, Base64, códigos de país, códigos postales, teléfonos o cadenas hexadecimales. Puedes usar `regex-string` del SDK cuando baste con comprobar el formato mediante un patrón.
 
 Para estos formatos, valida el valor en tiempo de ejecución. Si quieres que PHPStan distinga el resultado de un `string` genérico, puedes implementar un [tipo PHPDoc personalizado](https://phpstan.org/developing-extensions/custom-phpdoc-types) como el [tipo UUID del SDK](src/PHPStan/UuidType.php).
 
