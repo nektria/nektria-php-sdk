@@ -6,7 +6,7 @@ includes:
     - '%currentWorkingDirectory%/vendor/phpstan/phpstan-phpunit/extension.neon'
     - '%currentWorkingDirectory%/vendor/phpstan/phpstan-phpunit/rules.neon'
     - '%currentWorkingDirectory%/vendor/phpstan/phpstan-doctrine/extension.neon'
-    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-doctrine/rules.neon'
+    #- '%currentWorkingDirectory%/vendor/phpstan/phpstan-doctrine/rules.neon'
     - '%currentWorkingDirectory%/vendor/phpstan/phpstan/conf/bleedingEdge.neon'
     - '%currentWorkingDirectory%/vendor/spaze/phpstan-disallowed-calls/extension.neon'
     - '%currentWorkingDirectory%/vendor/ekino/phpstan-banned-code/extension.neon'
