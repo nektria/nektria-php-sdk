@@ -839,9 +839,9 @@ readonly class PostmanController extends Controller
 
                 if (is_string($sample) && $type !== 'LimitedString') {
                     if (str_contains($name, 'startTime')) {
-                        $sample = (string) $defaultStartTime;
+                        $sample = $defaultStartTime->dateTimeString();
                     } elseif (str_contains($name, 'endTime')) {
-                        $sample = (string) $defaultEndTime;
+                        $sample = $defaultEndTime->dateTimeString();
                     }
                 }
 
