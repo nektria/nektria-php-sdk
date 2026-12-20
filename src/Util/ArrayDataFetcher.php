@@ -181,6 +181,7 @@ readonly class ArrayDataFetcher
         return (float) $value;
     }
 
+    /** @return uuid|null */
     public function getId(string $field): ?string
     {
         $val = $this->getString($field);
@@ -431,6 +432,7 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /** @return uuid */
     public function retrieveId(string $field): string
     {
         $value = $this->retrieveString($field);

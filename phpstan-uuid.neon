@@ -1,0 +1,17 @@
+services:
+    -
+        class: Nektria\PHPStan\UuidResolver
+        tags:
+            - phpstan.phpDoc.typeNodeResolverExtension
+    -
+        class: Nektria\PHPStan\ValidateUuidExtension
+        arguments:
+            validator: Nektria\Util\Validate
+        tags:
+            - phpstan.typeSpecifier.staticMethodTypeSpecifyingExtension
+    -
+        class: Nektria\PHPStan\ValidateUuidExtension
+        arguments:
+            validator: Nektria\Util\ValidateOpt
+        tags:
+            - phpstan.typeSpecifier.staticMethodTypeSpecifyingExtension

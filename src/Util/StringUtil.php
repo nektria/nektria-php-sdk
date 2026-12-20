@@ -115,10 +115,11 @@ class StringUtil
         return $result;
     }
 
+    /** @return uuid */
     public static function uuid4(): string
     {
         try {
-            return sprintf(
+            $id = sprintf(
                 '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
                 random_int(0, 0xFFFF),
                 random_int(0, 0xFFFF),
@@ -129,6 +130,9 @@ class StringUtil
                 random_int(0, 0xFFFF),
                 random_int(0, 0xFFFF),
             );
+            Validate::uuid4($id);
+
+            return $id;
         } catch (Throwable $e) {
             throw NektriaException::extend($e);
         }
