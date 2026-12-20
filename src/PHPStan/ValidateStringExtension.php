@@ -84,11 +84,6 @@ final class ValidateStringExtension implements StaticMethodTypeSpecifyingExtensi
             $type = TypeCombinator::addNull($type);
         }
 
-        // Keep runtime checks in messages whose PHPDoc already guarantees the type.
-        if ($type->isSuperTypeOf($scope->getType($argument->value))->yes()) {
-            return new SpecifiedTypes();
-        }
-
         return $this->typeSpecifier->create(
             $argument->value,
             $type,

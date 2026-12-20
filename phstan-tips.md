@@ -346,7 +346,7 @@ function readShiftId(string $value): string
 
 ### Ejemplo aplicado a NewSaveOrder
 
-Este ejemplo reducido muestra cómo declarar las restricciones que ya comprueba el constructor del mensaje. Al incorporar una anotación, revisa también las llamadas que pasan valores de tipo `string` o `int` sin validar.
+Si el identificador procede de una petición, usa `$data->getId('shiftId')` para validarlo antes de crear el mensaje. El constructor recibe `uuid|null`. Repetir `ValidateOpt::uuid4($shiftId)` en el constructor genera el aviso `staticMethod.alreadyNarrowedType`. La anotación por sí sola no comprueba el valor en tiempo de ejecución.
 
 ```php
 use Nektria\Util\Validate;
@@ -372,7 +372,6 @@ final readonly class NewSaveOrder
         ValidateOpt::notEmpty($area);
         ValidateOpt::naturalNumber($weight);
         ValidateOpt::notEmpty($shopperCode);
-        ValidateOpt::uuid4($shiftId);
     }
 }
 ```
