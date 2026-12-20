@@ -27,6 +27,8 @@ use const PHP_INT_MIN;
 
 readonly class ArrayDataFetcher
 {
+    public const int DEFAULT_MAX_STRING_LENGTH = 256;
+
     /**
      * @param mixed[] $data
      */
@@ -318,8 +320,11 @@ readonly class ArrayDataFetcher
      * @param non-negative-int $minLength
      * @param non-negative-int $maxLength
      */
-    public function getLimitedString(string $field, int $minLength, int $maxLength): ?string
-    {
+    public function getLimitedString(
+        string $field,
+        int $minLength,
+        int $maxLength = self::DEFAULT_MAX_STRING_LENGTH,
+    ): ?string {
         self::validateLengthRange($minLength, $maxLength);
         $value = $this->getString($field);
         if ($value === null) {
@@ -684,8 +689,11 @@ readonly class ArrayDataFetcher
      * @param non-negative-int $minLength
      * @param non-negative-int $maxLength
      */
-    public function retrieveLimitedString(string $field, int $minLength, int $maxLength): string
-    {
+    public function retrieveLimitedString(
+        string $field,
+        int $minLength,
+        int $maxLength = self::DEFAULT_MAX_STRING_LENGTH,
+    ): string {
         return $this->getLimitedString($field, $minLength, $maxLength) ?? throw new MissingRequestParamException($field);
     }
 

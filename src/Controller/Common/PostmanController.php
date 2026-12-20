@@ -7,6 +7,7 @@ namespace Nektria\Controller\Common;
 use Nektria\Controller\Controller;
 use Nektria\Dto\Clock;
 use Nektria\Service\ContextService;
+use Nektria\Util\ArrayDataFetcher;
 use Nektria\Util\Controller\Route;
 use Nektria\Util\FileUtil;
 use Nektria\Util\JsonUtil;
@@ -20,8 +21,6 @@ use Throwable;
 use function count;
 use function is_array;
 use function is_string;
-
-use const PHP_INT_MAX;
 
 #[Route('/postman')]
 readonly class PostmanController extends Controller
@@ -907,7 +906,7 @@ readonly class PostmanController extends Controller
             return 'string';
         }
 
-        $limits = ['minLength' => 0, 'maxLength' => PHP_INT_MAX];
+        $limits = ['minLength' => 0, 'maxLength' => ArrayDataFetcher::DEFAULT_MAX_STRING_LENGTH];
         foreach (explode(',', $call[1]) as $index => $argument) {
             if (preg_match('/^\s*(?:(minLength|maxLength):\s*)?(\d+)\s*$/', $argument, $match) !== 1) {
                 continue;

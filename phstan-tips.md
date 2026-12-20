@@ -393,7 +393,7 @@ $weight = $data->getNaturalInt('weight');           // 0, non-negative-int|null
 $price = $data->retrievePositiveFloat('price');     // 2.5, positive-float
 ```
 
-En `getLimitedString($field, $minLength, $maxLength)` y `retrieveLimitedString(…)`, los límites deben cumplir `0 <= minLength <= maxLength`. PHPStan conserva los límites conocidos al analizar la llamada y avisa con `nektria.invalidLengthRange` si el mínimo supera al máximo. En ejecución, un rango inválido lanza `InvalidArgumentException`. Con un mínimo de 1 o más, el resultado también sirve como `non-empty-string` una vez descartado `null`.
+En `getLimitedString()` y `retrieveLimitedString()`, el máximo por defecto es de 256 caracteres. Por ejemplo, `getLimitedString('name', 3)` devuelve `string<3, 256>|null`. Los límites deben cumplir `0 <= minLength <= maxLength`. PHPStan conserva los límites conocidos al analizar la llamada y avisa con `nektria.invalidLengthRange` si el mínimo supera al máximo. En ejecución, un rango inválido lanza `InvalidArgumentException`. Con un mínimo de 1 o más, el resultado también sirve como `non-empty-string` una vez descartado `null`.
 
 ### Ejemplo aplicado a NewSaveOrder
 

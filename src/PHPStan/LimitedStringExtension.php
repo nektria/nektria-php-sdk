@@ -84,7 +84,7 @@ final class LimitedStringExtension implements DynamicMethodReturnTypeExtension, 
     private function limits(MethodCall $call, Scope $scope): array
     {
         $min = 0;
-        $max = PHP_INT_MAX;
+        $max = ArrayDataFetcher::DEFAULT_MAX_STRING_LENGTH;
         foreach ($call->getArgs() as $index => $arg) {
             if ($arg->unpack) {
                 return [0, PHP_INT_MAX];
@@ -94,13 +94,10 @@ final class LimitedStringExtension implements DynamicMethodReturnTypeExtension, 
                 continue;
             }
             $type = $scope->getType($arg->value);
-            if (!$type instanceof ConstantIntegerType) {
-                continue;
-            }
-            if ($key === 'minLength' || $key === 1) {
+            if ($key === 'maxLength' || $key === 2) {
+                $max = $type instanceof ConstantIntegerType ? $type->getValue() : PHP_INT_MAX;
+            } elseif (($key === 'minLength' || $key === 1) && $type instanceof ConstantIntegerType) {
                 $min = $type->getValue();
-            } elseif ($key === 'maxLength' || $key === 2) {
-                $max = $type->getValue();
             }
         }
 
