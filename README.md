@@ -13,12 +13,28 @@ Php tools used for Nektria PHP software.
 
 rm -Rf /tmp/phpstan/
 
-## PHPStan string types
+## Shared PHPStan configuration
 
-The SDK registers `uuid`, `string<min, max>` and `regex-string<'pattern'>` in
-[phpstan.neon](phpstan.neon). To enable these types in a consuming project,
-copy the service entries for `UuidResolver`, `StringConstraintResolver` and both
-instances of `ValidateStringExtension` into its PHPStan configuration.
+The SDK and its consumers load the same rules, extensions and analysis level
+from [extension.neon](extension.neon). In a microservice, replace duplicate
+includes, rules and service registrations with this single entry in `phpstan.neon`.
+
+```neon
+includes:
+    - '%currentWorkingDirectory%/vendor/nektria/php-sdk/extension.neon'
+```
+
+Keep application settings such as the Symfony container XML path in the
+microservice. The application must have the PHPStan packages referenced by
+the shared configuration installed as development dependencies.
+
+Register new shared rules and extensions in `extension.neon`. Once the SDK
+version is available, consumers can run `composer update nektria/php-sdk` to
+pick up the changes. The SDK's own `phpstan.neon` holds its local exceptions.
+
+### String types
+
+The shared configuration supports `uuid`, `string<min, max>` and `regex-string<'pattern'>`.
 
 Length bounds are inclusive. `Validate::minLength()` and `Validate::maxLength()`
 count UTF-8 code points, so `día` has length 3. `Validate::regexp()` requires a

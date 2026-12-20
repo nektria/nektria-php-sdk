@@ -1,0 +1,75 @@
+includes:
+    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-symfony/extension.neon'
+    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-symfony/rules.neon'
+    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-mockery/extension.neon'
+    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-strict-rules/rules.neon'
+    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-phpunit/extension.neon'
+    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-phpunit/rules.neon'
+    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-doctrine/extension.neon'
+    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-doctrine/rules.neon'
+    - '%currentWorkingDirectory%/vendor/phpstan/phpstan/conf/bleedingEdge.neon'
+    - '%currentWorkingDirectory%/vendor/spaze/phpstan-disallowed-calls/extension.neon'
+    - '%currentWorkingDirectory%/vendor/ekino/phpstan-banned-code/extension.neon'
+
+parameters:
+    level: 8
+    paths:
+        - '%currentWorkingDirectory%/src'
+        - '%currentWorkingDirectory%/tests'
+
+    excludePaths:
+        - '%currentWorkingDirectory%/vendor'
+
+    disallowedNamespaces:
+        -
+            class: 'DateTime'
+            message: 'Use Clock or LocalClock instead of DateTime'
+        -
+            class: 'DateTimeImmutable'
+            message: 'Use Clock or LocalClock instead of DateTime'
+        -
+            class: 'Symfony\Component\HttpFoundation\JsonResponse'
+            message: 'Use DocumentResponse'
+        -
+            class: 'Symfony\Component\HttpFoundation\Response'
+            message: 'Use DocumentResponse'
+        -
+            class: 'Symfony\Component\Routing\Attribute\Route'
+            message: 'Use Nektria\Util\Controller\Route instead'
+
+rules:
+    - Nektria\PHPStan\AllowComparingOnlyComparableTypesRule
+
+services:
+    -
+        class: Nektria\PHPStan\UuidResolver
+        tags:
+            - phpstan.phpDoc.typeNodeResolverExtension
+    -
+        class: Nektria\PHPStan\StringConstraintResolver
+        tags:
+            - phpstan.phpDoc.typeNodeResolverExtension
+    -
+        class: Nektria\PHPStan\ValidateStringExtension
+        arguments:
+            validator: Nektria\Util\Validate
+        tags:
+            - phpstan.typeSpecifier.staticMethodTypeSpecifyingExtension
+    -
+        class: Nektria\PHPStan\ValidateStringExtension
+        arguments:
+            validator: Nektria\Util\ValidateOpt
+        tags:
+            - phpstan.typeSpecifier.staticMethodTypeSpecifyingExtension
+    -
+        class: Nektria\PHPStan\ValidateClassFieldReturnsNotNullExtension
+        tags:
+            - phpstan.typeSpecifier.staticMethodTypeSpecifyingExtension
+    -
+        class: Nektria\PHPStan\ValidateClassFieldsReturnsNotNullExtension
+        tags:
+            - phpstan.typeSpecifier.staticMethodTypeSpecifyingExtension
+    -
+        class: Ergebnis\PHPStan\Rules\Files\DeclareStrictTypesRule
+        tags:
+            - phpstan.rules.rule

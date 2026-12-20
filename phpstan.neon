@@ -1,29 +1,28 @@
 includes:
-    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-symfony/extension.neon'
-    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-symfony/rules.neon'
-    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-mockery/extension.neon'
-    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-strict-rules/rules.neon'
-    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-phpunit/extension.neon'
-    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-phpunit/rules.neon'
-    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-doctrine/extension.neon'
-    - '%currentWorkingDirectory%/vendor/phpstan/phpstan-doctrine/rules.neon'
-    - '%currentWorkingDirectory%/vendor/phpstan/phpstan/conf/bleedingEdge.neon'
-    - '%currentWorkingDirectory%/vendor/spaze/phpstan-disallowed-calls/extension.neon'
-    #- '%currentWorkingDirectory%/vendor/ergebnis/phpstan-rules/rules.neon'
+    - '%currentWorkingDirectory%/extension.neon'
 
 parameters:
-    level: 8
-    paths:
-        - '%currentWorkingDirectory%/src'
-        - '%currentWorkingDirectory%/tests'
+    # SDK console tools run commands and SDK infrastructure inspects backtraces.
+    banned_code:
+        nodes!:
+            -
+                type: Stmt_Echo
+                functions: null
+            -
+                type: Expr_Eval
+                functions: null
+            -
+                type: Expr_Print
+                functions: null
+            -
+                type: Expr_ShellExec
+                functions: null
+            -
+                type: Expr_FuncCall
+                functions: [dd, dump, passthru, phpinfo, print_r, proc_open, shell_exec, system, var_dump]
 
-    excludePaths:
-        - '%currentWorkingDirectory%/vendor'
-
-    symfony:
-        #containerXmlPath: '%currentWorkingDirectory%/var/cache/dev/Nektria_KernelDevDebugContainer.xml'
-
-    disallowedNamespaces:
+    # The SDK implements the date, routing and HTTP abstractions used by microservices.
+    disallowedNamespaces!:
         -
             class: 'DateTime'
             message: 'Use Clock or LocalClock instead of DateTime'
@@ -41,40 +40,3 @@ parameters:
             message: 'Use Nektria\Util\Controller\Route instead'
             allowIn:
                 - src/Util/Controller/Route.php
-
-rules:
-    - Nektria\PHPStan\AllowComparingOnlyComparableTypesRule
-
-services:
-    -
-        class: Nektria\PHPStan\UuidResolver
-        tags:
-            - phpstan.phpDoc.typeNodeResolverExtension
-    -
-        class: Nektria\PHPStan\StringConstraintResolver
-        tags:
-            - phpstan.phpDoc.typeNodeResolverExtension
-    -
-        class: Nektria\PHPStan\ValidateStringExtension
-        arguments:
-            validator: Nektria\Util\Validate
-        tags:
-            - phpstan.typeSpecifier.staticMethodTypeSpecifyingExtension
-    -
-        class: Nektria\PHPStan\ValidateStringExtension
-        arguments:
-            validator: Nektria\Util\ValidateOpt
-        tags:
-            - phpstan.typeSpecifier.staticMethodTypeSpecifyingExtension
-    -
-        class: Nektria\PHPStan\ValidateClassFieldReturnsNotNullExtension
-        tags:
-            - phpstan.typeSpecifier.staticMethodTypeSpecifyingExtension
-    -
-        class: Nektria\PHPStan\ValidateClassFieldsReturnsNotNullExtension
-        tags:
-            - phpstan.typeSpecifier.staticMethodTypeSpecifyingExtension
-    -
-        class: Ergebnis\PHPStan\Rules\Files\DeclareStrictTypesRule
-        tags:
-            - phpstan.rules.rule

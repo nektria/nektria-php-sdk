@@ -256,11 +256,18 @@ Puedes especificar la [firma de un invocable](https://phpstan.org/writing-php-co
 
 Más detalles en [genéricos](https://phpstan.org/writing-php-code/phpdoc-types#generics) y [retornos condicionales](https://phpstan.org/writing-php-code/phpdoc-types#conditional-return-types).
 
-## Activar los tipos de cadena del SDK
+## Activar la configuración compartida del SDK
 
-El SDK registra los tres tipos en [phpstan.neon](phpstan.neon). Para activarlos en un microservicio, copia al bloque `services` de su configuración las entradas de `UuidResolver`, `StringConstraintResolver` y las dos de `ValidateStringExtension` (para `Validate` y `ValidateOpt`).
+El SDK centraliza las reglas, las extensiones y el nivel de análisis en [extension.neon](extension.neon). En el `phpstan.neon` del microservicio, sustituye los registros y las inclusiones que ya cubre el SDK por esta entrada.
 
-Si el microservicio incluía un fichero auxiliar de tipos del SDK, elimina esa entrada de `includes`. Si el comando de validación utiliza `-c`, comprueba la ruta que sigue a esa opción.
+```neon
+includes:
+    - '%currentWorkingDirectory%/vendor/nektria/php-sdk/extension.neon'
+```
+
+Conserva los ajustes locales, como la ruta al XML del contenedor de Symfony. El microservicio necesita los paquetes de desarrollo que referencia la configuración compartida. Composer instala las dependencias de desarrollo del proyecto raíz.
+
+Registra cada nueva regla o extensión común una sola vez en `extension.neon` del SDK. Cuando la versión esté disponible, los microservicios que ya usan esta configuración recibirán los cambios con `composer update nektria/php-sdk`.
 
 ## Longitud y expresiones regulares
 
