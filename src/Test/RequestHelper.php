@@ -20,7 +20,29 @@ trait RequestHelper
 {
     private string $apiId = '';
 
-    private string $requestArea = '';
+    /**
+     * @var non-empty-string
+     */
+    private string $requestArea = '00000';
+
+    /**
+     * @return non-empty-string
+     */
+    public function area(): string
+    {
+        return $this->requestArea;
+    }
+
+    public function initRequestHelper(): void
+    {
+        $this->requestArea = StringUtil::uuid4();
+        $this->apiId = '';
+    }
+
+    public function resetArea(): void
+    {
+        $this->requestArea = StringUtil::uuid4();
+    }
 
     protected static function assertEmptyResponse(Response $response): void
     {
@@ -45,22 +67,6 @@ trait RequestHelper
         }
 
         self::assertSame($expected, $response->getStatusCode(), $decodedJson['message'] ?? '');
-    }
-
-    public function area(): string
-    {
-        return $this->requestArea;
-    }
-
-    public function initRequestHelper(): void
-    {
-        $this->requestArea = StringUtil::uuid4();
-        $this->apiId = '';
-    }
-
-    public function resetArea(): void
-    {
-        $this->requestArea = StringUtil::uuid4();
     }
 
     protected function behaveAs(string $user): void
