@@ -145,6 +145,7 @@ class ValidateEach
 
     /**
      * @param string[] $values
+     * @phpstan-assert non-empty-string[] $values
      */
     public static function notEmpty(array $values): void
     {
