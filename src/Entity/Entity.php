@@ -13,6 +13,7 @@ use Nektria\Util\StringUtil;
 #[ORM\ChangeTrackingPolicy('DEFERRED_EXPLICIT')]
 abstract class Entity implements EntityInterface
 {
+    /** @var uuid */
     #[IgnoreProperty]
     #[ORM\Id]
     #[ORM\Column(type: 'guid')]
@@ -26,6 +27,9 @@ abstract class Entity implements EntityInterface
     #[ORM\Column(type: 'clock')]
     protected Clock $updatedAt;
 
+    /**
+     * @param uuid|null $id
+     */
     public function __construct(?string $id = null)
     {
         $this->id = $id ?? StringUtil::uuid4();
@@ -33,6 +37,9 @@ abstract class Entity implements EntityInterface
         $this->updatedAt = $this->createdAt;
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function __toString(): string
     {
         return $this->id;
@@ -43,6 +50,9 @@ abstract class Entity implements EntityInterface
         return $this->createdAt;
     }
 
+    /**
+     * @return uuid
+     */
     public function id(): string
     {
         return $this->id;
