@@ -9,6 +9,13 @@ use Nektria\Service\ContextService;
 
 readonly class Tenant extends Document
 {
+    /**
+     * @param uuid $id
+     * @param non-empty-string $name
+     * @param non-empty-string $timezone
+     * @param non-empty-string $alias
+     * @param string<2, 2> $countryCode
+     */
     public function __construct(
         public string $id,
         public string $name,

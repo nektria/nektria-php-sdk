@@ -77,8 +77,8 @@ readonly class TestSecurityService extends SecurityService
             ),
             'ak2000' => new User(
                 id: 'd4bd0258-2fe7-4599-9b9f-7c13fec85f69',
-                email: '',
-                name: '',
+                email: '2000@aaa.com',
+                name: '2000',
                 warehouses: [],
                 apiKey: '2000',
                 role: RoleManager::ROLE_SYSTEM,
@@ -89,8 +89,8 @@ readonly class TestSecurityService extends SecurityService
             ),
             'ak2001' => new User(
                 id: 'ed1154d2-1d10-4ba1-b88e-c787611299aa',
-                email: '',
-                name: '',
+                email: '2001@aaa.com',
+                name: '2001',
                 warehouses: [],
                 apiKey: '2001',
                 role: RoleManager::ROLE_API,
@@ -125,8 +125,8 @@ readonly class TestSecurityService extends SecurityService
             ),
             'ak4000' => new User(
                 id: '4166b0f7-bd1a-4f81-aed7-7df972584390',
-                email: '',
-                name: '',
+                email: '20000@aaa.com',
+                name: '20000',
                 warehouses: [],
                 apiKey: '2000',
                 role: RoleManager::ROLE_SYSTEM,
@@ -137,8 +137,8 @@ readonly class TestSecurityService extends SecurityService
             ),
             'ak4001' => new User(
                 id: 'efd09992-7370-4ebe-a765-ef1806ba7584',
-                email: '',
-                name: '',
+                email: '20001@aaa.com',
+                name: '20001',
                 warehouses: [],
                 apiKey: '2001',
                 role: RoleManager::ROLE_API,

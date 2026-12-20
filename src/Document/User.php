@@ -12,7 +12,11 @@ readonly class User extends Document
     private SocketInfo $socketInfo;
 
     /**
-     * @param string[] $warehouses
+     * @param uuid $id
+     * @param non-empty-string $email
+     * @param non-empty-string $name
+     * @param uuid[] $warehouses
+     * @param uuid $tenantId
      */
     public function __construct(
         public string $id,

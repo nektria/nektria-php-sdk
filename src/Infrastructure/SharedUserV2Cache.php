@@ -11,12 +11,12 @@ use Nektria\Document\User;
  *     aiThreadId: string|null,
  *     apiKey: string,
  *     dniNie: string|null,
- *     email: string,
- *     id: string,
- *     name: string,
+ *     email: non-empty-string,
+ *     id: uuid,
+ *     name: non-empty-string,
  *     role: string,
- *     tenantId: string,
- *     warehouses: string[],
+ *     tenantId: uuid,
+ *     warehouses: uuid[],
  * }>
  */
 class SharedUserV2Cache extends SharedRedisCache

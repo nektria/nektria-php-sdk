@@ -12,12 +12,12 @@ use Nektria\Dto\TenantMetadata;
  *
  * @extends SharedRedisCache<array{
  *     aiAssistantId: string|null,
- *     id: string,
- *     name: string,
+ *     id: uuid,
+ *     name: non-empty-string,
  *     metadata: TenantMetadataArray,
- *     timezone: string|null,
- *     alias: string|null,
- *     countryCode: string|null,
+ *     timezone: non-empty-string|null,
+ *     alias: non-empty-string|null,
+ *     countryCode: string<2, 2>|null,
  * }>
  */
 class SharedTenantCache extends SharedRedisCache
@@ -35,7 +35,7 @@ class SharedTenantCache extends SharedRedisCache
             metadata: new TenantMetadata($data['metadata']),
             aiAssistantId: $data['aiAssistantId'],
             timezone: $data['timezone'] ?? 'Europe/Madrid',
-            alias: $data['alias'] ?? '',
+            alias: $data['alias'] ?? '-',
             countryCode: $data['countryCode'] ?? 'ES',
         );
     }
