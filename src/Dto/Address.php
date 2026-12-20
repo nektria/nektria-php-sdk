@@ -58,15 +58,20 @@ readonly class Address extends Document
         )->toString());
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function slug(): string
     {
         $slugger = new AsciiSlugger();
 
-        return strtolower($slugger->slug(
+        $parsed = strtolower($slugger->slug(
             StringUtil::trim(
                 "{$this->addressLine1} {$this->addressLine2} {$this->postalCode} {$this->city} {$this->countryCode}",
             ),
         )->toString());
+
+        return $parsed === '' ? '-' : $parsed;
     }
 
     /**
