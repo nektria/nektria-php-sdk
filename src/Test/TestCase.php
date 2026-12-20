@@ -40,6 +40,9 @@ class TestCase extends WebTestCase
 
     private static bool $onBootExecuted = false;
 
+    /**
+     * @return non-empty-string
+     */
     public function getTestName(): string
     {
         $key = '';
