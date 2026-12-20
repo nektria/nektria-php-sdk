@@ -15,55 +15,55 @@ use function count;
  * }
  *
  * @phpstan-type CompassAddress array{
- *     addressLine1: string,
+ *     addressLine1: non-empty-string,
  *     addressLine2: string,
  *     elevator: bool,
- *     postalCode: string,
+ *     postalCode: non-empty-string,
  *     city: string,
- *     countryCode: string,
- *     latitude: float,
- *     longitude: float,
+ *     countryCode: string<2, 2>,
+ *     latitude: latitude,
+ *     longitude: longitude
  * }
  *
  * @phpstan-type CompassCoordinate array{
- *     latitude: float,
- *     longitude: float,
+ *     latitude: latitude,
+ *     longitude: longitude,
  * }
  *
  * @phpstan-type CompassWaypoint array{
- *      destination: string,
- *      latitude: float,
- *      longitude: float,
+ *     destination: non-empty-string,
+ *     latitude: latitude,
+ *     longitude: longitude
  *  }
  *
  * @phpstan-type CompassCoordinateWithHash array{
- *     hash: string,
- *     latitude: float,
- *     longitude: float,
+ *     hash: non-empty-string,
+ *     latitude: latitude,
+ *     longitude: longitude
  * }
  *
  * @phpstan-type CompassLegacyDistance array{
- *      distance: int,
- *      travelTime: int,
- *      originLatitude: float,
- *      originLongitude: float,
- *      destinationLatitude: float,
- *      destinationLongitude: float,
+ *      distance: non-negative-int,
+ *      travelTime: non-negative-int,
+ *      originLatitude: latitude,
+ *      originLongitude: longitude,
+ *      destinationLatitude: latitude,
+ *      destinationLongitude: longitude,
  * }
  *
  * @phpstan-type CompassDistance array{
- *      destination: string,
- *      distance: int,
- *      travelTime: int,
+ *      destination: non-empty-string,
+ *      distance: non-negative-int,
+ *      travelTime: non-negative-int,
  * }
  *
  * @phpstan-type CompassDistanceResult array<string, array{
- *      distance: int,
- *      travelTime: int,
+ *      distance: non-negative-int,
+ *      travelTime: non-negative-int,
  * }>
  *
  * @phpstan-type CompassGeoPolygon array{
- *      distance: int,
+ *      distance: non-negative-int,
  *      coordinates: CompassCoordinate[],
  * }
  */
@@ -95,8 +95,7 @@ readonly class CompassClient extends AbstractService
         }
 
         if (
-            $address['addressLine1'] === ''
-            || $address['postalCode'] === '08999'
+            $address['postalCode'] === '08999'
             || $this->contextService()->isTest()
         ) {
             return [
@@ -125,8 +124,7 @@ readonly class CompassClient extends AbstractService
     public function getCoordinates(array $address): array
     {
         if (
-            $address['addressLine1'] === ''
-            || $address['postalCode'] === '08999'
+            $address['postalCode'] === '08999'
             || $this->contextService()->isTest()
         ) {
             return [
@@ -263,8 +261,7 @@ readonly class CompassClient extends AbstractService
     public function saveAddress(array $address): void
     {
         if (
-            $address['addressLine1'] === ''
-            || $address['postalCode'] === '08999'
+            $address['postalCode'] === '08999'
             || $this->contextService()->isTest()
         ) {
             return;
