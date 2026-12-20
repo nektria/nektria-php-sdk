@@ -191,6 +191,22 @@ readonly class ArrayDataFetcher
         return $val;
     }
 
+    /** @return uuid[]|null */
+    public function getIdArray(string $field): ?array
+    {
+        if (!$this->hasField($field)) {
+            return null;
+        }
+
+        $ids = [];
+        $length = $this->retrieveLength($field);
+        for ($i = 0; $i < $length; ++$i) {
+            $ids[] = $this->retrieveId("{$field}.{$i}");
+        }
+
+        return $ids;
+    }
+
     /**
      * @return string[]|null
      */
@@ -396,6 +412,22 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /** @return non-empty-string[]|null */
+    public function getNonEmptyStringArray(string $field): ?array
+    {
+        if (!$this->hasField($field)) {
+            return null;
+        }
+
+        $strings = [];
+        $length = $this->retrieveLength($field);
+        for ($i = 0; $i < $length; ++$i) {
+            $strings[] = $this->retrieveNonEmptyString("{$field}.{$i}");
+        }
+
+        return $strings;
+    }
+
     /** @return positive-float|null */
     public function getPositiveFloat(string $field): ?float
     {
@@ -543,6 +575,12 @@ readonly class ArrayDataFetcher
         Validate::uuid4($value);
 
         return $value;
+    }
+
+    /** @return uuid[] */
+    public function retrieveIdArray(string $field): array
+    {
+        return $this->getIdArray($field) ?? throw new MissingRequestParamException($field);
     }
 
     /**
@@ -706,6 +744,12 @@ readonly class ArrayDataFetcher
     public function retrieveNonEmptyString(string $field): string
     {
         return $this->getNonEmptyString($field) ?? throw new MissingRequestParamException($field);
+    }
+
+    /** @return non-empty-string[] */
+    public function retrieveNonEmptyStringArray(string $field): array
+    {
+        return $this->getNonEmptyStringArray($field) ?? throw new MissingRequestParamException($field);
     }
 
     public function retrievePagination(): Pagination
