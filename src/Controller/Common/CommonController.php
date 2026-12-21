@@ -24,7 +24,7 @@ use const PHP_VERSION;
 readonly class CommonController extends Controller
 {
     #[Route('/healthz', method: 'GET')]
-    public function health(HealthService $healthService): DocumentResponse
+    public function getServiceHealth(HealthService $healthService): DocumentResponse
     {
         $data = $healthService->check();
         ksort($data['results']);
@@ -36,13 +36,13 @@ readonly class CommonController extends Controller
     }
 
     #[Route('/ping', method: 'GET')]
-    public function ping(): DocumentResponse
+    public function getServicePing(): DocumentResponse
     {
         return $this->documentResponse(new ArrayDocument(['response' => 'pong']));
     }
 
     #[Route('/version', method: 'GET')]
-    public function version(ContainerInterface $container, ContextService $contextService): DocumentResponse
+    public function getProjectVersion(ContainerInterface $container, ContextService $contextService): DocumentResponse
     {
         $migrationVersion = null;
 

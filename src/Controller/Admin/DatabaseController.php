@@ -15,7 +15,7 @@ use Symfony\Component\Process\Process;
 readonly class DatabaseController extends Controller
 {
     #[Route('/migrations', method: 'GET')]
-    public function executeDoctrineMigrationStatus(): Response
+    public function executeSyncAndGetMigrationStatus(): Response
     {
         $command = new Process(array_merge(['../bin/console', 'doctrine:migrations:sync-metadata-storage']));
         $command->run();
@@ -27,7 +27,7 @@ readonly class DatabaseController extends Controller
     }
 
     #[Route('/schema', method: 'GET')]
-    public function executeDoctrineSchemaUpdateDumpSql(): Response
+    public function getDoctrineSchemaUpdateSql(): Response
     {
         $command = new Process(array_merge(['../bin/console', 'doctrine:schema:update', '--dump-sql']));
         $command->run();
@@ -36,7 +36,7 @@ readonly class DatabaseController extends Controller
     }
 
     #[Route('/read', method: 'POST')]
-    public function readFromDatabase(ArrayDocumentReadModel $readModel): DocumentResponse
+    public function readDatabaseTableRows(ArrayDocumentReadModel $readModel): DocumentResponse
     {
         return $this->documentResponse(
             $readModel->readCustom(

@@ -14,7 +14,7 @@ use Nektria\Util\Controller\Route;
 readonly class QueueController extends Controller
 {
     #[Route('/{queue}', method: 'DELETE')]
-    public function deleteAQueue(ArrayDocumentReadModel $arrayDocumentReadModel, string $queue): DocumentResponse
+    public function deleteQueueMessages(ArrayDocumentReadModel $arrayDocumentReadModel, string $queue): DocumentResponse
     {
         $arrayDocumentReadModel->deleteAQueue($queue);
 
@@ -22,7 +22,7 @@ readonly class QueueController extends Controller
     }
 
     #[Route('/{queue}/{field}/{value}', method: 'DELETE')]
-    public function deleteAQueueWithValue(
+    public function deleteQueueMessagesByFieldValue(
         ArrayDocumentReadModel $arrayDocumentReadModel,
         string $queue,
         string $field,
@@ -38,7 +38,7 @@ readonly class QueueController extends Controller
     }
 
     #[Route('', method: 'GET')]
-    public function getAllQueuesMessages(ArrayDocumentReadModel $arrayDocumentReadModel): DocumentResponse
+    public function getMessageCountsByQueueAndClass(ArrayDocumentReadModel $arrayDocumentReadModel): DocumentResponse
     {
         $list = $arrayDocumentReadModel->readAllQueuesMessages();
 
@@ -53,7 +53,7 @@ readonly class QueueController extends Controller
     }
 
     #[Route('/{ref}', method: 'GET')]
-    public function getAllQueuesValueMessages(
+    public function getQueueMessageFieldValues(
         string $ref,
         ArrayDocumentReadModel $arrayDocumentReadModel,
     ): DocumentResponse {

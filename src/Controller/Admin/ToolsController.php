@@ -21,7 +21,7 @@ use const STR_PAD_LEFT;
 readonly class ToolsController extends Controller
 {
     #[Route('/debug', method: 'PATCH')]
-    public function configureDebug(ContextService $contextService): JsonResponse
+    public function executeConfigureProjectDebugMode(ContextService $contextService): JsonResponse
     {
         $enable = $this->requestData->retrieveBool('enable');
         $lifetime = $this->requestData->getInt('lifetime') ?? 3600;
@@ -33,7 +33,7 @@ readonly class ToolsController extends Controller
     }
 
     #[Route('/decrypt', method: 'PATCH')]
-    public function decodeAllVariables(ContextService $contextService): JsonResponse
+    public function executeDecryptEnvironmentVariables(ContextService $contextService): JsonResponse
     {
         if (!$contextService->isLocalEnvironment()) {
             throw new InsufficientCredentialsException();
@@ -56,7 +56,7 @@ readonly class ToolsController extends Controller
     }
 
     #[Route('/console', method: 'PATCH')]
-    public function executeAConsoleCommand(): Response
+    public function executeConsoleCommand(): Response
     {
         $command = $this->requestData->retrieveString('command');
         if (!str_starts_with($command, 'admin:') && !str_starts_with($command, 'sdk:')) {
@@ -73,7 +73,7 @@ readonly class ToolsController extends Controller
     }
 
     #[Route('/debug/status', method: 'PATCH')]
-    public function getDebugConfigurationStatus(ContextService $contextService): JsonResponse
+    public function executeRetrieveProjectDebugModes(ContextService $contextService): JsonResponse
     {
         return new JsonResponse($contextService->debugModes(
             $this->requestData->retrieveStringArray('projects'),
@@ -81,7 +81,7 @@ readonly class ToolsController extends Controller
     }
 
     #[Route('/crypt', method: 'GET')]
-    public function readAllVariables(ContextService $contextService): Response
+    public function getEncryptedEnvironmentVariables(ContextService $contextService): Response
     {
         $lines = explode("\n", FileUtil::read('/workspace/.env'));
         $envs = [];
