@@ -694,7 +694,11 @@ readonly class ArrayDataFetcher
         int $minLength,
         int $maxLength = self::DEFAULT_MAX_STRING_LENGTH,
     ): string {
-        return $this->getLimitedString($field, $minLength, $maxLength) ?? throw new MissingRequestParamException($field);
+        return $this->getLimitedString(
+            $field,
+            $minLength,
+            $maxLength
+        ) ?? throw new MissingRequestParamException($field);
     }
 
     public function retrieveLocalClock(string $field): LocalClock
@@ -763,8 +767,8 @@ readonly class ArrayDataFetcher
     public function retrievePagination(): Pagination
     {
         return new Pagination(
-            page: $this->getInt('page') ?? 1,
-            maxResults: $this->getInt('maxResults') ?? 100,
+            page: $this->getPositiveInt('page') ?? 1,
+            maxResults: min(1000, $this->getPositiveInt('maxResults') ?? 100),
         );
     }
 

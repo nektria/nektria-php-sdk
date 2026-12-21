@@ -58,6 +58,7 @@ abstract class ReadModel
     /**
      * @param array<string, string|int|float|bool|string[]|null> $params
      * @param array<string, 'ASC'|'DESC'> $orderBy
+     * @param int<1, max>|null $limit
      * @return DocumentCollection<T>
      */
     protected function getLegacyResults(
@@ -84,6 +85,7 @@ abstract class ReadModel
     /**
      * @param array<string, string|int|float|bool|string[]|null> $params
      * @param array<string, 'ASC'|'DESC'> $orderBy
+     * @param int<1, max>|null $limit
      * @return NewDocumentCollection<T>
      */
     protected function getNewResults(
