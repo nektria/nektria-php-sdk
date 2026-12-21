@@ -24,7 +24,7 @@ readonly class TenantMetadata extends Metadata
         return $this->getField('autoDuplicateLastWeek') ?? true;
     }
 
-    /** @return string[] */
+    /** @return non-empty-string[] */
     public function availableTags(): array
     {
         return $this->getField('availableTags') ?? [];
@@ -36,7 +36,7 @@ readonly class TenantMetadata extends Metadata
     }
 
     /**
-     * @return string[]
+     * @return non-empty-string[]
      */
     public function capacitiesEmailRecipients(): array
     {
@@ -53,6 +53,9 @@ readonly class TenantMetadata extends Metadata
         return $this->getField('dayOffExtendsCutoff') ?? false;
     }
 
+    /**
+     * @return non-negative-int|null
+     */
     public function deliveryTime(): ?int
     {
         return $this->getField('deliveryTime');
@@ -83,6 +86,9 @@ readonly class TenantMetadata extends Metadata
         return $this->getField('extendPickingShiftsDisabled') ?? true;
     }
 
+    /**
+     * @return non-negative-int
+     */
     public function extraLongSpeed(): int
     {
         return $this->getField('extraLongSpeed') ?? 1440;
@@ -103,6 +109,10 @@ readonly class TenantMetadata extends Metadata
         return $this->getField('freeSlotPriceForincentivizedShoppers') ?? false;
     }
 
+    /**
+     * @param non-empty-string $channel
+     * @return non-empty-string|null
+     */
     public function getDiscordChannelFor(string $channel): ?string
     {
         return $this->getField("{$channel}Channel");
@@ -113,6 +123,9 @@ readonly class TenantMetadata extends Metadata
         return $this->getField('gridMode') ?? self::GRID_MODE_DEFAULT;
     }
 
+    /**
+     * @return non-negative-int
+     */
     public function gridVesion(): int
     {
         return $this->getField('gridVersion') ?? 1;
@@ -134,13 +147,16 @@ readonly class TenantMetadata extends Metadata
     }
 
     /**
-     * @return string[]
+     * @return non-empty-string[]
      */
     public function ignoreRoutesOnLogsList(): array
     {
         return $this->getField('ignoreRoutesOnLogsList') ?? [];
     }
 
+    /**
+     * @return non-negative-int
+     */
     public function longSpeed(): int
     {
         return $this->getField('longSpeed') ?? 720;
@@ -151,11 +167,17 @@ readonly class TenantMetadata extends Metadata
         return $this->getField('nextStepEnabled') ?? false;
     }
 
+    /**
+     * @return non-negative-int
+     */
     public function parkingTime(): int
     {
         return $this->getField('parkingTime') ?? 3;
     }
 
+    /**
+     * @return non-empty-string|null
+     */
     public function proxyHost(): ?string
     {
         return $this->getField('proxyHost');
@@ -166,13 +188,16 @@ readonly class TenantMetadata extends Metadata
         return $this->getField('recoverCoords') ?? false;
     }
 
+    /**
+     * @return non-negative-int
+     */
     public function shortSpeed(): int
     {
         return $this->getField('shortSpeed') ?? 240;
     }
 
     /**
-     * @return string[]
+     * @return non-empty-string[]
      */
     public function specialClients(): array
     {

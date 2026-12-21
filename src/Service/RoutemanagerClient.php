@@ -11,7 +11,9 @@ use Nektria\Dto\LocalClock;
 use Nektria\Dto\Metadata;
 use Nektria\Exception\RequestException;
 use Nektria\Infrastructure\SharedUserV2Cache;
-use Throwable;
+use Nektria\Util\Validate;
+use Nektria\Util\ValidateEach;
+use Nektria\Util\ValidateOpt;
 
 use function array_map;
 
@@ -20,7 +22,7 @@ use const PHP_VERSION;
 /**
  * RouteManager Admin API and common service endpoints. Collection endpoints return a JSON list.
  * LocalClock sends a local date or date and time without an offset. Clock sends an ISO 8601 timestamp with an offset.
- * HTTP errors raise RequestException except in the legacy checkProxyPickingShiftAssignation() method.
+ * Invalid order numbers and IDs raise InvalidArgumentException. HTTP errors raise RequestException.
  *
  * @phpstan-type RMAddress array{
  *     addressLine1: non-empty-string,
@@ -316,24 +318,12 @@ readonly class RoutemanagerClient extends AbstractService
     }
 
     /**
-     * Preserves the original best-effort behavior by ignoring request failures.
-     *
-     * @param non-empty-string $orderNumber
-     * @deprecated use executeRecordOrderProxyAssignmentTime() instead
-     */
-    public function checkProxyPickingShiftAssignation(string $orderNumber): void
-    {
-        try {
-            $this->executeRecordOrderProxyAssignmentTime($orderNumber);
-        } catch (Throwable) {
-        }
-    }
-
-    /**
      * @param uuid $driverId
      */
     public function deleteDriver(string $driverId): void
     {
+        self::validateIds($driverId);
+
         if ($this->contextService()->isTest()) {
             return;
         }
@@ -349,11 +339,11 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function deleteOrder(string $orderNumber): void
     {
+        $orderNumber = self::encodeOrderNumber($orderNumber);
+
         if ($this->contextService()->isTest()) {
             return;
         }
-
-        $orderNumber = rawurlencode($orderNumber);
 
         $this->requestClient()->delete(
             "{$this->routemanagerHost}/api/admin/orders/{$orderNumber}",
@@ -366,6 +356,8 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function deletePickingShift(string $pickingShiftId): void
     {
+        self::validateIds($pickingShiftId);
+
         if ($this->contextService()->isTest()) {
             return;
         }
@@ -381,6 +373,8 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function deleteTimeWindow(string $timeWindowId): void
     {
+        self::validateIds($timeWindowId);
+
         if ($this->contextService()->isTest()) {
             return;
         }
@@ -396,6 +390,8 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function deleteTrafficChief(string $trafficChiefId): void
     {
+        self::validateIds($trafficChiefId);
+
         if ($this->contextService()->isTest()) {
             return;
         }
@@ -430,15 +426,20 @@ readonly class RoutemanagerClient extends AbstractService
      * @param uuid $routeId
      * @param uuid $pickingShiftId
      * @param non-empty-string[] $orderNumbers external order numbers without commas
-     * @param '1' $algorithm
      */
     public function executeGenerateRoutesFromOrderNumbers(
         string $routeId,
         string $pickingShiftId,
         array $orderNumbers = [],
-        bool $geocoding = true,
-        string $algorithm = '1',
     ): void {
+        self::validateIds($routeId, $pickingShiftId);
+        self::validateList($orderNumbers);
+        foreach ($orderNumbers as $orderNumber) {
+            if (str_contains($orderNumber, ',')) {
+                throw new InvalidArgumentException('Order numbers in orderList cannot contain commas.');
+            }
+        }
+
         if ($this->contextService()->isTest()) {
             return;
         }
@@ -448,8 +449,6 @@ readonly class RoutemanagerClient extends AbstractService
             data: [
                 'pickingShiftId' => $pickingShiftId,
                 'orderList' => implode(',', $orderNumbers),
-                'geocoding' => $geocoding,
-                'algorithm' => $algorithm,
             ],
             headers: $this->getHeaders(),
         );
@@ -462,11 +461,11 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function executeRecordOrderProxyAssignmentTime(string $orderNumber, ?Clock $at = null): void
     {
+        $orderNumber = self::encodeOrderNumber($orderNumber);
+
         if ($this->contextService()->isTest()) {
             return;
         }
-
-        $orderNumber = rawurlencode($orderNumber);
 
         $this->requestClient()->patch(
             "{$this->routemanagerHost}/api/admin/orders/{$orderNumber}/check-proxy-assignation",
@@ -488,11 +487,12 @@ readonly class RoutemanagerClient extends AbstractService
         float $longitude,
         Clock $at,
     ): void {
+        $orderNumber = self::encodeOrderNumber($orderNumber);
+        self::validateCoordinates($latitude, $longitude);
+
         if ($this->contextService()->isTest()) {
             return;
         }
-
-        $orderNumber = rawurlencode($orderNumber);
 
         $this->requestClient()->patch(
             "{$this->routemanagerHost}/api/admin/orders/{$orderNumber}/save-driver-coordinates",
@@ -573,19 +573,12 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function getDriver(string $driverId): array
     {
+        self::validateIds($driverId);
+
         return $this->requestClient()->get(
             "{$this->routemanagerHost}/api/admin/drivers/{$driverId}",
             headers: $this->getHeaders(),
         )->json();
-    }
-
-    /**
-     * @return list<RMDriver>
-     * @deprecated use getAllDrivers() instead
-     */
-    public function getDrivers(): array
-    {
-        return $this->getAllDrivers();
     }
 
     /**
@@ -594,6 +587,8 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function getDriversByWarehouse(string $warehouseId): array
     {
+        self::validateIds($warehouseId);
+
         if ($this->contextService()->isTest()) {
             return [];
         }
@@ -605,22 +600,12 @@ readonly class RoutemanagerClient extends AbstractService
     }
 
     /**
-     * @param uuid $warehouseId
-     * @return list<RMDriver>
-     * @deprecated use getDriversByWarehouse() instead
-     */
-    public function getDriversFromWarehouse(string $warehouseId): array
-    {
-        return $this->getDriversByWarehouse($warehouseId);
-    }
-
-    /**
      * @param non-empty-string $orderNumber
      * @return RMOrder
      */
     public function getOrder(string $orderNumber): array
     {
-        $orderNumber = rawurlencode($orderNumber);
+        $orderNumber = self::encodeOrderNumber($orderNumber);
 
         return $this->requestClient()->get(
             "{$this->routemanagerHost}/api/admin/orders/{$orderNumber}",
@@ -634,6 +619,8 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function getOrdersByPickingShift(string $pickingShiftId): array
     {
+        self::validateIds($pickingShiftId);
+
         if ($this->contextService()->isTest()) {
             return [];
         }
@@ -650,6 +637,8 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function getOrdersByWarehouseAndDate(string $warehouseId, LocalClock $date): array
     {
+        self::validateIds($warehouseId);
+
         if ($this->contextService()->isTest()) {
             return [];
         }
@@ -664,21 +653,13 @@ readonly class RoutemanagerClient extends AbstractService
     }
 
     /**
-     * @param uuid $warehouseId
-     * @return list<RMOrder>
-     * @deprecated use getOrdersByWarehouseAndDate() instead
-     */
-    public function getOrdersFromWarehouse(string $warehouseId, LocalClock $date): array
-    {
-        return $this->getOrdersByWarehouseAndDate($warehouseId, $date);
-    }
-
-    /**
      * @param uuid $pickingShiftId
      * @return RMPickingShift
      */
     public function getPickingShift(string $pickingShiftId): array
     {
+        self::validateIds($pickingShiftId);
+
         return $this->requestClient()->get(
             "{$this->routemanagerHost}/api/admin/picking-shifts/{$pickingShiftId}",
             headers: $this->getHeaders(),
@@ -687,34 +668,16 @@ readonly class RoutemanagerClient extends AbstractService
 
     /**
      * @param uuid $pickingShiftId
-     * @return list<RMOrder>
-     * @deprecated use getOrdersByPickingShift() instead
-     */
-    public function getPickingShiftOrders(string $pickingShiftId): array
-    {
-        return $this->getOrdersByPickingShift($pickingShiftId);
-    }
-
-    /**
-     * @param uuid $pickingShiftId
      * @return RMPickingShiftPlanning
      */
     public function getPickingShiftPlanning(string $pickingShiftId): array
     {
+        self::validateIds($pickingShiftId);
+
         return $this->requestClient()->get(
             "{$this->routemanagerHost}/api/admin/picking-shifts/{$pickingShiftId}/planning",
             headers: $this->getHeaders(),
         )->json();
-    }
-
-    /**
-     * @param uuid $pickingShiftId
-     * @return list<RMRoute>
-     * @deprecated use getRoutesByPickingShift() instead
-     */
-    public function getPickingShiftRoutes(string $pickingShiftId): array
-    {
-        return $this->getRoutesByPickingShift($pickingShiftId);
     }
 
     /**
@@ -723,6 +686,8 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function getPickingShiftsByWarehouseAndDate(string $warehouseId, LocalClock $date): array
     {
+        self::validateIds($warehouseId);
+
         if ($this->contextService()->isTest()) {
             return [];
         }
@@ -773,6 +738,8 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function getRoute(string $routeId): array
     {
+        self::validateIds($routeId);
+
         return $this->requestClient()->get(
             "{$this->routemanagerHost}/api/admin/routes/{$routeId}",
             headers: $this->getHeaders(),
@@ -785,6 +752,8 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function getRoutesByPickingShift(string $pickingShiftId): array
     {
+        self::validateIds($pickingShiftId);
+
         if ($this->contextService()->isTest()) {
             return [];
         }
@@ -801,6 +770,8 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function getRoutesByWarehouseAndDate(string $warehouseId, LocalClock $date): array
     {
+        self::validateIds($warehouseId);
+
         if ($this->contextService()->isTest()) {
             return [];
         }
@@ -815,21 +786,13 @@ readonly class RoutemanagerClient extends AbstractService
     }
 
     /**
-     * @param uuid $warehouseId
-     * @return list<RMRoute>
-     * @deprecated use getRoutesByWarehouseAndDate() instead
-     */
-    public function getRoutesFromWarehouse(string $warehouseId, LocalClock $date): array
-    {
-        return $this->getRoutesByWarehouseAndDate($warehouseId, $date);
-    }
-
-    /**
      * @param uuid $vehicleId
      * @return RMVehicle
      */
     public function getVehicle(string $vehicleId): array
     {
+        self::validateIds($vehicleId);
+
         return $this->requestClient()->get(
             "{$this->routemanagerHost}/api/admin/vehicles/{$vehicleId}",
             headers: $this->getHeaders(),
@@ -842,6 +805,8 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function getVehiclesByWarehouse(string $warehouseId): array
     {
+        self::validateIds($warehouseId);
+
         if ($this->contextService()->isTest()) {
             return [];
         }
@@ -858,29 +823,12 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function getWarehouse(string $warehouseId): array
     {
+        self::validateIds($warehouseId);
+
         return $this->requestClient()->get(
             "{$this->routemanagerHost}/api/admin/warehouses/{$warehouseId}",
             headers: $this->getHeaders(),
         )->json();
-    }
-
-    /**
-     * @param uuid $warehouseId
-     * @return list<RMPickingShift>
-     * @deprecated use getPickingShiftsByWarehouseAndDate() instead
-     */
-    public function getWarehousePickingShifts(string $warehouseId, Clock $date): array
-    {
-        return $this->getPickingShiftsByWarehouseAndDate($warehouseId, LocalClock::fromString($date->dateString()));
-    }
-
-    /**
-     * @return list<RMWarehouse>
-     * @deprecated use getAllWarehouses() instead
-     */
-    public function getWarehouses(): array
-    {
-        return $this->getAllWarehouses();
     }
 
     /**
@@ -912,6 +860,10 @@ readonly class RoutemanagerClient extends AbstractService
         ?array $warehouses = null,
         ?Metadata $metadata = null,
     ): void {
+        self::validateIds($driverId, $providerId);
+        ValidateEach::uuid4($warehouses ?? []);
+        self::validateStrings($name, $phoneNumber, $identificationDocument);
+
         if ($this->contextService()->isTest()) {
             return;
         }
@@ -941,6 +893,9 @@ readonly class RoutemanagerClient extends AbstractService
         float $longitude,
         Clock $at,
     ): void {
+        self::validateIds($driverId);
+        self::validateCoordinates($latitude, $longitude);
+
         if ($this->contextService()->isTest()) {
             return;
         }
@@ -958,6 +913,7 @@ readonly class RoutemanagerClient extends AbstractService
 
     /**
      * Creating an order requires an address, area, start time and end time.
+     * Use saveOrderStatus() to update the delivery comment.
      * Pass an empty list to clear products or boxes and null to keep the existing list.
      *
      * @param non-empty-string $orderNumber
@@ -973,8 +929,6 @@ readonly class RoutemanagerClient extends AbstractService
      * @param non-empty-string[]|null $tags
      * @param RMProductInput[]|null $products number takes precedence over the response field code
      * @param RMBoxInput[]|null $boxes
-     * @param bool|null $createdByTenant Retained for compatibility. Admin ignores this flag.
-     * @param string|null $deliveryComment use saveOrderStatus() to persist a delivery comment
      */
     public function saveOrder(
         string $orderNumber,
@@ -995,15 +949,35 @@ readonly class RoutemanagerClient extends AbstractService
         ?array $products = null,
         ?array $boxes = null,
         ?string $note = null,
-        ?bool $createdByTenant = false,
         ?Metadata $metadata = null,
-        ?string $deliveryComment = null,
     ): void {
+        $orderNumber = self::encodeOrderNumber($orderNumber);
+        self::validateIds($warehouseId, $pickingShiftId);
+        self::validateList($tags ?? []);
+        self::validateOrderStatus($status);
+        if ($startTime !== null && $endTime !== null) {
+            Validate::timeRange($startTime, $endTime);
+        }
+        self::validateStrings(
+            $area,
+            $address?->addressLine1,
+            $address?->postalCode,
+            $address?->city,
+            $shopper['name'] ?? null,
+            $shopper['shopperCode'] ?? null,
+            $shopper['phoneNumber'] ?? null,
+        );
+        foreach ($products ?? [] as $product) {
+            self::validateQuantities($product['quantity'] ?? null, $product['weight'] ?? null);
+        }
+        foreach ($boxes ?? [] as $box) {
+            self::validateQuantities($box['quantity'] ?? null);
+        }
+        self::validateQuantities($weight, $productLines, $cost, $paid);
+
         if ($this->contextService()->isTest()) {
             return;
         }
-
-        $orderNumber = rawurlencode($orderNumber);
 
         $this->requestClient()->put(
             "{$this->routemanagerHost}/api/admin/orders/{$orderNumber}",
@@ -1012,7 +986,6 @@ readonly class RoutemanagerClient extends AbstractService
                 'area' => $area,
                 'boxes' => self::optionalList($boxes),
                 'cost' => $cost,
-                'deliveryComment' => $deliveryComment,
                 'endTime' => $endTime?->dateTimeString(),
                 'metadata' => $metadata?->data(null),
                 'note' => $note,
@@ -1045,11 +1018,14 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function saveOrderBoxes(string $orderNumber, array $boxes): void
     {
+        $orderNumber = self::encodeOrderNumber($orderNumber);
+        foreach ($boxes as $box) {
+            self::validateQuantities($box['quantity']);
+        }
+
         if ($this->contextService()->isTest()) {
             return;
         }
-
-        $orderNumber = rawurlencode($orderNumber);
 
         $this->requestClient()->put(
             "{$this->routemanagerHost}/api/admin/orders/{$orderNumber}/boxes",
@@ -1064,27 +1040,26 @@ readonly class RoutemanagerClient extends AbstractService
      * @param non-empty-string $orderNumber
      * @param RMOrderStatus $status
      * @param Clock|null $updatedAt defaults to the server's current time
-     * @param Clock|null $at legacy named argument for $updatedAt
      */
     public function saveOrderStatus(
         string $orderNumber,
         string $status,
         ?Clock $updatedAt = null,
         ?string $deliveryComment = null,
-        ?Clock $at = null,
     ): void {
+        $orderNumber = self::encodeOrderNumber($orderNumber);
+        self::validateOrderStatus($status);
+
         if ($this->contextService()->isTest()) {
             return;
         }
-
-        $orderNumber = rawurlencode($orderNumber);
 
         $this->requestClient()->put(
             "{$this->routemanagerHost}/api/admin/orders/{$orderNumber}/status",
             data: [
                 'status' => $status,
                 'deliveryComment' => $deliveryComment,
-                'updatedAt' => ($updatedAt ?? $at)?->iso8601String(),
+                'updatedAt' => $updatedAt?->iso8601String(),
             ],
             headers: $this->getHeaders(),
         );
@@ -1101,29 +1076,27 @@ readonly class RoutemanagerClient extends AbstractService
      * @param non-empty-string[]|null $tags
      * @param non-negative-int|null $trucksAmount
      * @param non-negative-int|null $priority
-     * @param LocalClock|null $localClosesAt legacy named argument for $closesAt
-     * @throws InvalidArgumentException if the date or closing time is missing
      */
     public function savePickingShift(
         string $pickingShiftId,
+        LocalClock $date,
+        LocalClock $closesAt,
         ?string $warehouseId = null,
         ?string $name = null,
-        ?LocalClock $date = null,
         ?string $pickingShiftCode = null,
         ?string $status = null,
-        ?LocalClock $closesAt = null,
         ?array $tags = null,
         ?int $trucksAmount = null,
         ?int $priority = null,
-        ?LocalClock $localClosesAt = null,
     ): void {
+        self::validateIds($pickingShiftId, $warehouseId);
+        self::validateList($tags ?? []);
+        ValidateOpt::inStringList($status, ['open', 'closed', 'sent', 'blocked']);
+        self::validateStrings($name);
+        self::validateQuantities($trucksAmount, $priority);
+
         if ($this->contextService()->isTest()) {
             return;
-        }
-
-        $closesAt ??= $localClosesAt;
-        if ($date === null || $closesAt === null) {
-            throw new InvalidArgumentException('Both date and closesAt are required to save a picking shift.');
         }
 
         $this->requestClient()->put(
@@ -1149,6 +1122,9 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function savePickingShiftStatus(string $pickingShiftId, string $status): void
     {
+        self::validateIds($pickingShiftId);
+        ValidateOpt::inStringList($status, ['open', 'closed', 'sent', 'blocked']);
+
         if ($this->contextService()->isTest()) {
             return;
         }
@@ -1166,7 +1142,7 @@ readonly class RoutemanagerClient extends AbstractService
      * Creating a route requires $pickingShiftId and $name.
      * Pass null to keep the itinerary or an empty list to remove all stops.
      *
-     * @param uuid|null $routeId
+     * @param uuid $routeId
      * @param non-empty-string|null $name
      * @param uuid|null $pickingShiftId
      * @param array{orders: non-empty-string[]}[]|null $itinerary order numbers grouped by stop
@@ -1174,11 +1150,9 @@ readonly class RoutemanagerClient extends AbstractService
      * @param uuid|null $providerId
      * @param uuid|null $driverId
      * @param uuid|null $vehicleId
-     * @param uuid|null $id legacy named argument for $routeId
-     * @throws InvalidArgumentException if neither route identifier is supplied
      */
     public function saveRoute(
-        ?string $routeId = null,
+        string $routeId,
         ?string $name = null,
         ?string $pickingShiftId = null,
         ?array $itinerary = null,
@@ -1187,13 +1161,16 @@ readonly class RoutemanagerClient extends AbstractService
         ?string $providerId = null,
         ?string $driverId = null,
         ?string $vehicleId = null,
-        ?string $id = null,
     ): void {
+        self::validateIds($routeId, $pickingShiftId, $providerId, $driverId, $vehicleId);
+        foreach ($itinerary ?? [] as $step) {
+            self::validateList($step['orders']);
+        }
+        self::validateStrings($name, $platform);
+
         if ($this->contextService()->isTest()) {
             return;
         }
-
-        $routeId ??= $id ?? throw new InvalidArgumentException('A routeId is required.');
 
         $this->requestClient()->put(
             "{$this->routemanagerHost}/api/admin/routes/{$routeId}",
@@ -1220,6 +1197,8 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function saveRouteDriver(string $routeId, string $driverId): void
     {
+        self::validateIds($routeId, $driverId);
+
         if ($this->contextService()->isTest()) {
             return;
         }
@@ -1239,6 +1218,9 @@ readonly class RoutemanagerClient extends AbstractService
      */
     public function saveRouteName(string $routeId, string $name): void
     {
+        self::validateIds($routeId);
+        self::validateStrings($name);
+
         if ($this->contextService()->isTest()) {
             return;
         }
@@ -1266,6 +1248,11 @@ readonly class RoutemanagerClient extends AbstractService
         LocalClock $endTime,
         array $areas,
     ): void {
+        self::validateIds($timeWindowId, $pickingShiftId);
+        self::validateList($areas);
+        Validate::timeRange($startTime, $endTime);
+        Validate::sameDay($startTime, $endTime);
+
         if ($this->contextService()->isTest()) {
             return;
         }
@@ -1296,6 +1283,10 @@ readonly class RoutemanagerClient extends AbstractService
         ?string $name = null,
         ?string $providerId = null,
     ): void {
+        self::validateIds($trafficChiefId, $providerId);
+        ValidateEach::uuid4($warehouses ?? []);
+        self::validateStrings($name);
+
         if ($this->contextService()->isTest()) {
             return;
         }
@@ -1319,7 +1310,7 @@ readonly class RoutemanagerClient extends AbstractService
      * @param non-negative-float|null $transportCostGoal
      * @param non-negative-int|null $transportCostGoalTolerance
      * @param RMTravelMode|null $travelMode
-     * @param bool|null $sendToTenantAtPickingShiftClosesAt legacy name for $sendRoutesToTenantAtPickingShiftClosesAt
+     * @param non-empty-string|null $timezone
      */
     public function saveWarehouse(
         string $warehouseId,
@@ -1335,8 +1326,13 @@ readonly class RoutemanagerClient extends AbstractService
         ?float $transportCostGoal = null,
         ?int $transportCostGoalTolerance = null,
         ?string $travelMode = null,
-        ?bool $sendToTenantAtPickingShiftClosesAt = null,
     ): void {
+        self::validateIds($warehouseId);
+        ValidateOpt::timezone($timezone);
+        ValidateOpt::inStringList($travelMode, ['walking', 'cycling', 'driving']);
+        self::validateStrings($name);
+        self::validateQuantities($transportCostGoal, $transportCostGoalTolerance);
+
         if ($this->contextService()->isTest()) {
             return;
         }
@@ -1351,8 +1347,7 @@ readonly class RoutemanagerClient extends AbstractService
                 'metadata' => $metadata?->data(null),
                 'reload' => $reload,
                 'returnToWarehouse' => $returnToWarehouse,
-                'sendRoutesToTenantAtPickingShiftClosesAt' => $sendRoutesToTenantAtPickingShiftClosesAt
-                    ?? $sendToTenantAtPickingShiftClosesAt,
+                'sendRoutesToTenantAtPickingShiftClosesAt' => $sendRoutesToTenantAtPickingShiftClosesAt,
                 'smartCheckTransportCostEnabled' => $smartCheckTransportCostEnabled,
                 'transportCostGoal' => $transportCostGoal,
                 'transportCostGoalTolerance' => $transportCostGoalTolerance,
@@ -1393,6 +1388,14 @@ readonly class RoutemanagerClient extends AbstractService
         ];
     }
 
+    /** @return non-empty-string */
+    private static function encodeOrderNumber(string $orderNumber): string
+    {
+        Validate::notEmpty($orderNumber);
+
+        return rawurlencode($orderNumber);
+    }
+
     /**
      * Admin reads consecutive indexes. Null leaves the field unchanged and [] clears it.
      *
@@ -1403,5 +1406,49 @@ readonly class RoutemanagerClient extends AbstractService
     private static function optionalList(?array $values): ?array
     {
         return $values === null ? null : array_values($values);
+    }
+
+    private static function validateCoordinates(float $latitude, float $longitude): void
+    {
+        Validate::latitude($latitude);
+        Validate::longitude($longitude);
+    }
+
+    private static function validateIds(?string ...$ids): void
+    {
+        foreach ($ids as $id) {
+            ValidateOpt::uuid4($id);
+        }
+    }
+
+    /** @param string[] $values */
+    private static function validateList(array $values): void
+    {
+        ValidateEach::notEmpty($values);
+    }
+
+    private static function validateOrderStatus(?string $status): void
+    {
+        ValidateOpt::inStringList($status, [
+            'blocked', 'canceled', 'cancelled', 'created', 'delivered', 'go', 'in', 'incidence', 'outForDelivery',
+            'prepared', 'undelivered', 'undelivered_ca', 'undelivered_dd', 'undelivered_rc',
+        ]);
+    }
+
+    private static function validateQuantities(int | float | null ...$values): void
+    {
+        foreach ($values as $value) {
+            if ($value !== null && !is_finite($value)) {
+                throw new InvalidArgumentException('Expected a finite number.');
+            }
+            ValidateOpt::naturalNumber($value);
+        }
+    }
+
+    private static function validateStrings(?string ...$values): void
+    {
+        foreach ($values as $value) {
+            ValidateOpt::notEmpty($value);
+        }
     }
 }

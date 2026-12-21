@@ -7396,12 +7396,12 @@
       "source": {
         "type": "git",
         "url": "https://github.com/PHP-CS-Fixer/PHP-CS-Fixer.git",
-        "reference": "a5cbae2c1f583a1fcaabb911edc43f4049705cd8"
+        "reference": "fb0465941031e0e4f10c7402d2798741b3a11f67"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/PHP-CS-Fixer/PHP-CS-Fixer/zipball/a5cbae2c1f583a1fcaabb911edc43f4049705cd8",
-        "reference": "a5cbae2c1f583a1fcaabb911edc43f4049705cd8",
+        "url": "https://api.github.com/repos/PHP-CS-Fixer/PHP-CS-Fixer/zipball/fb0465941031e0e4f10c7402d2798741b3a11f67",
+        "reference": "fb0465941031e0e4f10c7402d2798741b3a11f67",
         "shasum": ""
       },
       "require": {
@@ -7493,8 +7493,8 @@
           "type": "github"
         }
       ],
-      "time": "2026-12-21T15:42:15+00:00",
-      "published-time": "2026-12-21T15:42:21+00:00"
+      "time": "2026-12-21T23:12:45+00:00",
+      "published-time": "2026-12-21T23:12:51+00:00"
     },
     {
       "name": "nikic/php-parser",
@@ -7757,11 +7757,11 @@
     },
     {
       "name": "phpstan/phpstan",
-      "version": "2.4.0",
+      "version": "2.4.1",
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/phpstan/phpstan/zipball/ea68c21b4f16a6969196a8c663dcf58e7bae5504",
-        "reference": "ea68c21b4f16a6969196a8c663dcf58e7bae5504",
+        "url": "https://api.github.com/repos/phpstan/phpstan/zipball/bbf7021779e4d878e07921175373886dc8464944",
+        "reference": "bbf7021779e4d878e07921175373886dc8464944",
         "shasum": ""
       },
       "require": {
@@ -7817,21 +7817,21 @@
           "type": "github"
         }
       ],
-      "time": "2026-12-04T09:27:29+00:00",
-      "published-time": "2026-12-04T09:28:08+00:00"
+      "time": "2026-12-21T22:18:31+00:00",
+      "published-time": "2026-12-21T22:18:53+00:00"
     },
     {
       "name": "phpstan/phpstan-doctrine",
-      "version": "2.1.9",
+      "version": "2.1.10",
       "source": {
         "type": "git",
         "url": "https://github.com/phpstan/phpstan-doctrine.git",
-        "reference": "d0c72ffd52db1872f86e147ef402061674ee2d54"
+        "reference": "894ce1b6619937b5067663e64f6fe13b3c37a425"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/phpstan/phpstan-doctrine/zipball/d0c72ffd52db1872f86e147ef402061674ee2d54",
-        "reference": "d0c72ffd52db1872f86e147ef402061674ee2d54",
+        "url": "https://api.github.com/repos/phpstan/phpstan-doctrine/zipball/894ce1b6619937b5067663e64f6fe13b3c37a425",
+        "reference": "894ce1b6619937b5067663e64f6fe13b3c37a425",
         "shasum": ""
       },
       "require": {
@@ -7893,10 +7893,10 @@
       ],
       "support": {
         "issues": "https://github.com/phpstan/phpstan-doctrine/issues",
-        "source": "https://github.com/phpstan/phpstan-doctrine/tree/2.1.9"
+        "source": "https://github.com/phpstan/phpstan-doctrine/tree/2.1.10"
       },
-      "time": "2026-12-10T13:32:18+00:00",
-      "published-time": "2026-12-10T13:35:02+00:00"
+      "time": "2026-12-21T17:28:59+00:00",
+      "published-time": "2026-12-21T17:30:33+00:00"
     },
     {
       "name": "phpstan/phpstan-mockery",

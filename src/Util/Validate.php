@@ -242,7 +242,7 @@ class Validate
             throw new NektriaException('start and end must be the same class');
         }
 
-        if ($start->isAfter($end)) {
+        if ($start->timestamp() > $end->timestamp()) {
             throw new InvalidArgumentException('Invalid timeRange, endTime must be after startTime');
         }
     }
