@@ -1497,14 +1497,6 @@ readonly class YieldmanagerClient extends AbstractService
     }
 
     /**
-     * @return YMVersion|YMDevelopmentVersion
-     */
-    public function version(): array
-    {
-        return $this->getProjectVersion();
-    }
-
-    /**
      * @return array<string, string>
      */
     protected function getHeaders(bool $forceSync = false): array
@@ -1529,6 +1521,8 @@ readonly class YieldmanagerClient extends AbstractService
 
         return [
             'Accept' => 'application/json',
+            'Accept-Language' => 'en-Us',
+            'Rate-Limit-Bypass' => 'true',
             'Content-type' => 'application/json',
             'X-Api-Id' => $apiKey,
             'X-Nektria-App' => 'yieldmanager',
