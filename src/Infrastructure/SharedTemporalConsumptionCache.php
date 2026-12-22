@@ -7,7 +7,7 @@ namespace Nektria\Infrastructure;
 use Nektria\Service\ContextService;
 
 /**
- * @extends SharedRedisCache<array<string, array<string, int>>>
+ * @extends SharedRedisCache<nmap<nmap<int>>>
  */
 class SharedTemporalConsumptionCache extends SharedRedisCache
 {
@@ -28,7 +28,7 @@ class SharedTemporalConsumptionCache extends SharedRedisCache
     }
 
     /**
-     * @return array<string, array<string, int>>
+     * @return nmap<nmap<int>>
      */
     public function read(string $tenantId): array
     {

@@ -15,6 +15,7 @@ use Traversable;
 use function count;
 
 /**
+ * @extends Document<nlist<array<mixed>>>
  * @implements ArrayAccess<int, T>
  * @implements IteratorAggregate<int, T>
  * @template T of Document
@@ -22,22 +23,20 @@ use function count;
 readonly class DocumentCollection extends Document implements IteratorAggregate, ArrayAccess, Countable
 {
     /**
-     * @param T[] $items
+     * @param nlist<T> $items
      */
     public function __construct(
         private array $items = [],
-    ) {
-        parent::__construct();
-    }
+    ) {}
 
     /**
-     * @return array<string, DocumentCollection<T>>
+     * @return nmap<DocumentCollection<T>>
      */
     public function classify(string $field): array
     {
         $tmp = ArrayUtil::classify(
             $this->items,
-            static fn (Document $item) => $item->data(null)[$field] ?? 'null',
+            static fn (Document $item) => $item->value($field) ?? 'null',
         );
 
         $ret = [];
@@ -100,7 +99,7 @@ readonly class DocumentCollection extends Document implements IteratorAggregate,
     }
 
     /**
-     * @return T[]
+     * @return nlist<T>
      */
     public function list(): array
     {
@@ -108,13 +107,13 @@ readonly class DocumentCollection extends Document implements IteratorAggregate,
     }
 
     /**
-     * @return array<string, T>
+     * @return nmap<T>
      */
     public function mapify(string $field): array
     {
         return ArrayUtil::mapify(
             $this->items,
-            static fn (Document $item) => $item->data(null)[$field] ?? 'null',
+            static fn (Document $item) => $item->value($field) ?? 'null',
         );
     }
 
@@ -130,7 +129,7 @@ readonly class DocumentCollection extends Document implements IteratorAggregate,
     }
 
     /**
-     * @param T[] $items
+     * @param nlist<T> $items
      * @return DocumentCollection<T>
      */
     public static function new(array $items): self
@@ -177,15 +176,12 @@ readonly class DocumentCollection extends Document implements IteratorAggregate,
         return new self(array_reverse($this->items));
     }
 
-    /**
-     * @return mixed[]
-     */
-    protected function transformToArray(?ContextService $context): array
+    public function data(?ContextService $context): array
     {
         $list = [];
 
         foreach ($this as $item) {
-            $list[] = $item->transformToArray($context);
+            $list[] = $item->data($context);
         }
 
         return $list;

@@ -22,7 +22,7 @@ use function substr;
 
 final class Color
 {
-    /** @var array<string, array{set:int, unset:int}> */
+    /** @var nmap<array{set:int, unset:int}> */
     private const array AVAILABLE_OPTIONS = [
         'bold' => ['set' => 1, 'unset' => 22],
         'dim' => ['set' => 2, 'unset' => 22],
@@ -33,7 +33,7 @@ final class Color
         'conceal' => ['set' => 8, 'unset' => 28],
     ];
 
-    /** @var array<string, int> */
+    /** @var nmap<int> */
     private const array BRIGHT_COLORS = [
         'gray' => 0,
         'bright-red' => 1,
@@ -45,7 +45,7 @@ final class Color
         'bright-white' => 7,
     ];
 
-    /** @var array<string, int> */
+    /** @var nmap<int> */
     private const array COLORS = [
         'black' => 0,
         'red' => 1,
@@ -62,11 +62,11 @@ final class Color
 
     private string $foreground;
 
-    /** @var array<string, array{set: int, unset:int}> */
+    /** @var nmap<array{set: int, unset:int}> */
     private array $options = [];
 
     /**
-     * @param string[] $options
+     * @param nlist<string> $options
      */
     public function __construct(string $foreground = '', string $background = '', array $options = [])
     {

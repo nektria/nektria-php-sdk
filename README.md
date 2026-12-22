@@ -32,6 +32,28 @@ Register new shared rules and extensions in `extension.neon`. Once the SDK
 version is available, consumers can run `composer update nektria/php-sdk` to
 pick up the changes. The SDK's own `phpstan.neon` holds its local exceptions.
 
+### Array types
+
+Use `array<T>` in PHPDoc when keys can be integers or strings, including
+both in the same array. For example, `getArray()` returns `array<mixed>|null`.
+For known key types, use the global aliases below. The native PHP type stays
+`array`.
+
+| Alias | PHPStan definition | Example |
+|---|---|---|
+| `nmap<T>` | `array<string, T>` | `nmap<string>` for headers |
+| `nlist<T>` | `array<int, T>` | `nlist<Order>` for orders |
+| `nmatrix<T>` | `array<int, array<int, T>>` | `nmatrix<string>` for CSV rows |
+
+Integer keys may have gaps. For example, `[2 => 'a', 8 => 'b']` is a valid
+`nlist<string>`. In `nmatrix<T>`, both levels use integer keys and rows can
+have different lengths. Use `nmap<nlist<Order>>` for orders grouped by a string key.
+
+The `nektria.arrayKey` rule rejects `T[]`, `list<T>` and two-argument
+`array<K, T>` types, including `array<int, T>` and `array<string, T>`.
+It also checks nested types and local type aliases.
+Array shapes and tuples remain available for fixed fields.
+
 ### String types
 
 The shared configuration supports `uuid`, `string<min, max>` and `regex-string<'pattern'>`.

@@ -44,7 +44,7 @@ abstract class BaseRequestListener implements EventSubscriberInterface
 
     public const string LOG_LEVEL_NONE = 'NONE';
 
-    /** @var string[] */
+    /** @var nlist<string> */
     private readonly array $allowedCors;
 
     private float $executionTime;
@@ -54,7 +54,7 @@ abstract class BaseRequestListener implements EventSubscriberInterface
     public function __construct(
         private readonly ContainerInterface $container,
     ) {
-        /** @var string[] $cors */
+        /** @var nlist<string> $cors */
         $cors = $container->getParameter('allowed_cors');
         $this->allowedCors = $cors;
         $this->executionTime = 0;
@@ -62,7 +62,7 @@ abstract class BaseRequestListener implements EventSubscriberInterface
     }
 
     /**
-     * @return array<string, string|array{0: string, 1: int}|list<array{0: string, 1?: int}>>
+     * @return nmap<string|array{string, int}>
      */
     public static function getSubscribedEvents(): array
     {
@@ -472,7 +472,7 @@ abstract class BaseRequestListener implements EventSubscriberInterface
     }
 
     /**
-     * @return string[]
+     * @return nlist<string>
      */
     protected function exposedHeaders(): array
     {
@@ -480,7 +480,7 @@ abstract class BaseRequestListener implements EventSubscriberInterface
     }
 
     /**
-     * @return string[]
+     * @return nlist<string>
      */
     protected function getAllowedCorsHeaders(): array
     {
@@ -488,7 +488,7 @@ abstract class BaseRequestListener implements EventSubscriberInterface
     }
 
     /**
-     * @return string[]
+     * @return nlist<string>
      */
     protected function ignoreLogs(): array
     {

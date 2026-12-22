@@ -4,22 +4,14 @@ declare(strict_types=1);
 
 namespace Nektria\Document;
 
-use Nektria\Dto\Map;
 use Nektria\Exception\NektriaException;
 use Nektria\Service\ContextService;
 
+/**
+ * @template-covariant TData of array<mixed> = array<mixed>
+ */
 readonly abstract class Document
 {
-    /**
-     * @var Map<mixed[]>
-     */
-    private Map $cache;
-
-    public function __construct()
-    {
-        $this->cache = new Map();
-    }
-
     public function __toString(): string
     {
         if (property_exists($this, 'id')) {
@@ -32,29 +24,19 @@ readonly abstract class Document
     }
 
     /**
-     * @return mixed[]
+     * @return TData
      */
-    final public function data(?ContextService $context): array
-    {
-        // @phpstan-ignore-next-line
-        if (!isset($this->cache)) {
-            return $this->transformToArray($context);
-        }
-
-        $ctx = $context?->context() ?? 'null';
-
-        if ($this->cache->has($ctx)) {
-            return $this->cache->get($ctx);
-        }
-
-        $data = $this->transformToArray($context);
-        $this->cache->set($ctx, $data);
-
-        return $data;
-    }
+    abstract public function data(?ContextService $context): array;
 
     /**
-     * @return mixed[]
+     * Reads from data(null), which can include fields hidden in public responses.
+     *
+     * @template TField of string
+     * @param TField $field
+     * @return (TField is key-of<TData> ? TData[TField] : value-of<TData>)|null
      */
-    abstract protected function transformToArray(?ContextService $context): array;
+    public function value(string $field): mixed
+    {
+        return $this->data(null)[$field] ?? null;
+    }
 }

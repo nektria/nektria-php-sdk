@@ -21,7 +21,7 @@ use Nektria\Dto\LocalClock;
  *     warehouseId: string|null,
  *  }
  *
- * @extends SharedRedisCache<array<string, array<string, TemporalAreaDailyInfo>>>
+ * @extends SharedRedisCache<nmap<nmap<TemporalAreaDailyInfo>>>
  */
 class SharedTemporalAreaDailyInfoCache extends SharedRedisCache
 {
@@ -50,7 +50,7 @@ class SharedTemporalAreaDailyInfoCache extends SharedRedisCache
     }
 
     /**
-     * @return array<string, array<string, TemporalAreaDailyInfo>>
+     * @return nmap<nmap<TemporalAreaDailyInfo>>
      */
     public function readFull(string $tenantId): array
     {

@@ -1,0 +1,11 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Symfony\Component\Console\Formatter;
+
+interface OutputFormatterStyleInterface
+{
+    /** @param nlist<string> $options */
+    public function setOptions(array $options): void;
+}

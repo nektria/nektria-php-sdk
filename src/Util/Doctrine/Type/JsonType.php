@@ -39,7 +39,7 @@ abstract class JsonType extends DoctrineJsonType
     }
 
     /**
-     * @param mixed[] $column
+     * @param nmap<mixed> $column
      */
     public function getSQLDeclaration(array $column, AbstractPlatform $platform): string
     {

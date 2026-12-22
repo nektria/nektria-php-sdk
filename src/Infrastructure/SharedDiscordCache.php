@@ -10,7 +10,7 @@ use function count;
 
 /**
  * @phpstan-import-type AlertMessage from AlertService
- * @extends SharedRedisCache<AlertMessage[]>
+ * @extends SharedRedisCache<nlist<AlertMessage>>
  */
 class SharedDiscordCache extends SharedRedisCache
 {
@@ -30,7 +30,7 @@ class SharedDiscordCache extends SharedRedisCache
     }
 
     /**
-     * @return AlertMessage[]
+     * @return nlist<AlertMessage>
      */
     public function read(string $channel): array
     {

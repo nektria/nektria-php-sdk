@@ -7,7 +7,7 @@ namespace Nektria\Infrastructure;
 use Nektria\Dto\Clock;
 
 /**
- * @extends InternalRedisCache<string|bool|int|float>
+ * @extends InternalRedisCache<scalar>
  */
 class VariableCache extends InternalRedisCache
 {
@@ -63,8 +63,8 @@ class VariableCache extends InternalRedisCache
     }
 
     /**
-     * @param string[] $keys
-     * @return array<string, int>
+     * @param nlist<string> $keys
+     * @return nmap<int>
      */
     public function readMultipleInt(array $keys): array
     {

@@ -9,11 +9,11 @@ namespace Nektria\Dto;
  */
 class MutableMetadata
 {
-    /** @var array<string, T> */
+    /** @var nmap<T> */
     private array $data;
 
     /**
-     * @param array<string, T> $data
+     * @param nmap<T> $data
      */
     final public function __construct(array $data = [])
     {
@@ -26,7 +26,7 @@ class MutableMetadata
     }
 
     /**
-     * @return array<string, T>
+     * @return nmap<T>
      */
     public function data(): array
     {
@@ -47,7 +47,7 @@ class MutableMetadata
     }
 
     /**
-     * @param array<string, T> $data
+     * @param nmap<T> $data
      */
     public function mergeData(array $data): void
     {

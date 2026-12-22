@@ -58,36 +58,24 @@ use function count;
  *      travelTime: non-negative-int,
  * }
  *
- * @phpstan-type CompassDistanceResult array<string, array{
+ * @phpstan-type CompassDistanceResult nmap<array{
  *      distance: non-negative-int,
  *      travelTime: non-negative-int,
  * }>
  *
  * @phpstan-type CompassGeoPolygon array{
  *      distance: non-negative-int,
- *      coordinates: CompassCoordinate[],
+ *      coordinates: nlist<CompassCoordinate>,
  * }
- *
- * @phpstan-type CompassVersion array{
- *      builtAt?: string,
- *      createdAt?: string,
- *      env?: string,
- *      hash: string,
- *      migration: string|null,
- *      php?: string,
- *      project: string,
- *      type: string,
- *      version: string,
- *  }
  */
-readonly class CompassClient extends AbstractService
+readonly class CompassClient extends NektriaClient
 {
     public function __construct(
-        protected SharedUserV2Cache $sharedUserCache,
+        SharedUserV2Cache $sharedUserCache,
         private SharedInvalidCoordinatesCache $sharedInvalidCoordinatesCache,
         private string $compassHost,
     ) {
-        parent::__construct();
+        parent::__construct($sharedUserCache, 'compass');
     }
 
     /**
@@ -168,13 +156,13 @@ readonly class CompassClient extends AbstractService
     }
 
     /**
-     * @param array<int, CompassCoordinateWithHash> $coordinates
+     * @param nlist<CompassCoordinateWithHash> $coordinates
      * @return CompassDistanceResult
      */
     public function getDistanceMatrix(string $travelMode, array $coordinates): array
     {
         $list = [];
-        /** @var array<string, string> $hashMap */
+        /** @var nmap<string> $hashMap */
         $hashMap = [];
         $totalWaypoints = count($coordinates);
 
@@ -189,7 +177,7 @@ readonly class CompassClient extends AbstractService
             $hashMap["{$c1},{$c2}"] = $coordinate['hash'];
         }
 
-        /** @var CompassLegacyDistance[] $data */
+        /** @var nlist<CompassLegacyDistance> $data */
         $data = $this->requestClient()->get(
             "{$this->compassHost}/api/admin/distances",
             data: [
@@ -218,8 +206,8 @@ readonly class CompassClient extends AbstractService
     }
 
     /**
-     * @param CompassWaypoint[] $waypoints
-     * @return CompassDistance[]
+     * @param nlist<CompassWaypoint> $waypoints
+     * @return nlist<CompassDistance>
      */
     public function getDistances(string $travelMode, array $waypoints): array
     {
@@ -235,8 +223,8 @@ readonly class CompassClient extends AbstractService
 
     /**
      * @param CompassCoordinate $center
-     * @param int[] $distances
-     * @return CompassGeoPolygon[]
+     * @param nlist<int> $distances
+     * @return nlist<CompassGeoPolygon>
      */
     public function getGeoPolygons(array $center, string $travelMode, array $distances, string $type): array
     {
@@ -253,8 +241,8 @@ readonly class CompassClient extends AbstractService
     }
 
     /**
-     * @param CompassCoordinate[] $coordinates
-     * @return CompassLegacyDistance[]
+     * @param nlist<CompassCoordinate> $coordinates
+     * @return nlist<CompassLegacyDistance>
      * @deprecated Use getDistanceMatrix instead
      */
     public function getLegacyDistances(string $travelMode, array $coordinates): array
@@ -270,18 +258,6 @@ readonly class CompassClient extends AbstractService
                 'wayPoints' => implode('|', $list),
                 'travelMode' => $travelMode,
             ],
-            headers: $this->getHeaders(),
-        )->json();
-    }
-
-    /**
-     * @return CompassVersion
-     */
-    public function getProjectVersion(bool $php = false): array
-    {
-        return $this->requestClient()->get(
-            "{$this->compassHost}/version",
-            data: $php ? ['php' => true] : [],
             headers: $this->getHeaders(),
         )->json();
     }
@@ -317,35 +293,8 @@ readonly class CompassClient extends AbstractService
         );
     }
 
-    /**
-     * @return array<string, string>
-     */
-    protected function getHeaders(bool $forceSync = false): array
+    protected function getHost(): string
     {
-        $tenantId = $this->contextService()->getExtra('tenantId') ?? 'none';
-        $apiKey =
-            $this->sharedUserCache->read("SYSTEM_{$tenantId}")->apiKey ??
-            $this->sharedUserCache->read("ADMIN_{$tenantId}")->apiKey ??
-            'none';
-
-        $headers = [
-            'Accept' => 'application/json',
-            'Content-type' => 'application/json',
-            'Connection' => 'keep-alive',
-            'User-Agent' => 'PostmanRuntime/2.21.0',
-            'Cache-Control' => 'no-cache',
-            'Accept-Language' => 'es-ES',
-            'Rate-Limit-Bypass' => 'true',
-            'X-Api-Id' => $apiKey,
-            'X-Nektria-App' => 'compass',
-            'X-Trace' => $this->contextService()->traceId(),
-            'X-Origin' => $this->contextService()->project(),
-        ];
-
-        if ($forceSync) {
-            $headers['X-Sync'] = '1';
-        }
-
-        return $headers;
+        return $this->compassHost;
     }
 }

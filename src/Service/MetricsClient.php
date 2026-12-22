@@ -23,26 +23,14 @@ use Nektria\Infrastructure\SharedUserV2Cache;
  * @phpstan-type MetricsPing array{
  *       response: string
  *  }
- *
- * @phpstan-type MetricsVersion array{
- *     builtAt?: string,
- *     createdAt?: string,
- *     env?: string,
- *     hash: string,
- *     migration: string|null,
- *     php?: string,
- *     project: string,
- *     type: string,
- *     version: string,
- * }
  */
-readonly class MetricsClient extends AbstractService
+readonly class MetricsClient extends NektriaClient
 {
     public function __construct(
-        protected SharedUserV2Cache $sharedUserCache,
+        SharedUserV2Cache $sharedUserCache,
         private string $metricsHost,
     ) {
-        parent::__construct();
+        parent::__construct($sharedUserCache, 'metrics');
     }
 
     public function checkFraudulentOrderFromHash(string $hash): bool
@@ -79,25 +67,13 @@ readonly class MetricsClient extends AbstractService
     }
 
     /**
-     * @return array{list: AreaScore[]}
+     * @return array{list: nlist<AreaScore>}
      */
     public function getAreaScores(?LocalClock $date = null): array
     {
         return $this->requestClient()->get(
             "{$this->metricsHost}/api/admin/areas/worst-areas",
             data: $date === null ? [] : ['date' => $date->dateString()],
-            headers: $this->getHeaders(),
-        )->json();
-    }
-
-    /**
-     * @return MetricsVersion
-     */
-    public function getProjectVersion(bool $php = false): array
-    {
-        return $this->requestClient()->get(
-            "{$this->metricsHost}/version",
-            data: $php ? ['php' => true] : [],
             headers: $this->getHeaders(),
         )->json();
     }
@@ -111,7 +87,7 @@ readonly class MetricsClient extends AbstractService
     }
 
     /**
-     * @param int[]|null $geoPolygonsContourSizes
+     * @param nlist<int>|null $geoPolygonsContourSizes
      */
     public function saveWarehouse(
         string $warehouseId,
@@ -161,35 +137,8 @@ readonly class MetricsClient extends AbstractService
         );
     }
 
-    /**
-     * @return array<string, string>
-     */
-    protected function getHeaders(bool $forceSync = false): array
+    protected function getHost(): string
     {
-        $tenantId = $this->contextService()->getExtra('tenantId') ?? 'none';
-        $apiKey =
-            $this->sharedUserCache->read("SYSTEM_{$tenantId}")->apiKey ??
-            $this->sharedUserCache->read("ADMIN_{$tenantId}")->apiKey ??
-            'none';
-
-        $headers = [
-            'Accept' => 'application/json',
-            'Content-type' => 'application/json',
-            'Connection' => 'keep-alive',
-            'User-Agent' => 'PostmanRuntime/2.21.0',
-            'Cache-Control' => 'no-cache',
-            'Accept-Language' => 'es-ES',
-            'Rate-Limit-Bypass' => 'true',
-            'X-Api-Id' => $apiKey,
-            'X-Nektria-App' => 'metrics',
-            'X-Trace' => $this->contextService()->traceId(),
-            'X-Origin' => $this->contextService()->project(),
-        ];
-
-        if ($forceSync) {
-            $headers['X-Sync'] = '1';
-        }
-
-        return $headers;
+        return $this->metricsHost;
     }
 }

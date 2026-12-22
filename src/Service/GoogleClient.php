@@ -19,7 +19,7 @@ readonly class GoogleClient extends AbstractService
     public const int TTL = 3600;
 
     /**
-     * @param string[] $googleScopes
+     * @param nlist<string> $googleScopes
      */
     public function __construct(
         private VariableCache $variableCache,
@@ -196,7 +196,7 @@ readonly class GoogleClient extends AbstractService
     }
 
     /**
-     * @param array<string, string> $headers
+     * @param nmap<string> $headers
      */
     protected function delete(
         string $url,
@@ -225,8 +225,8 @@ readonly class GoogleClient extends AbstractService
     }
 
     /**
-     * @param array<string, string|int|float|bool> $data
-     * @param array<string, string> $headers
+     * @param nmap<scalar> $data
+     * @param nmap<string> $headers
      */
     protected function file(
         string $url,
@@ -261,8 +261,8 @@ readonly class GoogleClient extends AbstractService
     }
 
     /**
-     * @param mixed[] $data
-     * @param array<string, string> $headers
+     * @param nmap<mixed> $data
+     * @param nmap<string> $headers
      */
     protected function get(
         string $url,
@@ -294,8 +294,8 @@ readonly class GoogleClient extends AbstractService
     }
 
     /**
-     * @param mixed[] $data
-     * @param array<string, string> $headers
+     * @param nmap<mixed> $data
+     * @param nmap<string> $headers
      */
     protected function post(
         string $url,

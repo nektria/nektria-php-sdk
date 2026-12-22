@@ -24,8 +24,8 @@ readonly class GeoUtil
     }
 
     /**
-     * @param float[] $point
-     * @param float[][] $polygon
+     * @param nlist<float> $point
+     * @param nmatrix<float> $polygon
      */
     public static function pointInPolygon(array $point, array $polygon): bool
     {

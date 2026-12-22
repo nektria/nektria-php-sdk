@@ -11,7 +11,7 @@ use RuntimeException;
 class FileUtil
 {
     /**
-     * @param string[][] $data
+     * @param nmatrix<string> $data
      */
     public static function createCsv(array $data, ?string $filename = null): string
     {

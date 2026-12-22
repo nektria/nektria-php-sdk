@@ -7,17 +7,19 @@ namespace Nektria\Dto;
 use Nektria\Document\Document;
 use Nektria\Service\ContextService;
 
+/**
+ * @extends Document<nmap<mixed>>
+ */
 readonly class Metadata extends Document
 {
-    /** @var mixed[] */
+    /** @var nmap<mixed> */
     private array $data;
 
     /**
-     * @param mixed[] $data
+     * @param nmap<mixed> $data
      */
     final public function __construct(array $data = [])
     {
-        parent::__construct();
         $this->data = $data;
     }
 
@@ -32,7 +34,7 @@ readonly class Metadata extends Document
     }
 
     /**
-     * @param mixed[]|null $data
+     * @param nmap<mixed>|null $data
      */
     public function mergeData(?array $data): static
     {
@@ -60,7 +62,7 @@ readonly class Metadata extends Document
         return new static($data);
     }
 
-    protected function transformToArray(?ContextService $context): array
+    public function data(?ContextService $context): array
     {
         return $this->data;
     }

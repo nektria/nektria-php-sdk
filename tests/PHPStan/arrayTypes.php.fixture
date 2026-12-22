@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Nektria\Tests\PHPStan\Fixture;
+
+/**
+ * @phpstan-type CompassCoordinateWithHash array{hash: non-empty-string}
+ * @phpstan-type Groups array{
+ *     rows: nlist<array<string, int>>,
+ *     names: nmap<nlist<string>>,
+ * }
+ */
+abstract class ArrayTypes
+{
+    /**
+     * @param array<int, CompassCoordinateWithHash> $coordinates
+     * @param nlist<int> $ids
+     * @return array<string, bool>
+     */
+    abstract public function coordinates(array $coordinates, array $ids): array;
+
+    /** @param int[] $values */
+    abstract public function suffix(array $values): void;
+
+    /** @param list<string> $values */
+    abstract public function sequential(array $values): void;
+
+    /** @param array<int> $values */
+    abstract public function integerValues(array $values): void;
+
+    /** @param array<int|string, float> $values */
+    abstract public function mixedKeys(array $values): void;
+
+    /**
+     * @template T
+     * @param array<T> $values
+     * @return array<T>|null
+     */
+    abstract public function genericValues(array $values): ?array;
+
+    /** @return nlist<array<mixed>> */
+    abstract public function documents(): array;
+
+    /** @param array<array<int, string>> $rows */
+    abstract public function nestedIntegerKeys(array $rows): void;
+
+    /** @param array<array<string, bool>> $rows */
+    abstract public function nestedStringKeys(array $rows): void;
+
+    /** @param array<array-key, int> $values */
+    abstract public function explicitArrayKey(array $values): void;
+}

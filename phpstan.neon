@@ -2,6 +2,9 @@ includes:
     - '%currentWorkingDirectory%/extension.neon'
 
 parameters:
+    stubFiles:
+        - '%currentWorkingDirectory%/stubs/OutputFormatterStyleInterface.stub'
+
     # SDK console tools run commands and SDK infrastructure inspects backtraces.
     banned_code:
         nodes!:

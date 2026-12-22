@@ -46,7 +46,7 @@ readonly class ValidateOpt
     }
 
     /**
-     * @param string[] $validValues
+     * @param nlist<string> $validValues
      */
     public static function inStringList(?string $value, array $validValues): void
     {
@@ -95,7 +95,7 @@ readonly class ValidateOpt
     }
 
     /**
-     * @param mixed[]|null $list
+     * @param nlist<mixed>|null $list
      */
     public static function minArrayLength(?array $list, int $length): void
     {

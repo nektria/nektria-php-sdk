@@ -10,7 +10,7 @@ use Nektria\Service\ContextService;
 readonly class WarehouseSharedInfo extends Document
 {
     /**
-     * @param string[] $areas
+     * @param nlist<string> $areas
      */
     public function __construct(
         public string $id,
@@ -23,11 +23,9 @@ readonly class WarehouseSharedInfo extends Document
         public Address $address,
         public float $latitudeFactor,
         public float $longitudeFactor,
-    ) {
-        parent::__construct();
-    }
+    ) {}
 
-    protected function transformToArray(?ContextService $context): array
+    public function data(?ContextService $context): array
     {
         return [
             'address' => $this->address->data(null),

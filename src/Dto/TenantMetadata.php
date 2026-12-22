@@ -24,7 +24,7 @@ readonly class TenantMetadata extends Metadata
         return $this->getField('autoDuplicateLastWeek') ?? true;
     }
 
-    /** @return non-empty-string[] */
+    /** @return nlist<non-empty-string> */
     public function availableTags(): array
     {
         return $this->getField('availableTags') ?? [];
@@ -36,7 +36,7 @@ readonly class TenantMetadata extends Metadata
     }
 
     /**
-     * @return non-empty-string[]
+     * @return nlist<non-empty-string>
      */
     public function capacitiesEmailRecipients(): array
     {
@@ -147,7 +147,7 @@ readonly class TenantMetadata extends Metadata
     }
 
     /**
-     * @return non-empty-string[]
+     * @return nlist<non-empty-string>
      */
     public function ignoreRoutesOnLogsList(): array
     {
@@ -197,7 +197,7 @@ readonly class TenantMetadata extends Metadata
     }
 
     /**
-     * @return non-empty-string[]
+     * @return nlist<non-empty-string>
      */
     public function specialClients(): array
     {

@@ -34,7 +34,7 @@ class Validate
     // numbers
 
     /**
-     * @param string[] $fields
+     * @param nlist<string> $fields
      */
     public static function classFieldsReturnsNotNull(object $object, string $className, array $fields): void
     {
@@ -101,7 +101,7 @@ class Validate
     }
 
     /**
-     * @param string[] $values
+     * @param nlist<string> $values
      */
     public static function inStringList(string $value, array $values): void
     {
@@ -152,7 +152,7 @@ class Validate
     }
 
     /**
-     * @param mixed[] $list
+     * @param nlist<mixed> $list
      */
     public static function minArrayLength(array $list, int $length): void
     {

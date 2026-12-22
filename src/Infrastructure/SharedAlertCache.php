@@ -7,7 +7,7 @@ namespace Nektria\Infrastructure;
 use function count;
 
 /**
- * @extends SharedRedisCache<string[]>
+ * @extends SharedRedisCache<nlist<string>>
  */
 class SharedAlertCache extends SharedRedisCache
 {
@@ -24,7 +24,7 @@ class SharedAlertCache extends SharedRedisCache
     }
 
     /**
-     * @return string[]
+     * @return nlist<string>
      */
     public function read(string $channel): array
     {

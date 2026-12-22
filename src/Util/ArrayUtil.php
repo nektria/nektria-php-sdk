@@ -14,9 +14,9 @@ class ArrayUtil
 {
     /**
      * @template T
-     * @param T[] $list
+     * @param nlist<T> $list
      * @param T $item
-     * @return T[]
+     * @return nlist<T>
      */
     public static function addUnique(array $list, mixed $item): array
     {
@@ -31,9 +31,9 @@ class ArrayUtil
 
     /**
      * @template T
-     * @param array<int, T>|IteratorAggregate<int, T> $list
+     * @param nlist<T>|IteratorAggregate<int, T> $list
      * @param callable(T): string $callback
-     * @return array<string, T[]>
+     * @return nmap<nlist<T>>
      */
     public static function classify(array | IteratorAggregate $list, callable $callback): array
     {
@@ -49,9 +49,9 @@ class ArrayUtil
 
     /**
      * @template T
-     * @param T[] $array1
-     * @param T[] $array2
-     * @return T[]
+     * @param nlist<T> $array1
+     * @param nlist<T> $array2
+     * @return nlist<T>
      */
     public static function commonItems(array $array1, array $array2): array
     {
@@ -60,11 +60,11 @@ class ArrayUtil
 
     /**
      * @template T
-     * @param T[] $new
-     * @param T[] $old
+     * @param nlist<T> $new
+     * @param nlist<T> $old
      * @return array{
-     *     added: T[],
-     *     removed: T[],
+     *     added: nlist<T>,
+     *     removed: nlist<T>,
      * }
      */
     public static function diff(array $new, array $old): array
@@ -77,8 +77,8 @@ class ArrayUtil
 
     /**
      * @template T
-     * @param T[] $smallOne
-     * @param T[] $bigOne
+     * @param nlist<T> $smallOne
+     * @param nlist<T> $bigOne
      */
     public static function isSubset(array $smallOne, array $bigOne): bool
     {
@@ -87,9 +87,9 @@ class ArrayUtil
 
     /**
      * @template T
-     * @param array<int,T>|IteratorAggregate<int, T> $list
+     * @param nlist<T>|IteratorAggregate<int, T> $list
      * @param callable(T): string $callback
-     * @return array<string, T>
+     * @return nmap<T>
      */
     public static function mapify(array | IteratorAggregate $list, callable $callback, bool $keepFirst = false): array
     {
@@ -108,8 +108,8 @@ class ArrayUtil
 
     /**
      * @template T
-     * @param T[] $list
-     * @return array<string, T>
+     * @param nlist<T> $list
+     * @return nmap<T>
      */
     public static function mapifyArray(array $list, string $field): array
     {
@@ -118,8 +118,8 @@ class ArrayUtil
 
     /**
      * @template T of EntityInterface
-     * @param T[] $list
-     * @return array<string, T>
+     * @param nlist<T> $list
+     * @return nmap<T>
      */
     public static function mapifyEntities(array $list): array
     {
@@ -128,9 +128,9 @@ class ArrayUtil
 
     /**
      * @template T
-     * @param T[] $list
+     * @param nlist<T> $list
      * @param T $item
-     * @return T[]
+     * @return nlist<T>
      */
     public static function remove(array $list, mixed $item): array
     {
@@ -146,8 +146,8 @@ class ArrayUtil
 
     /**
      * @template T
-     * @param T[] $array1
-     * @param T[] $array2
+     * @param nlist<T> $array1
+     * @param nlist<T> $array2
      */
     public static function sameItems(array $array1, array $array2): bool
     {
@@ -158,8 +158,8 @@ class ArrayUtil
 
     /**
      * @template T
-     * @param T[] $list
-     * @return T[]
+     * @param nlist<T> $list
+     * @return nlist<T>
      */
     public static function unique(array $list): array
     {

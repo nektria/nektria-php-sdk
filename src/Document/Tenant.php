@@ -24,18 +24,16 @@ readonly class Tenant extends Document
         public string $timezone,
         public string $alias,
         public string $countryCode,
-    ) {
-        parent::__construct();
-    }
+    ) {}
 
-    protected function transformToArray(?ContextService $context): array
+    public function data(?ContextService $context): array
     {
         if ($context?->context() === ContextService::ADMIN) {
             return [
                 'aiAssistantId' => $this->aiAssistantId,
                 'id' => $this->id,
                 'name' => $this->name,
-                'metadata' => $this->metadata->transformToArray($context),
+                'metadata' => $this->metadata->data($context),
                 'timezone' => $this->timezone,
                 'alias' => $this->alias,
                 'countryCode' => $this->countryCode,
@@ -54,7 +52,7 @@ readonly class Tenant extends Document
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'metadata' => $this->metadata->transformToArray($context),
+            'metadata' => $this->metadata->data($context),
             'timezone' => $this->timezone,
             'alias' => $this->alias,
             'countryCode' => $this->countryCode,

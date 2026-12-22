@@ -34,7 +34,7 @@ class TestCase extends WebTestCase
     protected KernelBrowser $client;
 
     /**
-     * @var array<string, bool>
+     * @var nmap<bool>
      */
     private array $inits = [];
 
@@ -63,8 +63,8 @@ class TestCase extends WebTestCase
     }
 
     /**
-     * @param mixed[] $expected
-     * @param mixed[] $target
+     * @param nmap<mixed> $expected
+     * @param nlist<nmap<mixed>> $target
      */
     protected static function assertJsonArrayType(array $expected, array $target): void
     {
@@ -74,8 +74,8 @@ class TestCase extends WebTestCase
     }
 
     /**
-     * @param mixed[] $expected
-     * @param mixed[] $target
+     * @param nmap<mixed> $expected
+     * @param nmap<mixed> $target
      */
     protected static function assertJsonArrayV2Type(array $expected, array $target): void
     {
@@ -85,8 +85,8 @@ class TestCase extends WebTestCase
     }
 
     /**
-     * @param mixed[] $expected
-     * @param mixed[] $target
+     * @param nmap<mixed> $expected
+     * @param nmap<mixed> $target
      */
     protected static function assertJsonCollectionType(array $expected, array $target): void
     {
@@ -97,8 +97,8 @@ class TestCase extends WebTestCase
     }
 
     /**
-     * @param mixed[] $expected
-     * @param mixed[] $target
+     * @param nmap<mixed> $expected
+     * @param nmap<mixed> $target
      */
     protected static function assertJsonPaginationType(array $expected, array $target): void
     {
@@ -115,8 +115,8 @@ class TestCase extends WebTestCase
     }
 
     /**
-     * @param mixed[] $expected
-     * @param mixed[] $target
+     * @param nmap<mixed> $expected
+     * @param nmap<mixed> $target
      */
     protected static function assertJsonType(array $expected, array $target): void
     {
@@ -193,8 +193,8 @@ class TestCase extends WebTestCase
     }
 
     /**
-     * @param mixed[] $expected
-     * @param mixed[] $target
+     * @param nmap<mixed> $expected
+     * @param nmap<mixed> $target
      */
     private static function assertJsonTypeInternal(array $expected, array $target, string $root): void
     {

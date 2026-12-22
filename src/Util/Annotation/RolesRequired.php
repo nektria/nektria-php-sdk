@@ -9,11 +9,11 @@ use Attribute;
 #[Attribute]
 class RolesRequired
 {
-    /** @var string[] */
+    /** @var nlist<string> */
     public readonly array $roles;
 
     /**
-     * @param string[] $roles
+     * @param nlist<string> $roles
      */
     public function __construct(array $roles)
     {

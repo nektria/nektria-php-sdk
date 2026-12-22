@@ -32,7 +32,7 @@ interface SecurityServiceInterface
     public function retrieveCurrentUser(): User;
 
     /**
-     * @param string[] $roles
+     * @param nlist<string> $roles
      */
     public function validateRole(array $roles): void;
 }

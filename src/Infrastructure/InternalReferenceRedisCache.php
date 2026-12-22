@@ -86,7 +86,7 @@ abstract class InternalReferenceRedisCache extends RedisCache
     }
 
     /**
-     * @return T[]
+     * @return nlist<T>
      */
     protected function getItems(string $key): array
     {
@@ -144,8 +144,8 @@ abstract class InternalReferenceRedisCache extends RedisCache
     }
 
     /**
-     * @param string[] $keys
-     * @return T[]
+     * @param nlist<string> $keys
+     * @return nlist<T>
      */
     protected function getMultipleItems(array $keys): array
     {
@@ -206,8 +206,8 @@ abstract class InternalReferenceRedisCache extends RedisCache
     }
 
     /**
-     * @param string[] $keys
-     * @return T[]
+     * @param nlist<string> $keys
+     * @return nlist<T>
      */
     protected function getPartialItems(array $keys): array
     {
@@ -291,7 +291,7 @@ abstract class InternalReferenceRedisCache extends RedisCache
     }
 
     /**
-     * @param string[] $items
+     * @param nlist<string> $items
      */
     protected function setListItems(string $key, array $items, Clock | int $ttl = 300): void
     {

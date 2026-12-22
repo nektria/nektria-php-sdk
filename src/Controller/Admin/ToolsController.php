@@ -25,7 +25,7 @@ readonly class ToolsController extends Controller
     {
         $enable = $this->requestData->retrieveBool('enable');
         $lifetime = $this->requestData->getInt('lifetime') ?? 3600;
-        $projects = $this->requestData->retrieveStringArray('projects');
+        $projects = $this->requestData->retrieveStringNList('projects');
 
         $contextService->setDebugMode($enable, $projects, $lifetime);
 
@@ -63,6 +63,7 @@ readonly class ToolsController extends Controller
             throw new InsufficientCredentialsException();
         }
 
+        /** @var nlist<string> $args */
         $args = $this->requestData->getArray('args') ?? [];
         $args[] = '--clean';
         $command = new Process(array_merge(['php', '-d', 'memory_limit=2G', '../bin/console', $command], $args));
@@ -76,7 +77,7 @@ readonly class ToolsController extends Controller
     public function executeRetrieveProjectDebugModes(ContextService $contextService): JsonResponse
     {
         return new JsonResponse($contextService->debugModes(
-            $this->requestData->retrieveStringArray('projects'),
+            $this->requestData->retrieveStringNList('projects'),
         ));
     }
 

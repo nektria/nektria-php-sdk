@@ -67,7 +67,7 @@ abstract class MessageListener implements EventSubscriberInterface
     }
 
     /**
-     * @return array<string, string>
+     * @return nmap<string>
      */
     public static function getSubscribedEvents(): array
     {

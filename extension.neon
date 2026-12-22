@@ -13,6 +13,11 @@ includes:
 
 parameters:
     level: 8
+    typeAliases:
+        'nmap<T>': 'array<string, T>'
+        'nlist<T>': 'array<int, T>'
+        'nmatrix<T>': 'array<int, array<int, T>>'
+
     paths:
         - '%currentWorkingDirectory%/src'
         - '%currentWorkingDirectory%/tests'
@@ -39,6 +44,7 @@ parameters:
 
 rules:
     - Nektria\PHPStan\AllowComparingOnlyComparableTypesRule
+    - Nektria\PHPStan\RequireArrayKeyTypeRule
 
 services:
     -

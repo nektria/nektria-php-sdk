@@ -19,7 +19,7 @@ class NektriaException extends RuntimeException
     public readonly bool $retryWhenAsync;
 
     /**
-     * @param array<string, mixed> $extras
+     * @param nmap<mixed> $extras
      * @param array{
      *     convertToAlert?: bool,
      *     convertToLog?: bool,

@@ -39,7 +39,7 @@ class ContextService
     private string $context;
 
     /**
-     * @var array<string, string>
+     * @var nmap<string>
      */
     private array $extras;
 
@@ -107,8 +107,8 @@ class ContextService
     }
 
     /**
-     * @param string[] $projects
-     * @return array<string, bool>
+     * @param nlist<string> $projects
+     * @return nmap<bool>
      */
     public function debugModes(array $projects): array
     {
@@ -201,7 +201,7 @@ class ContextService
     }
 
     /**
-     * @param string[] $projects
+     * @param nlist<string> $projects
      */
     public function setDebugMode(bool $enable, array $projects, int $ttl): void
     {

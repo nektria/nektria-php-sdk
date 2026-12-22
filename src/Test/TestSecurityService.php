@@ -20,7 +20,7 @@ readonly class TestSecurityService extends SecurityService
 
     protected Tenant $tenant2;
 
-    /** @var array<string, User> */
+    /** @var nmap<User> */
     protected array $users;
 
     public function __construct(

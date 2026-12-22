@@ -38,13 +38,19 @@ readonly class DatabaseController extends Controller
     #[Route('/read', method: 'POST')]
     public function readDatabaseTableRows(ArrayDocumentReadModel $readModel): DocumentResponse
     {
+        $table = $this->requestData->retrieveNonEmptyString('table');
+        $order = $this->requestData->retrieveNonEmptyString('orderBy');
+        $page = $this->requestData->getPositiveInt('page') ?? 1;
+        $limit = $this->requestData->getPositiveInt('limit') ?? 50;
+        $filters = $this->requestData->getScalarNMap('filters') ?? [];
+
         return $this->documentResponse(
             $readModel->readCustom(
-                table: $this->requestData->retrieveString('table'),
-                order: $this->requestData->retrieveString('orderBy'),
-                page: $this->requestData->getInt('page') ?? 1,
-                limit: $this->requestData->getInt('limit') ?? 50,
-                filters: $this->requestData->getArray('filters') ?? [],
+                table: $table,
+                order: $order,
+                page: $page,
+                limit: $limit,
+                filters: $filters,
             ),
         );
     }

@@ -15,7 +15,7 @@ use Throwable;
 class HealthService
 {
     /**
-     * @var array<string, string>
+     * @var nmap<string>
      */
     private array $errors;
 
@@ -29,8 +29,8 @@ class HealthService
 
     /**
      * @return array{
-     *     errors: array<string, string>,
-     *     results: array<string, bool>,
+     *     errors: nmap<string>,
+     *     results: nmap<bool>,
      * }
      */
     public function check(bool $full = false): array
@@ -69,7 +69,7 @@ class HealthService
     }
 
     /**
-     * @return array<string, bool>
+     * @return nmap<bool>
      */
     protected function extraChecks(): array
     {
@@ -77,7 +77,7 @@ class HealthService
     }
 
     /**
-     * @return array<string, bool>
+     * @return nmap<bool>
      */
     private function checkCompass(): array
     {
@@ -104,7 +104,7 @@ class HealthService
     }
 
     /**
-     * @return array<string, bool>
+     * @return nmap<bool>
      */
     private function checkDatabase(): array
     {
@@ -137,7 +137,7 @@ class HealthService
     }
 
     /**
-     * @return array<string, bool>
+     * @return nmap<bool>
      */
     private function checkMetrics(): array
     {
@@ -164,7 +164,7 @@ class HealthService
     }
 
     /**
-     * @return array<string, bool>
+     * @return nmap<bool>
      */
     private function checkRedis(): array
     {
@@ -193,7 +193,7 @@ class HealthService
     }
 
     /**
-     * @return array<string, bool>
+     * @return nmap<bool>
      */
     private function checkRouteManager(): array
     {
@@ -220,7 +220,7 @@ class HealthService
     }
 
     /**
-     * @return array<string, bool>
+     * @return nmap<bool>
      */
     private function checkYieldManager(): array
     {
@@ -235,10 +235,14 @@ class HealthService
             return [];
         }
 
+        if ($this->contextService->isTest()) {
+            return [$key => true];
+        }
+
         try {
             /** @var YieldmanagerClient $srvc */
             $srvc = $this->container->get(YieldmanagerClient::class);
-            $srvc->ping();
+            $srvc->getProjectVersion();
 
             return [$key => true];
         } catch (Throwable $e) {

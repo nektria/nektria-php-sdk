@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 class DocumentResponse extends JsonResponse
 {
     /**
-     * @param array<string, string> $headers
+     * @param nmap<string> $headers
      */
     public function __construct(
         public readonly Document $document,

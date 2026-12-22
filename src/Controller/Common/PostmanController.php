@@ -42,7 +42,7 @@ readonly class PostmanController extends Controller
     }
 
     /**
-     * @return mixed[]
+     * @return nmap<mixed>
      */
     private function buildPostmanCollection(ContextService $contextService): array
     {
@@ -67,46 +67,46 @@ readonly class PostmanController extends Controller
         $data = JsonUtil::decode($command->getOutput());
 
         /**
-         * @var array<string, array{
+         * @var nmap<array{
          *          name: string,
          *          item: array{
          *              name: string,
-         *              item: array{
+         *              item: nlist<array{
          *                  name: string,
          *                  request: array{
          *                      description: string,
          *                      method: string,
-         *                      header?: array{
+         *                      header?: nlist<array{
          *                          key: string,
          *                          value: string,
          *                          type: string,
-         *                      }[],
+         *                      }>,
          *                      url: array{
          *                      raw: string,
          *                  },
          *              }
-         *          }[]
+         *          }>
          *      }
          * }> $bcs
          */
         $bcs = [];
 
         /**
-         * @var array<string, array{
+         * @var nmap<array{
          *      name: string,
          *      item: array{
          *          name: string,
          *          request: array{
          *              description: string,
          *              method: string,
-         *              header?: array{
+         *              header?: nlist<array{
          *                  key: string,
          *                  value: string,
          *                  type: string,
-         *              }[],
+         *              }>,
          *              url: array{
          *                  raw: string,
-         *                  path: string[],
+         *                  path: nlist<string>,
          *                  raw: string,
          *              },
          *          }
@@ -118,9 +118,9 @@ readonly class PostmanController extends Controller
         /**
          * @var array{
          *     name: string,
-         *     item: array{
+         *     item: nlist<array{
          *         name: string,
-         *         item: array{
+         *         item: nlist<array{
          *             name: string,
          *             request: array{
          *                 body?: array{
@@ -134,36 +134,36 @@ readonly class PostmanController extends Controller
          *                 }|null,
          *                 description: string,
          *                 method: string,
-         *                  header?: array{
+         *                  header?: nlist<array{
          *                      key: string,
          *                      value: string,
          *                      type: string,
-         *                  }[],
+         *                  }>,
          *                  url: array{
-         *                      host: string[],
-         *                      path: string[],
+         *                      host: nlist<string>,
+         *                      path: nlist<string>,
          *                      raw: string,
-         *                      query?: array{
+         *                      query?: nlist<array{
          *                          key: string,
          *                          value: string
-         *                      }[]|null
+         *                      }>|null
          *                  },
          *             }
-         *         }[]
-         *     }[],
+         *         }>
+         *     }>,
          *     auth: array{
          *         type: string,
-         *         bearer: array{
+         *         bearer: nlist<array{
          *             key: string,
          *             value: string,
          *             type: string
-         *         }[]
+         *         }>
          *     },
          *     event?: array{
          *         listen: string,
          *         script: array{
          *             type: string,
-         *             exec: string[]
+         *             exec: nlist<string>
          *         }
          *     }|null
          * } $items
@@ -433,11 +433,11 @@ readonly class PostmanController extends Controller
      * @param array{
      *          path: string,
      *          method: string,
-     *          header?: array{
+     *          header?: nlist<array{
      *              key: string,
      *              value: string,
      *              type: string,
-     *          }[],
+     *          }>,
      *          defaults: array{
      *              _controller: string,
      *          }
@@ -446,19 +446,19 @@ readonly class PostmanController extends Controller
      * @return array{
      *          name: string,
      *          request: array{
-     *              header?: array{
+     *              header?: nlist<array{
      *                  key: string,
      *                  value: string,
      *                  type: string,
-     *              }[],
+     *              }>,
      *         body?: array{
      *             mode: string,
      *             raw?: string,
-     *             formdata?: array{
+     *             formdata?: nlist<array{
      *                key: string,
      *                type: string,
-     *                src: string[]
-     *             }[],
+     *                src: nlist<string>
+     *             }>,
      *             options?: array{
      *                 raw: array{
      *                     language: string
@@ -467,33 +467,33 @@ readonly class PostmanController extends Controller
      *         },
      *         description: string,
      *         method: string,
-     *              header?: array{
+     *              header?: nlist<array{
      *                  key: string,
      *                  value: string,
      *                  type: string,
-     *              }[],
+     *              }>,
      *         url: array{
      *            raw: string,
-     *            host: string[],
-     *            path: string[],
-     *              header?: array{
+     *            host: nlist<string>,
+     *            path: nlist<string>,
+     *              header?: nlist<array{
      *                  key: string,
      *                  value: string,
      *                  type: string,
-     *              }[],
-     *            query?: array{
+     *              }>,
+     *            query?: nlist<array{
      *                key: string,
      *                value: string
-     *            }[]
+     *            }>
      *         },
      *     },
-     *     event?: array{
+     *     event?: nlist<array{
      *         listen: string,
      *         script: array{
      *             type: string,
-     *             exec: string[]
+     *             exec: nlist<string>
      *         }
-     *     }[]|null
+     *     }>|null
      * }
      */
     private function buildPostmanRequest(string $key, string $host, array $data, ContextService $contextService): array
@@ -713,7 +713,7 @@ readonly class PostmanController extends Controller
     }
 
     /**
-     * @return mixed[]|null
+     * @return nmap<mixed>|null
      */
     private function buildPostmanRequestBody(string $file, string $method): ?array
     {
@@ -820,7 +820,7 @@ readonly class PostmanController extends Controller
                         'postalCode' => 'string',
                     ],
                     'File' => [],
-                    'Array' => [],
+                    'Array', 'ScalarNMap' => [],
                     'Bool' => true,
                     'Clock', 'ClockAsLocal', 'LocalClock', 'ClockFromLocal' => (string) $defaultNow,
                     'ClockTz' => $defaultNow->iso8601String(),
@@ -828,7 +828,7 @@ readonly class PostmanController extends Controller
                     'Date', 'LocalDate' => $defaultNow->dateString(),
                     'Float', 'NaturalFloat', 'PositiveFloat' => 1.2,
                     'Id' => self::SAMPLE_ID,
-                    'IdArray' => [self::SAMPLE_ID],
+                    'IdNList' => [self::SAMPLE_ID],
                     'IdsCSV' => 'ID_1,ID_2,...,ID_N',
                     'Int', 'NaturalInt', 'PositiveInt' => 1,
                     'Latitude' => 0.1,
@@ -836,8 +836,8 @@ readonly class PostmanController extends Controller
                     'LimitedString' => $this->limitedStringSample($line),
                     'Longitude' => 0.2,
                     'String', 'NonEmptyString' => 'string',
-                    'StringArray', 'NonEmptyStringArray' => ['string'],
-                    'IntArray' => [1],
+                    'StringNList', 'NonEmptyStringNList' => ['string'],
+                    'IntNList' => [1],
                     'Metadata' => [],
                     default => '?',
                 };

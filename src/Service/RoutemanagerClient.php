@@ -41,32 +41,32 @@ use function array_map;
  *     createdAt: string,
  *     id: uuid,
  *     identificationDocument: non-empty-string,
- *     lastCoordinates: list<array{latitude, longitude}>,
+ *     lastCoordinates: nlist<array{latitude, longitude}>,
  *     latitude: latitude,
  *     longitude: longitude,
- *     metadata: array<string, mixed>,
+ *     metadata: nmap<mixed>,
  *     name: non-empty-string,
  *     phoneNumber: non-empty-string,
  *     positionUpdatedAt: string,
  *     providerId: uuid,
  *     updatedAt: string,
- *     warehouses: uuid[],
+ *     warehouses: nlist<uuid>,
  * }
  *
  * @phpstan-type RMOrder array{
  *     address: RMAddress,
  *     area: non-empty-string,
- *     boxes: list<RMBox>,
+ *     boxes: nlist<RMBox>,
  *     cost: non-negative-float,
  *     createdAt: string,
  *     deliveryComment: string,
- *     deliveryPictures: string[],
+ *     deliveryPictures: nlist<string>,
  *     driverCheatedWithDelivery: bool|null,
- *     deliveryCheatedReasons: string[],
+ *     deliveryCheatedReasons: nlist<string>,
  *     finishedAt: string|null,
  *     id: uuid,
  *     isReturnal: bool,
- *     lastDriverCoordinates: list<array{latitude, longitude}>,
+ *     lastDriverCoordinates: nlist<array{latitude, longitude}>,
  *     localFinishedAt: string|null,
  *     localProxyAssignedAt: string|null,
  *     localStatusUpdatedAt: string,
@@ -77,7 +77,7 @@ use function array_map;
  *     pickingShiftId: uuid|null,
  *     pickingShiftName: non-empty-string|null,
  *     productLines: non-negative-int,
- *     products: list<RMProduct>,
+ *     products: nlist<RMProduct>,
  *     proxyAssignedAt: string|null,
  *     routeId: uuid|null,
  *     routeName: non-empty-string|null,
@@ -85,7 +85,7 @@ use function array_map;
  *     status: RMOrderStatus,
  *     statusUpdatedAt: string,
  *     stepId: uuid|null,
- *     tags: non-empty-string[],
+ *     tags: nlist<non-empty-string>,
  *     tenantId: uuid,
  *     timeRange: RMTimeRange,
  *     type: 'ORDER'|'EXPRESS_ORDER',
@@ -94,7 +94,7 @@ use function array_map;
  *     weight: non-negative-int,
  * }
  *
- * @phpstan-type RMOrderMetadata array<string, mixed>
+ * @phpstan-type RMOrderMetadata nmap<mixed>
  *
  * @phpstan-type RMOrderStatus (
  *     'blocked'|'canceled'|'cancelled'|'created'|'delivered'|'go'|'in'|'incidence'|'outForDelivery'|
@@ -115,8 +115,8 @@ use function array_map;
  *     routeConnectivity: non-negative-int,
  *     slotConnectivity: non-negative-int,
  *     status: RMPickingShiftStatus,
- *     tags: non-empty-string[],
- *     timeWindows: list<RMTimeWindow>,
+ *     tags: nlist<non-empty-string>,
+ *     timeWindows: nlist<RMTimeWindow>,
  *     totalBlockedOrders: non-negative-int,
  *     totalCancelledOrders: non-negative-int,
  *     totalCreatedOrders: non-negative-int,
@@ -137,9 +137,9 @@ use function array_map;
  *
  * @phpstan-type RMPickingShiftPlanning array{
  *     id: uuid,
- *     ordersWithoutRoute: list<RMOrder>,
- *     routes: list<RMRoute>,
- *     transportCostSmartChecks: list<array{type: non-empty-string, message: string}>,
+ *     ordersWithoutRoute: nlist<RMOrder>,
+ *     routes: nlist<RMRoute>,
+ *     transportCostSmartChecks: nlist<array{type: non-empty-string, message: string}>,
  * }
  *
  * @phpstan-type RMPickingShiftStatus 'open'|'closed'|'sent'|'blocked'
@@ -175,12 +175,12 @@ use function array_map;
  *     id: uuid,
  *     lastUpdated: string,
  *     name: non-empty-string,
- *     metadata: array<string, mixed>,
+ *     metadata: nmap<mixed>,
  *     pickingShiftId: uuid,
- *     pickingShiftTags: non-empty-string[],
+ *     pickingShiftTags: nlist<non-empty-string>,
  *     providerId: uuid|null,
  *     stagingArea: non-empty-string|null,
- *     steps: list<RMStep>,
+ *     steps: nlist<RMStep>,
  *     totalDistance: non-negative-int,
  *     totalTravelTime: non-negative-int,
  *     type: string,
@@ -217,7 +217,7 @@ use function array_map;
  *     localDeliveredAt: string|null,
  *     localEstimatedDelivery: string,
  *     localOriginalEstimatedDelivery: string,
- *     orders: list<RMOrder>,
+ *     orders: nlist<RMOrder>,
  *     originalEstimatedDelivery: string,
  *     parkingTime: non-negative-int,
  *     pickingShiftId: uuid,
@@ -232,7 +232,7 @@ use function array_map;
  * @phpstan-type RMTimeRange array{endTime: string, startTime: string}
  *
  * @phpstan-type RMTimeWindow array{
- *     areas: non-empty-string[],
+ *     areas: nlist<non-empty-string>,
  *     createdAt: string,
  *     endTime: string,
  *     id: uuid,
@@ -255,29 +255,17 @@ use function array_map;
  *     warehouseId: uuid,
  * }
  *
- * @phpstan-type RMVersion array{
- *     builtAt?: string,
- *     createdAt?: string,
- *     env?: string,
- *     hash: string,
- *     migration: string|null,
- *     php?: string,
- *     project: string,
- *     type: string,
- *     version: string,
- * }
- *
  * @phpstan-type RMWarehouse array{
  *     address: RMAddress,
  *     createdAt: string,
  *     enabled: bool,
- *     expressOrdersNotificationEmails: string[]|null,
+ *     expressOrdersNotificationEmails: nlist<string>|null,
  *     id: uuid,
- *     isochroneContourSizes: int[]|null,
+ *     isochroneContourSizes: nlist<int>|null,
  *     lastPickingShift: non-empty-string|null,
  *     metadata: RMWarehouseMetadata,
  *     name: non-empty-string,
- *     pshiftRoutesNotificationEmails: non-empty-string[]|null,
+ *     pshiftRoutesNotificationEmails: nlist<non-empty-string>|null,
  *     reload: bool,
  *     returnToWarehouse: bool,
  *     routingTips: string|null,
@@ -295,21 +283,21 @@ use function array_map;
  * @phpstan-type RMWarehouseMetadata array{
  *     callbackUrl?: string|null,
  *     estimatedDeliveryRefresh?: int|null,
- *     expressOrdersNotificationEmails?: non-empty-string[]|null,
- *     isochroneContourSizes?: int[],
- *     pshiftRoutesNotificationEmails?: non-empty-string[],
- *     routeRangeCosts?: array<string, float[]>,
+ *     expressOrdersNotificationEmails?: nlist<non-empty-string>|null,
+ *     isochroneContourSizes?: nlist<int>,
+ *     pshiftRoutesNotificationEmails?: nlist<non-empty-string>,
+ *     routeRangeCosts?: nmap<nlist<float>>,
  *     routingTips?: string,
  *     ...
  * }
  */
-readonly class RoutemanagerClient extends AbstractService
+readonly class RoutemanagerClient extends NektriaClient
 {
     public function __construct(
-        protected SharedUserV2Cache $sharedUserCache,
+        SharedUserV2Cache $sharedUserCache,
         private string $routemanagerHost,
     ) {
-        parent::__construct();
+        parent::__construct($sharedUserCache, 'routemanager');
     }
 
     /**
@@ -412,7 +400,7 @@ readonly class RoutemanagerClient extends AbstractService
      *
      * @param uuid $routeId
      * @param uuid $pickingShiftId
-     * @param non-empty-string[] $orderNumbers external order numbers without commas
+     * @param nlist<non-empty-string> $orderNumbers external order numbers without commas
      */
     public function executeGenerateRoutesFromOrderNumbers(
         string $routeId,
@@ -522,7 +510,7 @@ readonly class RoutemanagerClient extends AbstractService
     }
 
     /**
-     * @return list<RMDriver>
+     * @return nlist<RMDriver>
      */
     public function getAllDrivers(): array
     {
@@ -537,7 +525,7 @@ readonly class RoutemanagerClient extends AbstractService
     }
 
     /**
-     * @return list<RMWarehouse>
+     * @return nlist<RMWarehouse>
      */
     public function getAllWarehouses(): array
     {
@@ -565,7 +553,7 @@ readonly class RoutemanagerClient extends AbstractService
 
     /**
      * @param uuid $warehouseId
-     * @return list<RMDriver>
+     * @return nlist<RMDriver>
      */
     public function getDriversByWarehouse(string $warehouseId): array
     {
@@ -595,7 +583,7 @@ readonly class RoutemanagerClient extends AbstractService
 
     /**
      * @param uuid $pickingShiftId
-     * @return list<RMOrder>
+     * @return nlist<RMOrder>
      */
     public function getOrdersByPickingShift(string $pickingShiftId): array
     {
@@ -611,7 +599,7 @@ readonly class RoutemanagerClient extends AbstractService
 
     /**
      * @param uuid $warehouseId
-     * @return list<RMOrder>
+     * @return nlist<RMOrder>
      */
     public function getOrdersByWarehouseAndDate(string $warehouseId, LocalClock $date): array
     {
@@ -654,7 +642,7 @@ readonly class RoutemanagerClient extends AbstractService
 
     /**
      * @param uuid $warehouseId
-     * @return list<RMPickingShift>
+     * @return nlist<RMPickingShift>
      */
     public function getPickingShiftsByWarehouseAndDate(string $warehouseId, LocalClock $date): array
     {
@@ -667,18 +655,6 @@ readonly class RoutemanagerClient extends AbstractService
             data: [
                 'date' => $date->dateString(),
             ],
-            headers: $this->getHeaders(),
-        )->json();
-    }
-
-    /**
-     * @return ($php is true ? RMVersion&array{env: string, php: string, ...} : RMVersion&array{env: string, ...})
-     */
-    public function getProjectVersion(bool $php = false): array
-    {
-        return $this->requestClient()->get(
-            "{$this->routemanagerHost}/version",
-            data: $php ? ['php' => true] : [],
             headers: $this->getHeaders(),
         )->json();
     }
@@ -697,7 +673,7 @@ readonly class RoutemanagerClient extends AbstractService
 
     /**
      * @param uuid $pickingShiftId
-     * @return list<RMRoute>
+     * @return nlist<RMRoute>
      */
     public function getRoutesByPickingShift(string $pickingShiftId): array
     {
@@ -713,7 +689,7 @@ readonly class RoutemanagerClient extends AbstractService
 
     /**
      * @param uuid $warehouseId
-     * @return list<RMRoute>
+     * @return nlist<RMRoute>
      */
     public function getRoutesByWarehouseAndDate(string $warehouseId, LocalClock $date): array
     {
@@ -744,7 +720,7 @@ readonly class RoutemanagerClient extends AbstractService
 
     /**
      * @param uuid $warehouseId
-     * @return list<RMVehicle>
+     * @return nlist<RMVehicle>
      */
     public function getVehiclesByWarehouse(string $warehouseId): array
     {
@@ -788,7 +764,7 @@ readonly class RoutemanagerClient extends AbstractService
      * @param non-empty-string|null $name
      * @param non-empty-string|null $identificationDocument
      * @param non-empty-string|null $phoneNumber
-     * @param uuid[]|null $warehouses
+     * @param nlist<uuid>|null $warehouses
      */
     public function saveDriver(
         string $driverId,
@@ -858,9 +834,9 @@ readonly class RoutemanagerClient extends AbstractService
      * @param non-negative-int|null $productLines
      * @param non-negative-float|null $cost
      * @param non-negative-float|null $paid
-     * @param non-empty-string[]|null $tags
-     * @param RMProductInput[]|null $products number takes precedence over the response field code
-     * @param RMBoxInput[]|null $boxes
+     * @param nlist<non-empty-string>|null $tags
+     * @param nlist<RMProductInput>|null $products number takes precedence over the response field code
+     * @param nlist<RMBoxInput>|null $boxes
      */
     public function saveOrder(
         string $orderNumber,
@@ -924,7 +900,7 @@ readonly class RoutemanagerClient extends AbstractService
      * Replaces the order's boxes. Each entry requires both code and quantity.
      *
      * @param non-empty-string $orderNumber
-     * @param RMBox[] $boxes
+     * @param nlist<RMBox> $boxes
      */
     public function saveOrderBoxes(string $orderNumber, array $boxes): void
     {
@@ -979,7 +955,7 @@ readonly class RoutemanagerClient extends AbstractService
      * @param uuid|null $warehouseId
      * @param non-empty-string|null $name
      * @param RMPickingShiftStatus|null $status
-     * @param non-empty-string[]|null $tags
+     * @param nlist<non-empty-string>|null $tags
      * @param non-negative-int|null $trucksAmount
      * @param non-negative-int|null $priority
      */
@@ -1042,7 +1018,7 @@ readonly class RoutemanagerClient extends AbstractService
      * @param uuid $routeId
      * @param non-empty-string|null $name
      * @param uuid|null $pickingShiftId
-     * @param array{orders: non-empty-string[]}[]|null $itinerary order numbers grouped by stop
+     * @param nlist<array{orders: nlist<non-empty-string>}>|null $itinerary order numbers grouped by stop
      * @param non-empty-string|null $platform returned as stagingArea
      * @param uuid|null $providerId
      * @param uuid|null $driverId
@@ -1125,7 +1101,7 @@ readonly class RoutemanagerClient extends AbstractService
      *
      * @param uuid $timeWindowId
      * @param uuid $pickingShiftId
-     * @param non-empty-string[] $areas
+     * @param nlist<non-empty-string> $areas
      */
     public function saveTimeWindow(
         string $timeWindowId,
@@ -1154,7 +1130,7 @@ readonly class RoutemanagerClient extends AbstractService
      * Creating a traffic chief requires $warehouses and $name.
      *
      * @param uuid $trafficChiefId
-     * @param uuid[]|null $warehouses
+     * @param nlist<uuid>|null $warehouses
      * @param non-empty-string|null $name
      * @param uuid|null $providerId
      */
@@ -1228,54 +1204,17 @@ readonly class RoutemanagerClient extends AbstractService
         );
     }
 
-    /**
-     * Short form of getProjectVersion(). Older clients may omit the environment.
-     *
-     * @return RMVersion
-     */
-    public function version(): array
+    protected function getHost(): string
     {
-        return $this->getProjectVersion();
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    protected function getHeaders(bool $forceSync = false): array
-    {
-        $tenantId = $this->contextService()->getExtra('tenantId') ?? 'none';
-        $apiKey =
-            $this->sharedUserCache->read("SYSTEM_{$tenantId}")->apiKey ??
-            $this->sharedUserCache->read("ADMIN_{$tenantId}")->apiKey ??
-            'none';
-
-        $headers = [
-            'Accept' => 'application/json',
-            'Content-type' => 'application/json',
-            'Connection' => 'keep-alive',
-            'User-Agent' => 'PostmanRuntime/2.21.0',
-            'Cache-Control' => 'no-cache',
-            'Accept-Language' => 'es-ES',
-            'Rate-Limit-Bypass' => 'true',
-            'X-Api-Id' => $apiKey,
-            'X-Nektria-App' => 'routemanager',
-            'X-Trace' => $this->contextService()->traceId(),
-            'X-Origin' => $this->contextService()->project(),
-        ];
-
-        if ($forceSync) {
-            $headers['X-Sync'] = '1';
-        }
-
-        return $headers;
+        return $this->routemanagerHost;
     }
 
     /**
      * Admin reads consecutive indexes. Null leaves the field unchanged and [] clears it.
      *
      * @template T
-     * @param T[]|null $values
-     * @return list<T>|null
+     * @param nlist<T>|null $values
+     * @return nlist<T>|null
      */
     private static function optionalList(?array $values): ?array
     {

@@ -186,7 +186,7 @@ readonly class SecurityService extends AbstractService implements SecurityServic
     }
 
     /**
-     * @param string[] $roles
+     * @param nlist<string> $roles
      */
     public function validateRole(array $roles): void
     {

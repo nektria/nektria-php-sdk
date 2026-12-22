@@ -112,7 +112,7 @@ class AllowComparingOnlyComparableTypesRule implements Rule
     }
 
     /**
-     * @param Type[] $allowedTypes
+     * @param nlist<Type> $allowedTypes
      */
     private function containsOnlyTypes(Type $checkedType, array $allowedTypes): bool
     {

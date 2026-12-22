@@ -122,7 +122,7 @@ abstract class RequestListener extends BaseRequestListener
     }
 
     /**
-     * @return string[]
+     * @return nlist<string>
      */
     protected function exposedHeaders(): array
     {
@@ -132,7 +132,7 @@ abstract class RequestListener extends BaseRequestListener
     }
 
     /**
-     * @return string[]
+     * @return nlist<string>
      */
     protected function getAllowedCorsHeaders(): array
     {

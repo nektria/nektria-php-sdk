@@ -10,9 +10,9 @@ use Throwable;
 readonly class RequestResponse
 {
     /**
-     * @param array<string, string|int|bool> $requestHeaders
-     * @param array<string, (string|int|bool)[]> $responseHeaders
-     * @param array<string, string> $cookies
+     * @param nmap<string|int|bool> $requestHeaders
+     * @param nmap<nlist<string|int|bool>> $responseHeaders
+     * @param nmap<string> $cookies
      */
     public function __construct(
         public string $method,

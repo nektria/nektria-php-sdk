@@ -15,7 +15,7 @@ readonly class User extends Document
      * @param uuid $id
      * @param non-empty-string $email
      * @param non-empty-string $name
-     * @param uuid[] $warehouses
+     * @param nlist<uuid> $warehouses
      * @param uuid $tenantId
      */
     public function __construct(
@@ -30,19 +30,18 @@ readonly class User extends Document
         public ?string $dniNie,
         public ?string $aiThreadId,
     ) {
-        parent::__construct();
         $this->socketInfo = new SocketInfo();
     }
 
     /**
-     * @param string[] $allowedTopics
+     * @param nlist<string> $allowedTopics
      */
     public function appendSockets(string $token, array $allowedTopics): void
     {
         $this->socketInfo->appendSockets($token, $allowedTopics);
     }
 
-    protected function transformToArray(?ContextService $context): array
+    public function data(?ContextService $context): array
     {
         if ($context?->isPublic() === true) {
             return [
@@ -64,7 +63,7 @@ readonly class User extends Document
                 'language' => 'en',
                 'role' => $this->role,
                 'socketsToken' => $this->socketInfo->socketsToken(),
-                'tenant' => $this->tenant->transformToArray($context),
+                'tenant' => $this->tenant->data($context),
                 'warehouses' => $this->warehouses,
             ];
         }
@@ -80,7 +79,7 @@ readonly class User extends Document
             'name' => $this->name,
             'role' => $this->role,
             'socketsToken' => $this->socketInfo->socketsToken(),
-            'tenant' => $this->tenant->transformToArray($context),
+            'tenant' => $this->tenant->data($context),
             'warehouses' => $this->warehouses,
         ];
     }

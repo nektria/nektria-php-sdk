@@ -34,7 +34,6 @@ readonly class ThrowableDocument extends Document
     public function __construct(
         Throwable $throwable,
     ) {
-        parent::__construct();
         $exception = $throwable;
         if ($exception instanceof NektriaException) {
             $this->silent = $exception->convertToAlert;
@@ -104,10 +103,10 @@ readonly class ThrowableDocument extends Document
     }
 
     /**
-     * @return array{
+     * @return nlist<array{
      *     file: string,
      *     line: int
-     * }[]
+     * }>
      */
     public function trace(?ContextService $context): array
     {
@@ -143,7 +142,7 @@ readonly class ThrowableDocument extends Document
         return array_slice($finalTrace, 0, 10);
     }
 
-    protected function transformToArray(?ContextService $context): array
+    public function data(?ContextService $context): array
     {
         $exception = $this->throwable;
         if ($exception instanceof NektriaException) {

@@ -10,17 +10,17 @@ use function array_slice;
 
 /**
  * @phpstan-type CachedLog array{
- *     payload: mixed[],
+ *     payload: nmap<mixed>,
  *     message: string,
  *     project: string,
  *     tenant: string | null,
  *     tenantName: string | null,
  *     auth: string | null,
- *     labels: string[] | null,
+ *     labels: nmap<string> | null,
  *     apiVersion: string,
  * }
  *
- * @extends SharedRedisCache<CachedLog[]>
+ * @extends SharedRedisCache<nlist<CachedLog>>
  */
 class SharedLogCache extends SharedRedisCache
 {
@@ -45,7 +45,7 @@ class SharedLogCache extends SharedRedisCache
     }
 
     /**
-     * @return CachedLog[]
+     * @return nlist<CachedLog>
      */
     public function getLogs(): array
     {

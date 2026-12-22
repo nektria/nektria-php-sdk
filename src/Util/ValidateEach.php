@@ -9,7 +9,7 @@ class ValidateEach
     // dates
 
     /**
-     * @param string[] $values
+     * @param nlist<string> $values
      */
     public static function color(array $values): void
     {
@@ -21,7 +21,7 @@ class ValidateEach
     // numbers
 
     /**
-     * @param string[] $values
+     * @param nlist<string> $values
      */
     public static function date(array $values): void
     {
@@ -31,7 +31,7 @@ class ValidateEach
     }
 
     /**
-     * @param string[] $values
+     * @param nlist<string> $values
      */
     public static function email(array $values): void
     {
@@ -41,7 +41,7 @@ class ValidateEach
     }
 
     /**
-     * @param int[]|float[]|string[] $values
+     * @param nlist<int>|nlist<float>|nlist<string> $values
      */
     public static function greaterOrEqualThan(array $values, int | float | string $limit): void
     {
@@ -51,7 +51,7 @@ class ValidateEach
     }
 
     /**
-     * @param int[]|float[]|string[] $values
+     * @param nlist<int>|nlist<float>|nlist<string> $values
      */
     public static function greaterThan(array $values, int | float | string $limit): void
     {
@@ -61,8 +61,8 @@ class ValidateEach
     }
 
     /**
-     * @param string[] $values
-     * @param string[] $validValues
+     * @param nlist<string> $values
+     * @param nlist<string> $validValues
      */
     public static function inStringList(array $values, array $validValues): void
     {
@@ -72,7 +72,7 @@ class ValidateEach
     }
 
     /**
-     * @param float[] $values
+     * @param nlist<float> $values
      */
     public static function latitude(array $values): void
     {
@@ -84,7 +84,7 @@ class ValidateEach
     // Strings
 
     /**
-     * @param int[]|float[] $values
+     * @param nlist<int>|nlist<float> $values
      */
     public static function lessThan(array $values, int | float $limit): void
     {
@@ -94,7 +94,7 @@ class ValidateEach
     }
 
     /**
-     * @param float[] $values
+     * @param nlist<float> $values
      */
     public static function longitude(array $values): void
     {
@@ -104,7 +104,7 @@ class ValidateEach
     }
 
     /**
-     * @param string[] $values
+     * @param nlist<string> $values
      */
     public static function maxLength(array $values, int $length): void
     {
@@ -114,7 +114,7 @@ class ValidateEach
     }
 
     /**
-     * @param mixed[][] $values
+     * @param nmatrix<mixed> $values
      */
     public static function minArrayLength(array $values, int $length): void
     {
@@ -124,7 +124,7 @@ class ValidateEach
     }
 
     /**
-     * @param string[] $values
+     * @param nlist<string> $values
      */
     public static function minLength(array $values, int $length): void
     {
@@ -134,7 +134,7 @@ class ValidateEach
     }
 
     /**
-     * @param int[]|float[] $values
+     * @param nlist<int>|nlist<float> $values
      */
     public static function naturalNumber(array $values): void
     {
@@ -144,8 +144,8 @@ class ValidateEach
     }
 
     /**
-     * @param string[] $values
-     * @phpstan-assert non-empty-string[] $values
+     * @param nlist<string> $values
+     * @phpstan-assert nlist<non-empty-string> $values
      */
     public static function notEmpty(array $values): void
     {
@@ -157,7 +157,7 @@ class ValidateEach
     // coordinates
 
     /**
-     * @param int[]|float[] $values
+     * @param nlist<int>|nlist<float> $values
      */
     public static function percentileNumber(array $values): void
     {
@@ -167,7 +167,7 @@ class ValidateEach
     }
 
     /**
-     * @param string[] $values
+     * @param nlist<string> $values
      */
     public static function regexp(array $values, string $regexp): void
     {
@@ -177,7 +177,7 @@ class ValidateEach
     }
 
     /**
-     * @param string[] $values
+     * @param nlist<string> $values
      */
     public static function role(array $values): void
     {
@@ -187,7 +187,7 @@ class ValidateEach
     }
 
     /**
-     * @param string[] $values
+     * @param nlist<string> $values
      */
     public static function time(array $values): void
     {
@@ -199,7 +199,7 @@ class ValidateEach
     // times
 
     /**
-     * @param string[] $values
+     * @param nlist<string> $values
      */
     public static function timezone(array $values): void
     {
@@ -211,7 +211,7 @@ class ValidateEach
     // array
 
     /**
-     * @param string[] $values
+     * @param nlist<string> $values
      */
     public static function uuid4(array $values): void
     {

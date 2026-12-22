@@ -78,7 +78,7 @@ class StaticAnalysisConsole extends Console
      *         utf8: bool,
      *     },
      * } $endpoint
-     * @return string[]
+     * @return nlist<string>
      */
     private function analyseEndpoint(array $endpoint): array
     {

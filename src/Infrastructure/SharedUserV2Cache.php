@@ -16,7 +16,7 @@ use Nektria\Document\User;
  *     name: non-empty-string,
  *     role: string,
  *     tenantId: uuid,
- *     warehouses: uuid[],
+ *     warehouses: nlist<uuid>,
  * }>
  */
 class SharedUserV2Cache extends SharedRedisCache

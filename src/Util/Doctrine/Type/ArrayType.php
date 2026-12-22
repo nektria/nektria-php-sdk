@@ -11,17 +11,11 @@ use Nektria\Util\JsonUtil;
  */
 class ArrayType extends JsonType
 {
-    /**
-     * @param array<mixed> $phpValue
-     */
     protected function convertToDatabase($phpValue): string
     {
         return JsonUtil::encode($phpValue);
     }
 
-    /**
-     * @return array<mixed>
-     */
     protected function convertToPhp(string $databaseValue): array
     {
         return JsonUtil::decode($databaseValue);

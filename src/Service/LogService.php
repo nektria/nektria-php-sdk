@@ -27,7 +27,7 @@ readonly class LogService extends AbstractService
 
     public const string WARNING = 'WARNING';
 
-    /** @var mixed[] */
+    /** @var nmap<mixed> */
     private array $data;
 
     public function __construct(
@@ -44,7 +44,7 @@ readonly class LogService extends AbstractService
     }
 
     /**
-     * @param mixed[] $payload
+     * @param nmap<mixed> $payload
      */
     public function debug(
         array $payload,
@@ -81,7 +81,7 @@ readonly class LogService extends AbstractService
     }
 
     /**
-     * @param mixed[] $payload
+     * @param nmap<mixed> $payload
      */
     public function error(array $payload, string $message): void
     {
@@ -99,7 +99,7 @@ readonly class LogService extends AbstractService
     }
 
     /**
-     * @param mixed[] $extra
+     * @param nmap<mixed> $extra
      */
     public function exception(Throwable $exception, array $extra = [], bool $asWarning = false): void
     {
@@ -162,7 +162,7 @@ readonly class LogService extends AbstractService
     }
 
     /**
-     * @param mixed[] $payload
+     * @param nmap<mixed> $payload
      */
     public function info(array $payload, string $message): void
     {
@@ -180,7 +180,7 @@ readonly class LogService extends AbstractService
     }
 
     /**
-     * @param mixed[] $payload
+     * @param nmap<mixed> $payload
      */
     public function send(
         string $level,
@@ -233,7 +233,7 @@ readonly class LogService extends AbstractService
     }
 
     /**
-     * @param mixed[] $payload
+     * @param nmap<mixed> $payload
      */
     public function warning(array $payload, string $message): void
     {
@@ -248,8 +248,8 @@ readonly class LogService extends AbstractService
     }
 
     /**
-     * @param mixed[] $payload
-     * @return mixed[]
+     * @param nmap<mixed> $payload
+     * @return nmap<mixed>
      */
     private function build(
         array $payload,

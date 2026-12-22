@@ -9,30 +9,17 @@ use Nektria\Infrastructure\SharedUserV2Cache;
 
 use function in_array;
 
-/**
- * @phpstan-type ProxyVersion array{
- *     builtAt?: string,
- *     createdAt?: string,
- *     env?: string,
- *     hash: string,
- *     migration: string|null,
- *     php?: string,
- *     project: string,
- *     type: string,
- *     version: string,
- * }
- */
-readonly class ProxyClient extends AbstractService
+readonly class ProxyClient extends NektriaClient
 {
     public function __construct(
-        protected SharedUserV2Cache $sharedUserCache,
+        SharedUserV2Cache $sharedUserCache,
     ) {
-        parent::__construct();
+        parent::__construct($sharedUserCache, 'nektria-proxy');
     }
 
     public function assignPlatforms(string $pickingShiftId): void
     {
-        $proxyHost = $this->securityService()->retrieveCurrentUser()->tenant->metadata->proxyHost();
+        $proxyHost = $this->getHost();
 
         if ($proxyHost === null) {
             return;
@@ -46,7 +33,7 @@ readonly class ProxyClient extends AbstractService
 
     public function executeTask(string $task): void
     {
-        $proxyHost = $this->securityService()->retrieveCurrentUser()->tenant->metadata->proxyHost();
+        $proxyHost = $this->getHost();
 
         if ($proxyHost === null) {
             return;
@@ -60,7 +47,7 @@ readonly class ProxyClient extends AbstractService
 
     public function getBillingFile(): string
     {
-        $proxyHost = $this->securityService()->retrieveCurrentUser()->tenant->metadata->proxyHost();
+        $proxyHost = $this->getHost();
 
         if ($proxyHost === null) {
             return '';
@@ -72,23 +59,9 @@ readonly class ProxyClient extends AbstractService
         )->body;
     }
 
-    /**
-     * @return ProxyVersion
-     */
-    public function getProjectVersion(bool $php = false): array
-    {
-        $proxyHost = $this->securityService()->retrieveCurrentUser()->tenant->metadata->proxyHost();
-
-        return $this->requestClient()->get(
-            "{$proxyHost}/version",
-            data: $php ? ['php' => true] : [],
-            headers: $this->getHeaders(),
-        )->json();
-    }
-
     public function importOrdersFromFile(): void
     {
-        $proxyHost = $this->securityService()->retrieveCurrentUser()->tenant->metadata->proxyHost();
+        $proxyHost = $this->getHost();
 
         if ($proxyHost === null) {
             return;
@@ -110,7 +83,7 @@ readonly class ProxyClient extends AbstractService
             return;
         }
 
-        $proxyHost = $this->securityService()->retrieveCurrentUser()->tenant->metadata->proxyHost();
+        $proxyHost = $this->getHost();
 
         $this->requestClient()->patch(
             "{$proxyHost}/api/admin/routemanager/orders/{$orderNumber}/created",
@@ -120,7 +93,7 @@ readonly class ProxyClient extends AbstractService
 
     public function sendOrderIsUpdated(string $warehouseId, string $orderNumber): void
     {
-        $proxyHost = $this->securityService()->retrieveCurrentUser()->tenant->metadata->proxyHost();
+        $proxyHost = $this->getHost();
 
         if ($proxyHost === null) {
             return;
@@ -137,7 +110,7 @@ readonly class ProxyClient extends AbstractService
 
     public function sendOrderStatusIsDelivered(string $orderNumber): void
     {
-        $proxyHost = $this->securityService()->retrieveCurrentUser()->tenant->metadata->proxyHost();
+        $proxyHost = $this->getHost();
 
         if ($proxyHost === null) {
             return;
@@ -161,7 +134,7 @@ readonly class ProxyClient extends AbstractService
             return;
         }
 
-        $proxyHost = $this->securityService()->retrieveCurrentUser()->tenant->metadata->proxyHost() ?? '';
+        $proxyHost = $this->getHost() ?? '';
 
         $this->requestClient()->put(
             "{$proxyHost}/api/admin/orders/{$orderNumber}/status/{$status}",
@@ -171,7 +144,7 @@ readonly class ProxyClient extends AbstractService
 
     public function sendPickingShiftRoutes(string $pickingShiftId): void
     {
-        $proxyHost = $this->securityService()->retrieveCurrentUser()->tenant->metadata->proxyHost();
+        $proxyHost = $this->getHost();
 
         if ($proxyHost === null) {
             return;
@@ -189,7 +162,7 @@ readonly class ProxyClient extends AbstractService
 
     public function sendRouteIsUpdated(string $warehouseId, string $routeId): void
     {
-        $proxyHost = $this->securityService()->retrieveCurrentUser()->tenant->metadata->proxyHost();
+        $proxyHost = $this->getHost();
 
         if ($proxyHost === null) {
             return;
@@ -206,7 +179,7 @@ readonly class ProxyClient extends AbstractService
 
     public function sendWarehouseAreasUpdated(string $warehouseId): void
     {
-        $proxyHost = $this->securityService()->retrieveCurrentUser()->tenant->metadata->proxyHost();
+        $proxyHost = $this->getHost();
 
         if ($proxyHost === null) {
             return;
@@ -224,7 +197,7 @@ readonly class ProxyClient extends AbstractService
 
     public function uploadOrdersFileToPickingShift(string $pickingShiftId, string $filename): void
     {
-        $proxyHost = $this->securityService()->retrieveCurrentUser()->tenant->metadata->proxyHost();
+        $proxyHost = $this->getHost();
 
         if ($proxyHost === null) {
             return;
@@ -239,36 +212,9 @@ readonly class ProxyClient extends AbstractService
         );
     }
 
-    /**
-     * @return array<string, string>
-     */
-    protected function getHeaders(bool $forceSync = false): array
+    protected function getHost(): ?string
     {
-        $tenantId = $this->contextService()->getExtra('tenantId') ?? 'none';
-        $apiKey =
-            $this->sharedUserCache->read("SYSTEM_{$tenantId}")->apiKey ??
-            $this->sharedUserCache->read("ADMIN_{$tenantId}")->apiKey ??
-            'none';
-
-        $headers = [
-            'Accept' => 'application/json',
-            'Content-type' => 'application/json',
-            'Connection' => 'keep-alive',
-            'User-Agent' => 'PostmanRuntime/2.21.0',
-            'Cache-Control' => 'no-cache',
-            'Accept-Language' => 'es-ES',
-            'Rate-Limit-Bypass' => 'true',
-            'X-Api-Id' => $apiKey,
-            'X-Nektria-App' => 'nektria-proxy',
-            'X-Trace' => $this->contextService()->traceId(),
-            'X-Origin' => $this->contextService()->project(),
-        ];
-
-        if ($forceSync) {
-            $headers['X-Sync'] = '1';
-        }
-
-        return $headers;
+        return $this->securityService()->retrieveCurrentUser()->tenant->metadata->proxyHost();
     }
 
     private function pathIsAllowed(string $path): bool

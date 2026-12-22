@@ -100,9 +100,9 @@ abstract class InternalRedisCache extends RedisCache
     }
 
     /**
-     * @param string[] $keys
-     * @return array<string, T|null>
-     * @return ($returnMissing is true ? array<string, T|null> : array<string, T>)
+     * @param nlist<string> $keys
+     * @return nmap<T|null>
+     * @return ($returnMissing is true ? nmap<T|null> : nmap<T>)
      */
     public function getItems(array $keys, bool $returnMissing = false): array
     {

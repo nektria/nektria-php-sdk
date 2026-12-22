@@ -12,7 +12,10 @@ Referencia para **PHPStan 2.4.0** y el SDK PHP de Nektria. Puedes usar estos tip
 | Número de pedido que admite `'0'` | `non-empty-string` |
 | Nombre de 2 a 10 caracteres | [`string<2, 10>`](#longitud-y-expresiones-regulares) |
 | Dos letras mayúsculas ASCII | [`regex-string<'/^[A-Z]{2}$/D'>`](#longitud-y-expresiones-regulares) |
-| Una o más líneas de pedido | `non-empty-list<OrderLine>` |
+| Líneas de pedido con índices enteros | [`nlist<OrderLine>`](#arrays-listas-e-iterables) |
+| Pedidos por código | [`nmap<Order>`](#arrays-listas-e-iterables) |
+| Valores con claves enteras o de texto | [`array<mixed>`](#arrays-listas-e-iterables) |
+| Filas de un CSV | [`nmatrix<string>`](#arrays-listas-e-iterables) |
 | Identificador opcional de turno | `uuid\|null` con la [extensión del SDK](#uuid-en-el-sdk) |
 
 **PHPStan comprueba el código sin ejecutarlo.** Mantén la validación de los datos que entran por HTTP, mensajes o ficheros. Si un argumento tiene tipo `int` y el método exige `non-negative-int`, PHPStan necesita poder descartar los valores negativos antes de la llamada.
@@ -111,30 +114,29 @@ PHPStan también acepta `integer`, `boolean` y `double` como nombres alternativo
 
 ## Arrays, listas e iterables
 
-En los ejemplos, `K` representa el tipo de la clave y `T` o `V` el del valor. Sustitúyelos por tipos concretos o decláralos mediante `@template`.
+Usa `array<T>` en PHPDoc cuando las claves puedan ser enteras o de texto. Este tipo admite ambos tipos de clave en el mismo array. Si conoces el tipo de las claves, usa los alias globales de [la configuración del SDK](extension.neon). El tipo nativo de PHP sigue siendo `array`.
 
-| Tipo | Significado |
-|---|---|
-| `array-key` | Clave de array, `int` o `string`. |
-| `T[]`, `array<T>` | Array de valores de tipo `T`. |
-| `array<K, V>` | Array con claves y valores tipados. |
-| `non-empty-array<T>`, `non-empty-array<K, V>` | Array con al menos un elemento. |
-| `associative-array` | En esta versión equivale a `array`. Para exigir claves de texto, usa `array<string, T>`. |
-| `list<T>` | Array con claves enteras consecutivas desde cero y en orden. |
-| `non-empty-list<T>` | Lista con al menos un elemento. |
-| `iterable<T>`, `iterable<K, V>` | Array u objeto iterable con valores y, opcionalmente, claves tipadas. |
-| `class-string-map<T of Foo, T>` | Cada clave es un nombre de clase compatible con `Foo` y cada valor es una instancia del tipo asociado a su clave. |
+| Alias | Definición en PHPStan | Claves |
+|---|---|---|
+| `nmap<T>` | `array<string, T>` | Cadenas de texto. |
+| `nlist<T>` | `array<int, T>` | Enteros, incluidos índices negativos o con saltos. |
+| `nmatrix<T>` | `array<int, array<int, T>>` | Enteros en ambos niveles. Las filas pueden tener distintas longitudes. |
+
+La regla `nektria.arrayKey` rechaza `T[]`, `list<T>` y las formas de dos argumentos `array<K, T>`, incluidas `array<int, T>` y `array<string, T>`. También revisa tipos anidados y alias locales de PHPStan. Sustituye `T` por el tipo del valor o decláralo con `@template`.
 
 ```php
 /**
- * @param non-empty-list<Order> $orders
- * @param list<non-empty-string> $postalCodes
- * @param array<string, non-negative-int> $weights
+ * @param nmap<nlist<Order>> $ordersByArea
+ * @param nmatrix<float> $polygon
+ * @param nlist<non-empty-string> $postalCodes
+ * @param nmap<non-negative-int> $weights
  * @param non-empty-array<string, positive-int> $capacities
  */
 ```
 
-`['a', 'b']` es una lista. `[0 => 'a', 2 => 'b']` es un array con un salto en los índices. Tras filtrar un array, usa `array_values()` si necesitas recuperar una lista y puedes descartar las claves originales.
+Tanto `['a', 'b']` como `[0 => 'a', 2 => 'b']` son `nlist<string>`. Si necesitas índices consecutivos desde cero y puedes descartar las claves originales, usa `array_values()`.
+
+Para exigir al menos un elemento, usa `non-empty-array<int, T>` o `non-empty-array<string, T>`. Para admitir también objetos iterables, usa `iterable<int, T>` o `iterable<string, T>`. En `class-string-map<T of Foo, T>`, cada clave es un nombre de clase compatible con `Foo` y cada valor es una instancia del tipo asociado a su clave.
 
 ### Estructuras de arrays y objetos
 
@@ -148,7 +150,7 @@ Las [estructuras de arrays](https://phpstan.org/writing-php-code/phpdoc-types#ar
  *     latitude: float<-90, 90>,
  *     longitude: float<-180, 180>,
  *     comments?: string,
- *     products: non-empty-list<string>
+ *     products: non-empty-array<int, string>
  * } $order
  */
 ```
@@ -380,6 +382,8 @@ En [ArrayDataFetcher](src/Util/ArrayDataFetcher.php), `get…` devuelve `null` s
 | `getNaturalFloat` | `retrieveNaturalFloat` | `non-negative-float` | Decimal finito mayor o igual que 0. |
 | `getLatitude` | `retrieveLatitude` | `latitude` | De −90 a 90 grados, ambos incluidos. |
 | `getLongitude` | `retrieveLongitude` | `longitude` | De −180 a 180 grados, ambos incluidos. |
+| `getArray` | `retrieveArray` | `array<mixed>` | Cualquier array, incluidas las listas y los mapas. |
+| `getScalarNMap` | `retrieveScalarNMap` | `nmap<scalar\|null>` | Claves de texto y valores escalares o nulos. Se admite un mapa vacío. |
 
 Los métodos `get…` añaden `|null` al tipo de la tabla. Para un campo `?int` como `weight`, usa `getNaturalInt('weight')`. Los lectores numéricos admiten los formatos de `getInt()` y `getFloat()`, incluidas las cadenas numéricas de la URL.
 

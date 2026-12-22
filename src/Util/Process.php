@@ -14,8 +14,8 @@ class Process
 {
     /**
      * @param (callable('out'|'err', string):void)|null $callback
-     * @param array<string, string> $envs
-     * @param string|string[] $command
+     * @param nmap<string> $envs
+     * @param string|nlist<string> $command
      */
     public static function command(
         string | array $command,
@@ -40,8 +40,8 @@ class Process
 
     /**
      * @param (callable('out'|'err', string):void)|null $callback
-     * @param array<string, string> $envs
-     * @param string|string[] $command
+     * @param nmap<string> $envs
+     * @param string|nlist<string> $command
      */
     public static function jsonCommand(
         string | array $command,
@@ -53,9 +53,9 @@ class Process
 
     /**
      * @param (callable('out'|'err', string):void)|null $callback
-     * @param array<string, string> $envs
-     * @param string|string[] $command
-     * @return string[]
+     * @param nmap<string> $envs
+     * @param string|nlist<string> $command
+     * @return nlist<string>
      */
     public static function linesCommand(
         string | array $command,
@@ -67,7 +67,7 @@ class Process
 
     /**
      * @param (callable('out'|'err', string):void)|null $callback
-     * @param array<string, string> $envs
+     * @param nmap<string> $envs
      */
     public static function shellCommand(
         string $shell,

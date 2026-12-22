@@ -77,7 +77,7 @@ class Clock
 
     /**
      * @param CtTimeFormat $in
-     * @return Clock[]
+     * @return nlist<Clock>
      */
     public static function sequence(self $from, self $to, string $in = 'days', bool $includeLast = false): array
     {

@@ -100,7 +100,7 @@ readonly class RoleManager extends AbstractService
     ];
 
     /**
-     * @param string[] $targetRoles
+     * @param nlist<string> $targetRoles
      */
     public function canAtLeast(string $role, array $targetRoles): bool
     {
@@ -136,7 +136,7 @@ readonly class RoleManager extends AbstractService
     }
 
     /**
-     * @param string[] $targetRoles
+     * @param nlist<string> $targetRoles
      */
     public function checkAtLeast(string $role, array $targetRoles): void
     {
@@ -172,7 +172,7 @@ readonly class RoleManager extends AbstractService
     }
 
     /**
-     * @return string[]
+     * @return nlist<string>
      */
     public function roles(): array
     {

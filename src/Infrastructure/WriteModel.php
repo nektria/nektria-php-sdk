@@ -38,7 +38,7 @@ abstract class WriteModel
     }
 
     /**
-     * @return string[]
+     * @return nlist<string>
      */
     public function debugChanges(EntityInterface $domain): array
     {
@@ -156,9 +156,9 @@ abstract class WriteModel
     }
 
     /**
-     * @param mixed[] $criteria
-     * @param mixed[]|null $orderBy
-     * @return T[]
+     * @param nmap<mixed> $criteria
+     * @param nmap<mixed>|null $orderBy
+     * @return nlist<T>
      */
     protected function findBy(array $criteria, ?array $orderBy = null, int $limit = 10000, int $offset = 0): array
     {
@@ -174,7 +174,7 @@ abstract class WriteModel
     }
 
     /**
-     * @param mixed[] $criteria
+     * @param nmap<mixed> $criteria
      * @return T|null
      */
     protected function findOneBy(array $criteria): ?EntityInterface

@@ -53,7 +53,7 @@ abstract class RedisCache
     }
 
     /**
-     * @return int[]
+     * @return nlist<int>
      */
     public function size(): array
     {

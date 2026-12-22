@@ -19,6 +19,7 @@ use function is_array;
 use function is_bool;
 use function is_float;
 use function is_int;
+use function is_scalar;
 use function is_string;
 use function mb_strlen;
 
@@ -32,12 +33,12 @@ readonly class ArrayDataFetcher
     public const string INVALID_ADDRESS = 'Calle vacia -1';
 
     /**
-     * @param mixed[] $data
+     * @param nmap<mixed> $data
      */
     public function __construct(protected readonly array $data) {}
 
     /**
-     * @return mixed[]
+     * @return nmap<mixed>
      */
     public function data(): array
     {
@@ -78,7 +79,7 @@ readonly class ArrayDataFetcher
     }
 
     /**
-     * @return mixed[]|null
+     * @return array<mixed>|null
      */
     public function getArray(string $field): ?array
     {
@@ -197,8 +198,8 @@ readonly class ArrayDataFetcher
         return $val;
     }
 
-    /** @return uuid[]|null */
-    public function getIdArray(string $field): ?array
+    /** @return nlist<uuid>|null */
+    public function getIdNList(string $field): ?array
     {
         if (!$this->hasField($field)) {
             return null;
@@ -214,7 +215,7 @@ readonly class ArrayDataFetcher
     }
 
     /**
-     * @return string[]|null
+     * @return nlist<string>|null
      */
     public function getIdsCSV(string $field): ?array
     {
@@ -251,9 +252,9 @@ readonly class ArrayDataFetcher
     }
 
     /**
-     * @return int[]|null
+     * @return nlist<int>|null
      */
-    public function getIntArray(string $field): ?array
+    public function getIntNList(string $field): ?array
     {
         if (!$this->hasField($field)) {
             return null;
@@ -379,6 +380,7 @@ readonly class ArrayDataFetcher
 
     public function getMetadata(string $field): ?Metadata
     {
+        /** @var nmap<mixed>|null $value */
         $value = $this->getArray($field);
 
         if ($value === null) {
@@ -421,8 +423,8 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
-    /** @return non-empty-string[]|null */
-    public function getNonEmptyStringArray(string $field): ?array
+    /** @return nlist<non-empty-string>|null */
+    public function getNonEmptyStringNList(string $field): ?array
     {
         if (!$this->hasField($field)) {
             return null;
@@ -459,6 +461,30 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /** @return nmap<scalar|null>|null */
+    public function getScalarNMap(string $field): ?array
+    {
+        $values = $this->getArray($field);
+        if ($values === null) {
+            return null;
+        }
+
+        $map = [];
+        foreach ($values as $key => $value) {
+            if (!is_string($key)) {
+                throw new InvalidRequestParamException($field, 'an array with string keys');
+            }
+
+            if ($value !== null && !is_scalar($value)) {
+                throw new InvalidRequestParamException("{$field}.{$key}", 'a scalar value or null');
+            }
+
+            $map[$key] = $value;
+        }
+
+        return $map;
+    }
+
     public function getString(string $field): ?string
     {
         $value = $this->getValue($field);
@@ -475,9 +501,9 @@ readonly class ArrayDataFetcher
     }
 
     /**
-     * @return string[]|null
+     * @return nlist<string>|null
      */
-    public function getStringArray(string $field): ?array
+    public function getStringNList(string $field): ?array
     {
         if (!$this->hasField($field)) {
             return null;
@@ -509,7 +535,7 @@ readonly class ArrayDataFetcher
     }
 
     /**
-     * @return mixed[]
+     * @return array<mixed>
      */
     public function retrieveArray(string $field): array
     {
@@ -586,14 +612,14 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
-    /** @return uuid[] */
-    public function retrieveIdArray(string $field): array
+    /** @return nlist<uuid> */
+    public function retrieveIdNList(string $field): array
     {
-        return $this->getIdArray($field) ?? throw new MissingRequestParamException($field);
+        return $this->getIdNList($field) ?? throw new MissingRequestParamException($field);
     }
 
     /**
-     * @return string[]
+     * @return nlist<string>
      */
     public function retrieveIdsCSV(string $field): array
     {
@@ -618,11 +644,11 @@ readonly class ArrayDataFetcher
     }
 
     /**
-     * @return int[]
+     * @return nlist<int>
      */
-    public function retrieveIntArray(string $field): array
+    public function retrieveIntNList(string $field): array
     {
-        $value = $this->getIntArray($field);
+        $value = $this->getIntNList($field);
         if ($value === null) {
             throw new MissingRequestParamException($field);
         }
@@ -762,10 +788,10 @@ readonly class ArrayDataFetcher
         return $this->getNonEmptyString($field) ?? throw new MissingRequestParamException($field);
     }
 
-    /** @return non-empty-string[] */
-    public function retrieveNonEmptyStringArray(string $field): array
+    /** @return nlist<non-empty-string> */
+    public function retrieveNonEmptyStringNList(string $field): array
     {
-        return $this->getNonEmptyStringArray($field) ?? throw new MissingRequestParamException($field);
+        return $this->getNonEmptyStringNList($field) ?? throw new MissingRequestParamException($field);
     }
 
     public function retrievePagination(): Pagination
@@ -788,6 +814,12 @@ readonly class ArrayDataFetcher
         return $this->getPositiveInt($field) ?? throw new MissingRequestParamException($field);
     }
 
+    /** @return nmap<scalar|null> */
+    public function retrieveScalarNMap(string $field): array
+    {
+        return $this->getScalarNMap($field) ?? throw new MissingRequestParamException($field);
+    }
+
     public function retrieveString(string $field): string
     {
         $value = $this->getString($field);
@@ -800,11 +832,11 @@ readonly class ArrayDataFetcher
     }
 
     /**
-     * @return string[]
+     * @return nlist<string>
      */
-    public function retrieveStringArray(string $field): array
+    public function retrieveStringNList(string $field): array
     {
-        $value = $this->getStringArray($field);
+        $value = $this->getStringNList($field);
         if ($value === null) {
             throw new MissingRequestParamException($field);
         }

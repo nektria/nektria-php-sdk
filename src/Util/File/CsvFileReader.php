@@ -16,7 +16,7 @@ readonly class CsvFileReader extends FileReader
     }
 
     /**
-     * @return Generator<string[]>
+     * @return Generator<nlist<string>>
      */
     public function csvLines(): Generator
     {

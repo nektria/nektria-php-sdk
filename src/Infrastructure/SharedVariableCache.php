@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Nektria\Infrastructure;
 
 /**
- * @extends SharedRedisCache<string|bool|int|float>
+ * @extends SharedRedisCache<scalar>
  */
 class SharedVariableCache extends SharedRedisCache
 {

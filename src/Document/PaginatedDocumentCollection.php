@@ -19,9 +19,7 @@ readonly class PaginatedDocumentCollection extends Document
         public int $page,
         public int $pageSize,
         public int $totalItems,
-    ) {
-        parent::__construct();
-    }
+    ) {}
 
     public function isFirstPage(): bool
     {
@@ -33,9 +31,9 @@ readonly class PaginatedDocumentCollection extends Document
         return $this->page * $this->pageSize >= $this->totalItems;
     }
 
-    protected function transformToArray(?ContextService $context): array
+    public function data(?ContextService $context): array
     {
-        $data = $this->items->transformToArray($context);
+        $data = $this->items->data($context);
         $data['info'] = [
             'page' => $this->page,
             'pageSize' => $this->pageSize,

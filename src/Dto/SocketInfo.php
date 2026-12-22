@@ -9,7 +9,7 @@ class SocketInfo
     private ?string $socketsToken;
 
     /**
-     * @var string[]|null
+     * @var nlist<string>|null
      */
     private ?array $topics;
 
@@ -20,7 +20,7 @@ class SocketInfo
     }
 
     /**
-     * @param string[] $allowedTopics
+     * @param nlist<string> $allowedTopics
      */
     public function appendSockets(string $token, array $allowedTopics): void
     {
@@ -34,7 +34,7 @@ class SocketInfo
     }
 
     /**
-     * @return string[]|null
+     * @return nlist<string>|null
      */
     public function topics(): ?array
     {

@@ -73,7 +73,7 @@ class ArrayDocumentReadModel extends ReadModel
     }
 
     /**
-     * @param array<string, string|int|float|bool|null> $filters
+     * @param nmap<scalar|null> $filters
      * @return DocumentCollection<ArrayDocument>
      */
     public function readCustom(string $table, string $order, int $page, int $limit, array $filters): DocumentCollection
@@ -141,7 +141,7 @@ class ArrayDocumentReadModel extends ReadModel
     }
 
     /**
-     * @param mixed[] $data
+     * @param nlist<nmap<mixed>> $data
      * @return DocumentCollection<ArrayDocument>
      */
     private function build(array $data): DocumentCollection

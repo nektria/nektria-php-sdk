@@ -85,7 +85,7 @@ class LocalClock
 
     /**
      * @param CtTimeFormat $in
-     * @return LocalClock[]
+     * @return nlist<LocalClock>
      */
     public static function sequence(self $from, self $to, string $in = 'days', bool $includeLast = false): array
     {

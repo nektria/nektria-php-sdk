@@ -14,11 +14,11 @@ class OutputFormatterStyle implements OutputFormatterStyleInterface
 
     private string $foreground;
 
-    /** @var string[] */
+    /** @var nlist<string> */
     private array $options;
 
     /**
-     * @param string[] $options
+     * @param nlist<string> $options
      */
     public function __construct(?string $foreground = null, ?string $background = null, array $options = [])
     {
@@ -52,7 +52,7 @@ class OutputFormatterStyle implements OutputFormatterStyleInterface
     }
 
     /**
-     * @param mixed[] $options
+     * @param nlist<string> $options
      */
     public function setOptions(array $options): void
     {

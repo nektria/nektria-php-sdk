@@ -12,7 +12,7 @@ use Symfony\Component\DependencyInjection\Reference;
 class ContainerBoxPass implements CompilerPassInterface
 {
     /**
-     * @return string[]
+     * @return nmap<class-string>
      */
     public function getAllTraits(string $class): array
     {

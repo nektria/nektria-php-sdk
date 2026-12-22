@@ -80,7 +80,7 @@ trait RequestHelper
     }
 
     /**
-     * @return mixed[]
+     * @return array<mixed>
      */
     protected function getResponseContent(): array
     {
@@ -107,7 +107,7 @@ trait RequestHelper
     }
 
     /**
-     * @param array<string|bool|int|float|null> $body
+     * @param nmap<scalar|null> $body
      */
     protected function sendGet(string $path, array $body = []): void
     {
@@ -135,7 +135,7 @@ trait RequestHelper
     }
 
     /**
-     * @param mixed[] $body
+     * @param nmap<mixed> $body
      */
     protected function sendPatch(string $path, array $body): void
     {
@@ -148,7 +148,7 @@ trait RequestHelper
     }
 
     /**
-     * @param mixed[] $body
+     * @param nmap<mixed> $body
      */
     protected function sendPost(string $path, array $body): void
     {
@@ -161,7 +161,7 @@ trait RequestHelper
     }
 
     /**
-     * @param mixed[] $body
+     * @param nmap<mixed> $body
      */
     protected function sendPut(string $path, array $body): void
     {

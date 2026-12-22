@@ -17,7 +17,7 @@ use function in_array;
 /**
  * @phpstan-type AlertMessage array{
  *      content?: string|null,
- *      embeds?: array<array{
+ *      embeds?: nlist<array{
  *          title?: string|null,
  *          type?: string|null,
  *          description?: string|null,
@@ -41,15 +41,15 @@ use function in_array;
  *          author?: array{
  *              name?: string,
  *          }|null,
- *          fields?: array<array{
+ *          fields?: nlist<array{
  *              name?: string,
  *              value?: string,
  *              inline?: bool
  *          }>|null,
  *      }>|null,
- *      components?: array<array{
+ *      components?: nlist<array{
  *          type: int,
- *          components: array<array{
+ *          components: nlist<array{
  *              type: int,
  *              style: int,
  *              label: string,
@@ -77,7 +77,7 @@ readonly class AlertService extends AbstractService
 
     public const int FLAG_SUPPRESS_NOTIFICATIONS = 1 << 12;
 
-    /** @var string[] */
+    /** @var nlist<string> */
     private array $tokens;
 
     public function __construct(
@@ -89,7 +89,7 @@ readonly class AlertService extends AbstractService
     }
 
     /**
-     * @return array<string, array<string, string>>
+     * @return nmap<nmap<string>>
      */
     public function channels(): array
     {
@@ -134,7 +134,7 @@ readonly class AlertService extends AbstractService
     }
 
     /**
-     * @return string[]
+     * @return nlist<string>
      */
     public function channelsList(): array
     {
@@ -159,7 +159,7 @@ readonly class AlertService extends AbstractService
     }
 
     /**
-     * @return AlertMessage[]
+     * @return nlist<AlertMessage>
      */
     public function readMessagesFromCache(string $channel): array
     {
@@ -216,7 +216,7 @@ readonly class AlertService extends AbstractService
     }
 
     /**
-     * @param mixed[] $input
+     * @param nmap<mixed> $input
      */
     public function sendThrowable(
         string $tenantName,
@@ -291,10 +291,10 @@ readonly class AlertService extends AbstractService
     }
 
     /**
-     * @param array{
+     * @param nlist<array{
      *     name: string,
      *     value: string,
-     * }[] $embeds
+     * }> $embeds
      */
     public function simpleDebugMessage(
         string $message,
@@ -316,10 +316,10 @@ readonly class AlertService extends AbstractService
     }
 
     /**
-     * @param array{
+     * @param nlist<array{
      *     name: string,
      *     value: string,
-     * }[] $embeds
+     * }> $embeds
      */
     public function simpleMessage(
         string $channel,

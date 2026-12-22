@@ -15,9 +15,9 @@ use Throwable;
 readonly class BaseRequestClient extends AbstractService
 {
     /**
-     * @param array<string, string|int|bool|float> $data
-     * @param array<string, string> $headers
-     * @param array<string, string|bool|number> $options
+     * @param nmap<scalar> $data
+     * @param nmap<string> $headers
+     * @param nmap<scalar> $options
      */
     public function delete(
         string $url,
@@ -37,9 +37,9 @@ readonly class BaseRequestClient extends AbstractService
     }
 
     /**
-     * @param mixed[] $data
-     * @param array<string, string> $headers
-     * @param array<string, string|bool|number> $options
+     * @param nmap<mixed> $data
+     * @param nmap<string> $headers
+     * @param nmap<scalar> $options
      */
     public function downloadFile(
         string $method,
@@ -200,9 +200,9 @@ readonly class BaseRequestClient extends AbstractService
     }
 
     /**
-     * @param mixed[] $data
-     * @param array<string, string> $headers
-     * @param array<string, string|bool|number> $options
+     * @param nmap<mixed> $data
+     * @param nmap<string> $headers
+     * @param nmap<scalar> $options
      */
     public function file(
         string $url,
@@ -221,10 +221,10 @@ readonly class BaseRequestClient extends AbstractService
     }
 
     /**
-     * @param mixed[] $data
-     * @param array<string, string> $headers
-     * @param array<string, string> $filenames
-     * @param array<string, string|bool|number> $options
+     * @param nmap<mixed> $data
+     * @param nmap<string> $headers
+     * @param nmap<string> $filenames
+     * @param nmap<scalar> $options
      */
     public function files(
         string $url,
@@ -244,9 +244,9 @@ readonly class BaseRequestClient extends AbstractService
     }
 
     /**
-     * @param array<string, string|int|bool|float> $data
-     * @param array<string, string> $headers
-     * @param array<string, string|bool|number> $options
+     * @param nmap<scalar> $data
+     * @param nmap<string> $headers
+     * @param nmap<scalar> $options
      */
     public function get(
         string $url,
@@ -266,9 +266,9 @@ readonly class BaseRequestClient extends AbstractService
     }
 
     /**
-     * @param mixed[] $data
-     * @param array<string, string> $headers
-     * @param array<string, string|bool|number> $options
+     * @param nmap<mixed> $data
+     * @param nmap<string> $headers
+     * @param nmap<scalar> $options
      */
     public function patch(
         string $url,
@@ -290,9 +290,9 @@ readonly class BaseRequestClient extends AbstractService
     }
 
     /**
-     * @param mixed[] $data
-     * @param array<string, string> $headers
-     * @param array<string, string|bool|number> $options
+     * @param nmap<mixed> $data
+     * @param nmap<string> $headers
+     * @param nmap<scalar> $options
      */
     public function post(
         string $url,
@@ -314,9 +314,9 @@ readonly class BaseRequestClient extends AbstractService
     }
 
     /**
-     * @param mixed[] $data
-     * @param array<string, string> $headers
-     * @param array<string, string|bool|number> $options
+     * @param nmap<mixed> $data
+     * @param nmap<string> $headers
+     * @param nmap<scalar> $options
      */
     public function put(
         string $url,
@@ -338,7 +338,7 @@ readonly class BaseRequestClient extends AbstractService
     }
 
     /**
-     * @return array<string, string>
+     * @return nmap<string>
      */
     protected function defaultHeaders(): array
     {
@@ -346,9 +346,9 @@ readonly class BaseRequestClient extends AbstractService
     }
 
     /**
-     * @param mixed[] $data
-     * @param array<string, string> $headers
-     * @param array<string, string|bool|number> $options
+     * @param nmap<mixed> $data
+     * @param nmap<string> $headers
+     * @param nmap<scalar> $options
      */
     private function fileRequest(
         string $url,
@@ -472,10 +472,10 @@ readonly class BaseRequestClient extends AbstractService
     }
 
     /**
-     * @param mixed[] $data
-     * @param array<string, string> $headers
-     * @param array<string, string> $filenames
-     * @param array<string, string|bool|number> $options
+     * @param nmap<mixed> $data
+     * @param nmap<string> $headers
+     * @param nmap<string> $filenames
+     * @param nmap<scalar> $options
      */
     private function filesRequest(
         string $url,
@@ -599,9 +599,9 @@ readonly class BaseRequestClient extends AbstractService
     }
 
     /**
-     * @param mixed[] $data
-     * @param array<string, string> $headers
-     * @param array<string, string|bool|number> $options
+     * @param nmap<mixed> $data
+     * @param nmap<string> $headers
+     * @param nmap<scalar> $options
      */
     private function request(
         string $method,

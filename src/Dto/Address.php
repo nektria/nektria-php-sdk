@@ -27,9 +27,7 @@ readonly class Address extends Document
         public string $countryCode,
         public float $latitude,
         public float $longitude,
-    ) {
-        parent::__construct();
-    }
+    ) {}
 
     public function hasCoordinates(): bool
     {
@@ -86,7 +84,7 @@ readonly class Address extends Document
      *     longitude: longitude,
      * }
      */
-    protected function transformToArray(?ContextService $context): array
+    public function data(?ContextService $context): array
     {
         return [
             'addressLine1' => $this->addressLine1,

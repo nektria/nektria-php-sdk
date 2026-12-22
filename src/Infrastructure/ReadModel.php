@@ -34,7 +34,7 @@ abstract class ReadModel
     }
 
     /**
-     * @param mixed[] $params
+     * @param nmap<mixed> $params
      * @return T
      */
     public function buildDocument(array $params): Document
@@ -56,9 +56,9 @@ abstract class ReadModel
     }
 
     /**
-     * @param array<string, string|int|float|bool|string[]|null> $params
-     * @param array<string, 'ASC'|'DESC'> $orderBy
-     * @param int<1, max>|null $limit
+     * @param nmap<scalar|nlist<string>|null> $params
+     * @param nmap<'ASC'|'DESC'> $orderBy
+     * @param positive-int|null $limit
      * @return DocumentCollection<T>
      */
     protected function getLegacyResults(
@@ -83,8 +83,8 @@ abstract class ReadModel
     }
 
     /**
-     * @param array<string, string|int|float|bool|string[]|null> $params
-     * @param array<string, 'ASC'|'DESC'> $orderBy
+     * @param nmap<scalar|nlist<string>|null> $params
+     * @param nmap<'ASC'|'DESC'> $orderBy
      * @param int<1, max>|null $limit
      * @return NewDocumentCollection<T>
      */
@@ -111,8 +111,8 @@ abstract class ReadModel
     }
 
     /**
-     * @param array<string, string|int|float|bool|string[]|null> $params
-     * @param array<string, 'ASC'|'DESC'> $orderBy
+     * @param nmap<scalar|nlist<string>|null> $params
+     * @param nmap<'ASC'|'DESC'> $orderBy
      * @return PaginatedDocumentCollection<T>
      */
     protected function getPaginatedResults(
@@ -140,8 +140,8 @@ abstract class ReadModel
     }
 
     /**
-     * @param array<string, string|int|float|bool|string[]|null> $params
-     * @return mixed[]|null
+     * @param nmap<scalar|nlist<string>|null> $params
+     * @return nmap<mixed>|null
      */
     protected function getRawResult(string $sql, array $params = []): ?array
     {
@@ -155,8 +155,8 @@ abstract class ReadModel
     }
 
     /**
-     * @param array<string, string|int|float|bool|string[]|null> $params
-     * @return mixed[]
+     * @param nmap<scalar|nlist<string>|null> $params
+     * @return nlist<nmap<mixed>>
      */
     protected function getRawResults(string $sql, array $params = []): array
     {
@@ -188,8 +188,8 @@ abstract class ReadModel
     }
 
     /**
-     * @param array<string, string|int|float|bool|string[]|null> $params
-     * @param array<string, 'ASC'|'DESC'> $orderBy
+     * @param nmap<scalar|nlist<string>|null> $params
+     * @param nmap<'ASC'|'DESC'> $orderBy
      * @return T|null
      */
     protected function getResult(string $sql, array $params = [], array $orderBy = []): ?Document
@@ -213,8 +213,8 @@ abstract class ReadModel
     }
 
     /**
-     * @param array<string, string|int|float|bool|string[]|null> $params
-     * @param array<string, 'ASC'|'DESC'> $orderBy
+     * @param nmap<scalar|nlist<string>|null> $params
+     * @param nmap<'ASC'|'DESC'> $orderBy
      */
     private function buildSQL(
         string $where,

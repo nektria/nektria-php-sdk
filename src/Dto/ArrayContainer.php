@@ -9,7 +9,7 @@ namespace Nektria\Dto;
  */
 class ArrayContainer
 {
-    /** @var T[] */
+    /** @var nlist<T> */
     private array $data;
 
     public function __construct()
@@ -23,7 +23,7 @@ class ArrayContainer
     }
 
     /**
-     * @return T[]
+     * @return nlist<T>
      */
     public function list(): array
     {
