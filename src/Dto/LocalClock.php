@@ -151,6 +151,7 @@ class LocalClock
 
     // still is UTC but the hour is the same as the timezone selected
 
+    /** @return non-empty-string */
     public function dateTimeString(?string $timeZone = null): string
     {
         try {

@@ -7396,12 +7396,12 @@
       "source": {
         "type": "git",
         "url": "https://github.com/PHP-CS-Fixer/PHP-CS-Fixer.git",
-        "reference": "fb0465941031e0e4f10c7402d2798741b3a11f67"
+        "reference": "7b10996ad582b23acd907fec4d742001e8bed5de"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/PHP-CS-Fixer/PHP-CS-Fixer/zipball/fb0465941031e0e4f10c7402d2798741b3a11f67",
-        "reference": "fb0465941031e0e4f10c7402d2798741b3a11f67",
+        "url": "https://api.github.com/repos/PHP-CS-Fixer/PHP-CS-Fixer/zipball/7b10996ad582b23acd907fec4d742001e8bed5de",
+        "reference": "7b10996ad582b23acd907fec4d742001e8bed5de",
         "shasum": ""
       },
       "require": {
@@ -7493,8 +7493,8 @@
           "type": "github"
         }
       ],
-      "time": "2026-12-21T23:12:45+00:00",
-      "published-time": "2026-12-21T23:12:51+00:00"
+      "time": "2026-12-22T10:56:05+00:00",
+      "published-time": "2026-12-22T10:56:11+00:00"
     },
     {
       "name": "nikic/php-parser",
@@ -9154,12 +9154,12 @@
       "source": {
         "type": "git",
         "url": "https://github.com/Roave/SecurityAdvisories.git",
-        "reference": "56bdbca6ed7eb103a389205297070c386b3a8e57"
+        "reference": "10af114d0129392a1ff5a2202fc6bba5cb92f386"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/Roave/SecurityAdvisories/zipball/56bdbca6ed7eb103a389205297070c386b3a8e57",
-        "reference": "56bdbca6ed7eb103a389205297070c386b3a8e57",
+        "url": "https://api.github.com/repos/Roave/SecurityAdvisories/zipball/10af114d0129392a1ff5a2202fc6bba5cb92f386",
+        "reference": "10af114d0129392a1ff5a2202fc6bba5cb92f386",
         "shasum": ""
       },
       "conflict": {
@@ -9394,8 +9394,10 @@
         "drupal/commerce_alphabank_redirect": "<1.0.3",
         "drupal/commerce_eurobank_redirect": "<2.1.1",
         "drupal/config_split": "<1.10|>=2,<2.0.2",
-        "drupal/core": "<10.6.23|>=11,<11.3.23|>=11.4,<11.4.14|>=11.5.0.0-beta1,<11.5.0.0-RC1|>=12.0.0.0-alpha1,<12.0.0.0-RC1",
+        "drupal/core": "<11.3.23|>=11.4,<11.4.14|>=11.5.0.0-beta1,<11.5.0.0-RC1|>=12.0.0.0-alpha1,<12.0.0.0-RC1",
+        "drupal/core-datetime": "<10.5.12|>=10.6,<10.6.11|>=11,<11.2.14|>=11.3,<11.3.12",
         "drupal/core-recommended": ">=7,<7.102|>=8,<10.2.11|>=10.3,<10.3.9|>=11,<11.0.8",
+        "drupal/core-utility": "<11.3.14|>=11.4,<11.4.4",
         "drupal/currency": "<3.5",
         "drupal/drupal": ">=5,<5.11|>=6,<6.38|>=7,<7.102|>=8,<10.2.11|>=10.3,<10.3.9|>=11,<11.0.8",
         "drupal/email_tfa": "<2.0.6",
@@ -10441,8 +10443,8 @@
           "type": "tidelift"
         }
       ],
-      "time": "2026-12-21T12:38:18+00:00",
-      "published-time": "2026-12-21T12:38:22+00:00"
+      "time": "2026-12-22T03:01:30+00:00",
+      "published-time": "2026-12-22T03:01:35+00:00"
     },
     {
       "name": "sebastian/cli-parser",

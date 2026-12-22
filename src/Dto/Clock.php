@@ -145,6 +145,7 @@ class Clock
         }
     }
 
+    /** @return non-empty-string */
     public function dateTimeString(?string $timeZone = null): string
     {
         try {

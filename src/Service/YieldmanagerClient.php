@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Nektria\Service;
 
-use InvalidArgumentException;
 use Nektria\Document\Tenant;
 use Nektria\Document\User;
 use Nektria\Dto\Address;
@@ -14,9 +13,6 @@ use Nektria\Dto\Pagination;
 use Nektria\Dto\TenantMetadata;
 use Nektria\Exception\RequestException;
 use Nektria\Infrastructure\SharedUserV2Cache;
-use Nektria\Util\Validate;
-use Nektria\Util\ValidateEach;
-use Nektria\Util\ValidateOpt;
 
 use function count;
 
@@ -25,7 +21,6 @@ use const PHP_VERSION;
 /**
  * YieldManager Admin, warehouse back-office and common service endpoints.
  * Dates use the warehouse's local calendar. Local time ranges have no UTC offset.
- * Invalid IDs, empty order numbers and out-of-range quantities raise InvalidArgumentException.
  * HTTP errors raise RequestException except in getUser().
  *
  * @phpstan-type YMAddress array{
@@ -521,8 +516,6 @@ use const PHP_VERSION;
  */
 readonly class YieldmanagerClient extends AbstractService
 {
-    private const array EXPRESS_ORDER_STATUSES = ['cancelled', 'created', 'delivered', 'go', 'prepared'];
-
     public function __construct(
         protected SharedUserV2Cache $sharedUserCache,
         protected string $yieldmanagerHost,
@@ -548,9 +541,6 @@ readonly class YieldmanagerClient extends AbstractService
         ?LocalClock $endTime = null,
         ?string $orderNumber = null,
     ): array {
-        self::validateStrings($orderNumber, $area, $shopperCode);
-        self::validateQuantities($weight, $productLines);
-
         return $this->requestClient()->post(
             "{$this->yieldmanagerHost}/api/admin/expected-shift",
             data: [
@@ -571,7 +561,7 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function deleteOrder(string $orderNumber): void
     {
-        $orderNumber = self::encodeReference($orderNumber);
+        $orderNumber = rawurlencode($orderNumber);
 
         $this->requestClient()->delete(
             "{$this->yieldmanagerHost}/api/admin/orders/{$orderNumber}",
@@ -584,8 +574,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function deleteUser(string $userId): void
     {
-        self::validateId($userId);
-
         $this->requestClient()->delete(
             "{$this->yieldmanagerHost}/api/admin/users/{$userId}",
             headers: $this->getHeaders(),
@@ -638,8 +626,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function executeOpenOrCloseWarehouseShifts(string $warehouseId, LocalClock $date, bool $open): void
     {
-        self::validateId($warehouseId);
-
         $this->requestClient()->patch(
             "{$this->yieldmanagerHost}/api/admin/warehouses/{$warehouseId}/{$date->dateString()}/open-close-shifts",
             data: [
@@ -669,8 +655,6 @@ readonly class YieldmanagerClient extends AbstractService
         LocalClock $date,
         string $area,
     ): void {
-        self::validateStrings($area);
-
         $this->requestClient()->patch(
             "{$this->yieldmanagerHost}/api/admin/areas/delete-areas-to-express-shifts",
             data: [
@@ -688,8 +672,6 @@ readonly class YieldmanagerClient extends AbstractService
         LocalClock $date,
         string $area,
     ): void {
-        self::validateStrings($area);
-
         $this->requestClient()->patch(
             "{$this->yieldmanagerHost}/api/admin/areas/delete-areas-to-shifts",
             data: [
@@ -709,7 +691,7 @@ readonly class YieldmanagerClient extends AbstractService
         return $this->requestClient()->patch(
             "{$this->yieldmanagerHost}/api/admin/orders/retrieve-from-order-numbers",
             data: [
-                'orderNumbers' => self::orderNumbers($orderNumbers),
+                'orderNumbers' => array_values($orderNumbers),
             ],
             headers: $this->getHeaders(),
         )->json();
@@ -724,7 +706,7 @@ readonly class YieldmanagerClient extends AbstractService
         return $this->requestClient()->patch(
             "{$this->yieldmanagerHost}/api/admin/shifts/retrieve-from-order-numbers",
             data: [
-                'orderNumbers' => self::orderNumbers($orderNumbers),
+                'orderNumbers' => array_values($orderNumbers),
             ],
             headers: $this->getHeaders(),
         )->json();
@@ -737,8 +719,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function executeSetTimeWindowPriceForAllWarehouses(LocalClock $date, float $price): void
     {
-        self::validatePrice($price);
-
         $this->requestClient()->patch(
             "{$this->yieldmanagerHost}/api/admin/shifts/set-prices",
             data: [
@@ -755,9 +735,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function executeSetWarehouseTimeWindowPrice(string $warehouseId, LocalClock $date, float $price): void
     {
-        self::validateId($warehouseId);
-        self::validatePrice($price);
-
         $this->requestClient()->patch(
             "{$this->yieldmanagerHost}/api/admin/warehouses/{$warehouseId}/set-prices",
             data: [
@@ -773,8 +750,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getAllAreas(Pagination $pagination): array
     {
-        self::validatePositive($pagination->page, $pagination->maxResults);
-
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/areas",
             data: [
@@ -793,8 +768,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getAllDatabaseTenants(int $page = 1): array
     {
-        self::validatePositive($page);
-
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/tools/tenants",
             data: [
@@ -812,8 +785,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getAllDatabaseUsers(int $page = 1): array
     {
-        self::validatePositive($page);
-
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/users",
             data: [
@@ -831,8 +802,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getAllDatabaseUsersFromTools(int $page = 1): array
     {
-        self::validatePositive($page);
-
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/tools/users",
             data: [
@@ -850,8 +819,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getAllDatabaseWarehouses(int $page = 1): array
     {
-        self::validatePositive($page);
-
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/tools/warehouses",
             data: [
@@ -889,8 +856,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getExpressOrdersByWarehouseAndDate(string $warehouseId, LocalClock $date): array
     {
-        self::validateId($warehouseId);
-
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/warehouses/{$warehouseId}/express-orders",
             data: [
@@ -930,7 +895,7 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getOrder(string $orderNumber): array
     {
-        $orderNumber = self::encodeReference($orderNumber);
+        $orderNumber = rawurlencode($orderNumber);
 
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/orders/{$orderNumber}",
@@ -946,8 +911,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getOrders(string $warehouseId, LocalClock $date): array
     {
-        self::validateId($warehouseId);
-
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/orders",
             data: [
@@ -964,8 +927,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getOrdersByWarehouseAndDate(string $warehouseId, LocalClock $date): array
     {
-        self::validateId($warehouseId);
-
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/warehouses/{$warehouseId}/orders",
             data: [
@@ -987,10 +948,8 @@ readonly class YieldmanagerClient extends AbstractService
     public function getProjectVersion(bool $php = false): array
     {
         if ($this->contextService()->isTest()) {
-            $builtAt = Clock::now()->dateTimeString('Europe/Madrid');
-            Validate::notEmpty($builtAt);
             $version = [
-                'builtAt' => $builtAt,
+                'builtAt' => Clock::now()->dateTimeString('Europe/Madrid'),
                 'env' => ContextService::TEST,
                 'hash' => '',
                 'migration' => null,
@@ -1017,8 +976,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getRecentOrders(int $interval): array
     {
-        self::validatePositive($interval);
-
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/orders/recent",
             data: [
@@ -1045,8 +1002,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getShift(string $shiftId): array
     {
-        self::validateId($shiftId);
-
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/shifts/{$shiftId}",
             headers: $this->getHeaders(),
@@ -1059,7 +1014,7 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getShiftFromOrder(string $orderNumber): array
     {
-        $orderNumber = self::encodeReference($orderNumber);
+        $orderNumber = rawurlencode($orderNumber);
 
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/orders/{$orderNumber}/shift",
@@ -1079,7 +1034,7 @@ readonly class YieldmanagerClient extends AbstractService
             "{$this->yieldmanagerHost}/api/admin/shifts/shifts-by-date-and-area",
             data: [
                 'date' => $date->dateString(),
-                'area' => self::encodeReference($area),
+                'area' => rawurlencode($area),
             ],
             headers: $this->getHeaders(),
         )->json();
@@ -1095,9 +1050,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getShiftsByIdsOrWarehouseAndDate(string $warehouseId, LocalClock $date, ?array $ids = null): array
     {
-        self::validateId($warehouseId);
-        ValidateEach::uuid4($ids ?? []);
-
         if ($ids !== null && count($ids) === 0) {
             return [];
         }
@@ -1123,8 +1075,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getShiftsByWarehouseAndDate(string $warehouseId, LocalClock $date): array
     {
-        self::validateId($warehouseId);
-
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/warehouses/{$warehouseId}/shifts",
             data: [
@@ -1140,8 +1090,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getTenant(string $tenantId): array
     {
-        self::validateId($tenantId);
-
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/tenants/{$tenantId}",
             headers: $this->getHeaders(),
@@ -1155,7 +1103,7 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getUser(string $ref): ?User
     {
-        $ref = self::encodeReference($ref);
+        $ref = rawurlencode($ref);
         if ($this->contextService()->isTest()) {
             return null;
         }
@@ -1180,8 +1128,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getUserAndRefreshCache(string $userId): User
     {
-        self::validateId($userId);
-
         $data = $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/users/{$userId}/no-cache",
             headers: $this->getHeaders(),
@@ -1201,7 +1147,7 @@ readonly class YieldmanagerClient extends AbstractService
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/tools/firebase",
             data: [
-                'uid' => self::encodeReference($uid),
+                'uid' => rawurlencode($uid),
             ],
             headers: $this->getHeaders(),
         )->json();
@@ -1213,8 +1159,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getWarehouse(string $warehouseId): array
     {
-        self::validateId($warehouseId);
-
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/warehouses/{$warehouseId}",
             headers: $this->getHeaders(),
@@ -1227,8 +1171,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getWarehouseDailySummary(string $warehouseId, LocalClock $date): array
     {
-        self::validateId($warehouseId);
-
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/admin/warehouses/{$warehouseId}/resume",
             data: [
@@ -1249,9 +1191,6 @@ readonly class YieldmanagerClient extends AbstractService
         LocalClock $startDate,
         LocalClock $endDate,
     ): array {
-        self::validateId($warehouseId);
-        Validate::timeRange($startDate, $endDate);
-
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/api/bo/warehouses/{$warehouseId}/rules",
             data: [
@@ -1283,10 +1222,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function saveAdminWarehouse(string $warehouseId, string $name, Address $address, string $timezone): void
     {
-        self::validateId($warehouseId);
-        Validate::timezone($timezone);
-        self::validateStrings($name);
-
         $this->requestClient()->put(
             "{$this->yieldmanagerHost}/api/admin/warehouses/{$warehouseId}",
             data: [
@@ -1329,10 +1264,7 @@ readonly class YieldmanagerClient extends AbstractService
         ?int $productLines = null,
         ?string $area = null,
     ): void {
-        self::validateStrings($area, $shopperCode);
-        self::validateQuantities($weight, $productLines);
-
-        $orderNumber = self::encodeReference($orderNumber);
+        $orderNumber = rawurlencode($orderNumber);
 
         $this->requestClient()->put(
             "{$this->yieldmanagerHost}/api/admin/express-orders/{$orderNumber}",
@@ -1353,9 +1285,7 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function saveExpressOrderStatus(string $orderNumber, string $status): void
     {
-        Validate::inStringList($status, self::EXPRESS_ORDER_STATUSES);
-
-        $orderNumber = self::encodeReference($orderNumber);
+        $orderNumber = rawurlencode($orderNumber);
 
         $this->requestClient()->put(
             "{$this->yieldmanagerHost}/api/admin/express-orders/{$orderNumber}/status",
@@ -1397,18 +1327,7 @@ readonly class YieldmanagerClient extends AbstractService
         ?int $windowsOpened = null,
         ?int $daysOpened = null,
     ): void {
-        self::validateStrings($area, $shopperCode);
-        self::validateQuantities(
-            $weight,
-            $productLines,
-            $warehouseDelayTime,
-            $transportDelayTime,
-            $firstSlotDelayTime,
-            $windowsOpened,
-            $daysOpened,
-        );
-
-        $orderNumber = self::encodeReference($orderNumber);
+        $orderNumber = rawurlencode($orderNumber);
 
         $this->requestClient()->put(
             "{$this->yieldmanagerHost}/api/admin/orders/{$orderNumber}",
@@ -1436,8 +1355,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function saveSystemUser(string $name): array
     {
-        self::validateStrings($name);
-
         return $this->requestClient()->put(
             "{$this->yieldmanagerHost}/api/admin/users/system",
             data: [
@@ -1455,8 +1372,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function saveTenantMetadata(string $tenantId, array | TenantMetadata $metadata): void
     {
-        self::validateId($tenantId);
-
         $this->requestClient()->put(
             "{$this->yieldmanagerHost}/api/admin/tenants/{$tenantId}",
             data: [
@@ -1485,12 +1400,6 @@ readonly class YieldmanagerClient extends AbstractService
         ?array $warehouses = null,
         bool $forceSync = false,
     ): void {
-        ValidateEach::uuid4($warehouses ?? []);
-        Validate::email($email);
-        ValidateOpt::role($role);
-        self::validatePassword($password);
-        self::validateStrings($name);
-
         $this->requestClient()->put(
             "{$this->yieldmanagerHost}/api/admin/users",
             data: [
@@ -1505,68 +1414,6 @@ readonly class YieldmanagerClient extends AbstractService
     }
 
     /**
-     * Replaces the back-office daily settings. Null clears a limit or cutoff and preserves the current day off.
-     * Omitted lock and disableMarketingCampaign flags default to false.
-     *
-     * @param uuid $warehouseId
-     * @param non-negative-int|null $maxOrders
-     * @param non-negative-int|null $countdownMaxOrders
-     * @param non-negative-int|null $countdownMaxProductLines
-     * @param non-negative-int|null $countdownMaxWeight
-     * @param non-negative-int|null $maxProductLines
-     * @param non-negative-int|null $maxStorePickUpOrders
-     * @param non-negative-int|null $maxWeight
-     * @param non-negative-int|null $maxTrucks
-     */
-    public function saveWarehouseDailyInfo(
-        string $warehouseId,
-        LocalClock $date,
-        ?bool $dayOff = null,
-        ?int $maxOrders = null,
-        ?Clock $countdownCutoff = null,
-        ?int $countdownMaxOrders = null,
-        ?int $countdownMaxProductLines = null,
-        ?int $countdownMaxWeight = null,
-        ?bool $disableMarketingCampaign = null,
-        ?bool $lock = null,
-        ?int $maxProductLines = null,
-        ?int $maxStorePickUpOrders = null,
-        ?int $maxWeight = null,
-        ?int $maxTrucks = null,
-    ): void {
-        self::validateId($warehouseId);
-        self::validateQuantities(
-            $maxOrders,
-            $countdownMaxOrders,
-            $countdownMaxProductLines,
-            $countdownMaxWeight,
-            $maxProductLines,
-            $maxStorePickUpOrders,
-            $maxWeight,
-            $maxTrucks,
-        );
-
-        $this->requestClient()->put(
-            "{$this->yieldmanagerHost}/api/bo/warehouses/{$warehouseId}/daily-infos/{$date->dateString()}",
-            data: [
-                'countdownCutoff' => $countdownCutoff?->iso8601String(),
-                'countdownMaxOrders' => $countdownMaxOrders,
-                'countdownMaxProductLines' => $countdownMaxProductLines,
-                'countdownMaxWeight' => $countdownMaxWeight,
-                'dayOff' => $dayOff,
-                'disableMarketingCampaign' => $disableMarketingCampaign,
-                'lock' => $lock,
-                'maxOrders' => $maxOrders,
-                'maxProductLines' => $maxProductLines,
-                'maxStorePickUpOrders' => $maxStorePickUpOrders,
-                'maxWeight' => $maxWeight,
-                'maxTrucks' => $maxTrucks,
-            ],
-            headers: $this->getHeaders(),
-        );
-    }
-
-    /**
      * @param uuid $warehouseId
      */
     public function saveWarehouseDailyInfoDayOff(
@@ -1574,8 +1421,6 @@ readonly class YieldmanagerClient extends AbstractService
         LocalClock $date,
         bool $dayOff,
     ): void {
-        self::validateId($warehouseId);
-
         $this->requestClient()->put(
             "{$this->yieldmanagerHost}/api/admin/warehouses/{$warehouseId}/{$date->dateString()}/day-off",
             data: [
@@ -1594,9 +1439,6 @@ readonly class YieldmanagerClient extends AbstractService
         LocalClock $date,
         ?int $maxOrders,
     ): void {
-        self::validateId($warehouseId);
-        self::validateQuantities($maxOrders);
-
         $this->requestClient()->put(
             "{$this->yieldmanagerHost}/api/admin/warehouses/{$warehouseId}/{$date->dateString()}/max-orders",
             data: [
@@ -1615,9 +1457,6 @@ readonly class YieldmanagerClient extends AbstractService
         LocalClock $date,
         ?int $maxProductLines,
     ): void {
-        self::validateId($warehouseId);
-        self::validateQuantities($maxProductLines);
-
         $this->requestClient()->put(
             "{$this->yieldmanagerHost}/api/admin/warehouses/{$warehouseId}/{$date->dateString()}/max-product-lines",
             data: [
@@ -1636,9 +1475,6 @@ readonly class YieldmanagerClient extends AbstractService
         LocalClock $date,
         ?int $maxWeight,
     ): void {
-        self::validateId($warehouseId);
-        self::validateQuantities($maxWeight);
-
         $this->requestClient()->put(
             "{$this->yieldmanagerHost}/api/admin/warehouses/{$warehouseId}/{$date->dateString()}/max-product-weight",
             data: [
@@ -1653,8 +1489,6 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function uploadDailyOrderLimitsCsv(string $filename): void
     {
-        self::validateStrings($filename);
-
         $this->requestClient()->files(
             "{$this->yieldmanagerHost}/api/admin/tools/upload-capacities",
             filenames: ['file' => $filename],
@@ -1703,25 +1537,6 @@ readonly class YieldmanagerClient extends AbstractService
         ];
     }
 
-    /** @return non-empty-string */
-    private static function encodeReference(string $reference): string
-    {
-        Validate::notEmpty($reference);
-
-        return rawurlencode($reference);
-    }
-
-    /**
-     * @param string[] $orderNumbers
-     * @return list<non-empty-string>
-     */
-    private static function orderNumbers(array $orderNumbers): array
-    {
-        ValidateEach::notEmpty($orderNumbers);
-
-        return array_values($orderNumbers);
-    }
-
     /**
      * @return array{startTime: non-empty-string|null, endTime: non-empty-string|null}|null
      */
@@ -1731,18 +1546,9 @@ readonly class YieldmanagerClient extends AbstractService
             return null;
         }
 
-        if ($startTime !== null && $endTime !== null) {
-            Validate::timeRange($startTime, $endTime);
-        }
-
-        $start = $startTime?->dateTimeString();
-        $end = $endTime?->dateTimeString();
-        ValidateOpt::notEmpty($start);
-        ValidateOpt::notEmpty($end);
-
         return [
-            'startTime' => $start,
-            'endTime' => $end,
+            'startTime' => $startTime?->dateTimeString(),
+            'endTime' => $endTime?->dateTimeString(),
         ];
     }
 
@@ -1771,48 +1577,5 @@ readonly class YieldmanagerClient extends AbstractService
             dniNie: $data['dniNie'],
             aiThreadId: null,
         );
-    }
-
-    private static function validateId(string $id): void
-    {
-        Validate::uuid4($id);
-    }
-
-    private static function validatePassword(?string $password): void
-    {
-        if ($password === null) {
-            return;
-        }
-
-        $length = mb_strlen($password, 'UTF-8');
-        if ($length < 6 || $length > 256) {
-            throw new InvalidArgumentException('Password length must be between 6 and 256 characters.');
-        }
-    }
-
-    private static function validatePositive(int ...$values): void
-    {
-        ValidateEach::greaterThan($values, 0);
-    }
-
-    private static function validatePrice(float $price): void
-    {
-        if (!is_finite($price)) {
-            throw new InvalidArgumentException('Price must be finite.');
-        }
-    }
-
-    private static function validateQuantities(?int ...$values): void
-    {
-        foreach ($values as $value) {
-            ValidateOpt::naturalNumber($value);
-        }
-    }
-
-    private static function validateStrings(?string ...$values): void
-    {
-        foreach ($values as $value) {
-            ValidateOpt::notEmpty($value);
-        }
     }
 }
