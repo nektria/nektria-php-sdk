@@ -9,6 +9,19 @@ use Nektria\Infrastructure\SharedUserV2Cache;
 
 use function in_array;
 
+/**
+ * @phpstan-type ProxyVersion array{
+ *     builtAt?: string,
+ *     createdAt?: string,
+ *     env?: string,
+ *     hash: string,
+ *     migration: string|null,
+ *     php?: string,
+ *     project: string,
+ *     type: string,
+ *     version: string,
+ * }
+ */
 readonly class ProxyClient extends AbstractService
 {
     public function __construct(
@@ -57,6 +70,20 @@ readonly class ProxyClient extends AbstractService
             "{$proxyHost}/api/admin/files/billing",
             headers: $this->getHeaders(),
         )->body;
+    }
+
+    /**
+     * @return ProxyVersion
+     */
+    public function getProjectVersion(bool $php = false): array
+    {
+        $proxyHost = $this->securityService()->retrieveCurrentUser()->tenant->metadata->proxyHost();
+
+        return $this->requestClient()->get(
+            "{$proxyHost}/version",
+            data: $php ? ['php' => true] : [],
+            headers: $this->getHeaders(),
+        )->json();
     }
 
     public function importOrdersFromFile(): void

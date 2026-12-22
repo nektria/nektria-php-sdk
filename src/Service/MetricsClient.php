@@ -23,6 +23,18 @@ use Nektria\Infrastructure\SharedUserV2Cache;
  * @phpstan-type MetricsPing array{
  *       response: string
  *  }
+ *
+ * @phpstan-type MetricsVersion array{
+ *     builtAt?: string,
+ *     createdAt?: string,
+ *     env?: string,
+ *     hash: string,
+ *     migration: string|null,
+ *     php?: string,
+ *     project: string,
+ *     type: string,
+ *     version: string,
+ * }
  */
 readonly class MetricsClient extends AbstractService
 {
@@ -74,6 +86,18 @@ readonly class MetricsClient extends AbstractService
         return $this->requestClient()->get(
             "{$this->metricsHost}/api/admin/areas/worst-areas",
             data: $date === null ? [] : ['date' => $date->dateString()],
+            headers: $this->getHeaders(),
+        )->json();
+    }
+
+    /**
+     * @return MetricsVersion
+     */
+    public function getProjectVersion(bool $php = false): array
+    {
+        return $this->requestClient()->get(
+            "{$this->metricsHost}/version",
+            data: $php ? ['php' => true] : [],
             headers: $this->getHeaders(),
         )->json();
     }

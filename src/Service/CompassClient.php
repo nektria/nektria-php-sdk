@@ -67,6 +67,18 @@ use function count;
  *      distance: non-negative-int,
  *      coordinates: CompassCoordinate[],
  * }
+ *
+ * @phpstan-type CompassVersion array{
+ *      builtAt?: string,
+ *      createdAt?: string,
+ *      env?: string,
+ *      hash: string,
+ *      migration: string|null,
+ *      php?: string,
+ *      project: string,
+ *      type: string,
+ *      version: string,
+ *  }
  */
 readonly class CompassClient extends AbstractService
 {
@@ -258,6 +270,18 @@ readonly class CompassClient extends AbstractService
                 'wayPoints' => implode('|', $list),
                 'travelMode' => $travelMode,
             ],
+            headers: $this->getHeaders(),
+        )->json();
+    }
+
+    /**
+     * @return CompassVersion
+     */
+    public function getProjectVersion(bool $php = false): array
+    {
+        return $this->requestClient()->get(
+            "{$this->compassHost}/version",
+            data: $php ? ['php' => true] : [],
             headers: $this->getHeaders(),
         )->json();
     }

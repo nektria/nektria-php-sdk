@@ -934,9 +934,6 @@ readonly class YieldmanagerClient extends AbstractService
     }
 
     /**
-     * Returns build and migration details. Development builds can have an empty hash and version.
-     *
-     * @param bool $php include the server's PHP version
      * @return ($php is true
      *     ? (YMVersion|YMDevelopmentVersion)&array{env: non-empty-string, php: non-empty-string, ...}
      *     : (YMVersion|YMDevelopmentVersion)&array{env: non-empty-string, ...}

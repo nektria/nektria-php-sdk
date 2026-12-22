@@ -14,8 +14,6 @@ use Nektria\Infrastructure\SharedUserV2Cache;
 
 use function array_map;
 
-use const PHP_VERSION;
-
 /**
  * RouteManager Admin API and common service endpoints. Collection endpoints return a JSON list.
  * LocalClock sends a local date or date and time without an offset. Clock sends an ISO 8601 timestamp with an offset.
@@ -674,33 +672,14 @@ readonly class RoutemanagerClient extends AbstractService
     }
 
     /**
-     * Returns RouteManager build and migration details. Some deployments use createdAt instead of builtAt.
-     *
-     * @param bool $php include the server's PHP version
      * @return ($php is true ? RMVersion&array{env: string, php: string, ...} : RMVersion&array{env: string, ...})
      */
     public function getProjectVersion(bool $php = false): array
     {
-        if ($this->contextService()->isTest()) {
-            $version = [
-                'builtAt' => Clock::now()->dateTimeString('Europe/Madrid'),
-                'env' => ContextService::TEST,
-                'hash' => '',
-                'migration' => null,
-                'project' => 'routemanager',
-                'type' => 'Development',
-                'version' => '',
-            ];
-            if ($php) {
-                $version['php'] = PHP_VERSION;
-            }
-
-            return $version;
-        }
-
         return $this->requestClient()->get(
             "{$this->routemanagerHost}/version",
             data: $php ? ['php' => true] : [],
+            headers: $this->getHeaders(),
         )->json();
     }
 
