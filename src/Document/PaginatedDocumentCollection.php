@@ -12,6 +12,9 @@ use Nektria\Service\ContextService;
 readonly class PaginatedDocumentCollection extends Document
 {
     /**
+     * @param positive-int $page
+     * @param non-negative-int $pageSize
+     * @param non-negative-int $totalItems
      * @param NewDocumentCollection<T> $items
      */
     public function __construct(
@@ -20,16 +23,6 @@ readonly class PaginatedDocumentCollection extends Document
         public int $pageSize,
         public int $totalItems,
     ) {}
-
-    public function isFirstPage(): bool
-    {
-        return $this->page === 1;
-    }
-
-    public function isLastPage(): bool
-    {
-        return $this->page * $this->pageSize >= $this->totalItems;
-    }
 
     public function data(?ContextService $context): array
     {
@@ -42,5 +35,15 @@ readonly class PaginatedDocumentCollection extends Document
         ];
 
         return $data;
+    }
+
+    public function isFirstPage(): bool
+    {
+        return $this->page === 1;
+    }
+
+    public function isLastPage(): bool
+    {
+        return $this->page * $this->pageSize >= $this->totalItems;
     }
 }

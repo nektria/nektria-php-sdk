@@ -135,7 +135,7 @@ abstract class ReadModel
             new NewDocumentCollection($parsed),
             $page,
             $limit,
-            (int) ($results[0]['__total__'] ?? 0),
+            max(0, (int) ($results[0]['__total__'] ?? 0)),
         );
     }
 

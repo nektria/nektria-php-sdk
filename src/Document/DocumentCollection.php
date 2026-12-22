@@ -48,9 +48,23 @@ readonly class DocumentCollection extends Document implements IteratorAggregate,
         return $ret;
     }
 
+    /**
+     * @return non-negative-int
+     */
     public function count(): int
     {
         return count($this->items);
+    }
+
+    public function data(?ContextService $context): array
+    {
+        $list = [];
+
+        foreach ($this as $item) {
+            $list[] = $item->data($context);
+        }
+
+        return $list;
     }
 
     /**
@@ -174,16 +188,5 @@ readonly class DocumentCollection extends Document implements IteratorAggregate,
     public function reverse(): self
     {
         return new self(array_reverse($this->items));
-    }
-
-    public function data(?ContextService $context): array
-    {
-        $list = [];
-
-        foreach ($this as $item) {
-            $list[] = $item->data($context);
-        }
-
-        return $list;
     }
 }

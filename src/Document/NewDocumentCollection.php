@@ -68,9 +68,25 @@ readonly class NewDocumentCollection extends Document implements IteratorAggrega
         return $ret;
     }
 
+    /**
+     * @return non-negative-int
+     */
     public function count(): int
     {
         return count($this->items);
+    }
+
+    public function data(?ContextService $context): array
+    {
+        $list = [];
+
+        foreach ($this as $item) {
+            $list[] = $item->data($context);
+        }
+
+        return [
+            'list' => $list,
+        ];
     }
 
     /**
@@ -224,18 +240,5 @@ readonly class NewDocumentCollection extends Document implements IteratorAggrega
         usort($data, $callback);
 
         return new self($data);
-    }
-
-    public function data(?ContextService $context): array
-    {
-        $list = [];
-
-        foreach ($this as $item) {
-            $list[] = $item->data($context);
-        }
-
-        return [
-            'list' => $list,
-        ];
     }
 }
