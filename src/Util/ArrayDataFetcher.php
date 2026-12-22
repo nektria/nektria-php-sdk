@@ -29,6 +29,8 @@ readonly class ArrayDataFetcher
 {
     public const int DEFAULT_MAX_STRING_LENGTH = 256;
 
+    public const string INVALID_ADDRESS = 'Calle vacia -1';
+
     /**
      * @param mixed[] $data
      */
@@ -61,8 +63,10 @@ readonly class ArrayDataFetcher
             $longitude = 0.0;
         }
 
+        $addressLine1 = $this->retrieveString("{$field}.addressLine1");
+
         return new Address(
-            addressLine1: $this->retrieveNonEmptyString("{$field}.addressLine1"),
+            addressLine1: $addressLine1 === '' ? self::INVALID_ADDRESS : $addressLine1,
             addressLine2: $this->getString("{$field}.addressLine2") ?? '',
             elevator: $this->getBool("{$field}.elevator") ?? true,
             postalCode: $this->retrieveNonEmptyString("{$field}.postalCode"),
@@ -697,7 +701,7 @@ readonly class ArrayDataFetcher
         return $this->getLimitedString(
             $field,
             $minLength,
-            $maxLength
+            $maxLength,
         ) ?? throw new MissingRequestParamException($field);
     }
 

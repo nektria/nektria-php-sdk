@@ -6,6 +6,7 @@ namespace Nektria\Service;
 
 use Nektria\Infrastructure\SharedInvalidCoordinatesCache;
 use Nektria\Infrastructure\SharedUserV2Cache;
+use Nektria\Util\ArrayDataFetcher;
 
 use function count;
 
@@ -83,6 +84,13 @@ readonly class CompassClient extends AbstractService
      */
     public function fixCoordinates(array $address): array
     {
+        if ($address['addressLine1'] === ArrayDataFetcher::INVALID_ADDRESS) {
+            return [
+                'latitude' => 0.0,
+                'longitude' => 0.0,
+            ];
+        }
+
         $isInvalid = $this->sharedInvalidCoordinatesCache->isInvalid($address['latitude'], $address['longitude']);
         // $this->sharedInvalidCoordinatesCache->delete($address['latitude'], $address['longitude']);
         if ($isInvalid === false) {
@@ -123,6 +131,13 @@ readonly class CompassClient extends AbstractService
      */
     public function getCoordinates(array $address): array
     {
+        if ($address['addressLine1'] === ArrayDataFetcher::INVALID_ADDRESS) {
+            return [
+                'latitude' => 0.0,
+                'longitude' => 0.0,
+            ];
+        }
+
         if (
             $address['postalCode'] === '08999'
             || $this->contextService()->isTest()
@@ -260,6 +275,10 @@ readonly class CompassClient extends AbstractService
      */
     public function saveAddress(array $address): void
     {
+        if ($address['addressLine1'] === ArrayDataFetcher::INVALID_ADDRESS) {
+            return;
+        }
+
         if (
             $address['postalCode'] === '08999'
             || $this->contextService()->isTest()
