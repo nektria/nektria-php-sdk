@@ -296,7 +296,7 @@ readonly class CompassClient extends AbstractService
     /**
      * @return array<string, string>
      */
-    private function getHeaders(): array
+    protected function getHeaders(bool $forceSync = false): array
     {
         $tenantId = $this->contextService()->getExtra('tenantId') ?? 'none';
         $apiKey =
@@ -304,13 +304,24 @@ readonly class CompassClient extends AbstractService
             $this->sharedUserCache->read("ADMIN_{$tenantId}")->apiKey ??
             'none';
 
-        return [
+        $headers = [
             'Accept' => 'application/json',
             'Content-type' => 'application/json',
+            'Connection' => 'keep-alive',
+            'User-Agent' => 'PostmanRuntime/2.21.0',
+            'Cache-Control' => 'no-cache',
+            'Accept-Language' => 'es-ES',
+            'Rate-Limit-Bypass' => 'true',
             'X-Api-Id' => $apiKey,
             'X-Nektria-App' => 'compass',
             'X-Trace' => $this->contextService()->traceId(),
             'X-Origin' => $this->contextService()->project(),
         ];
+
+        if ($forceSync) {
+            $headers['X-Sync'] = '1';
+        }
+
+        return $headers;
     }
 }

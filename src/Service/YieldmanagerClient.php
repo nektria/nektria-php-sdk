@@ -7,7 +7,6 @@ namespace Nektria\Service;
 use Nektria\Document\Tenant;
 use Nektria\Document\User;
 use Nektria\Dto\Address;
-use Nektria\Dto\Clock;
 use Nektria\Dto\LocalClock;
 use Nektria\Dto\Pagination;
 use Nektria\Dto\TenantMetadata;
@@ -15,8 +14,6 @@ use Nektria\Exception\RequestException;
 use Nektria\Infrastructure\SharedUserV2Cache;
 
 use function count;
-
-use const PHP_VERSION;
 
 /**
  * YieldManager Admin, warehouse back-office and common service endpoints.
@@ -947,26 +944,10 @@ readonly class YieldmanagerClient extends AbstractService
      */
     public function getProjectVersion(bool $php = false): array
     {
-        if ($this->contextService()->isTest()) {
-            $version = [
-                'builtAt' => Clock::now()->dateTimeString('Europe/Madrid'),
-                'env' => ContextService::TEST,
-                'hash' => '',
-                'migration' => null,
-                'project' => 'yieldmanager',
-                'type' => 'Development',
-                'version' => '',
-            ];
-            if ($php) {
-                $version['php'] = PHP_VERSION;
-            }
-
-            return $version;
-        }
-
         return $this->requestClient()->get(
             "{$this->yieldmanagerHost}/version",
             data: $php ? ['php' => true] : [],
+            headers: $this->getHeaders(),
         )->json();
     }
 
@@ -1507,28 +1488,25 @@ readonly class YieldmanagerClient extends AbstractService
             $this->sharedUserCache->read("ADMIN_{$tenantId}")->apiKey ??
             'none';
 
-        if ($forceSync) {
-            return [
-                'Accept' => 'application/json',
-                'Content-type' => 'application/json',
-                'X-Api-Id' => $apiKey,
-                'X-Nektria-App' => 'yieldmanager',
-                'X-Trace' => $this->contextService()->traceId(),
-                'X-Origin' => $this->contextService()->project(),
-                'X-Sync' => '1',
-            ];
-        }
-
-        return [
+        $headers = [
             'Accept' => 'application/json',
-            'Accept-Language' => 'en-Us',
-            'Rate-Limit-Bypass' => 'true',
             'Content-type' => 'application/json',
+            'Connection' => 'keep-alive',
+            'User-Agent' => 'PostmanRuntime/2.21.0',
+            'Cache-Control' => 'no-cache',
+            'Accept-Language' => 'es-ES',
+            'Rate-Limit-Bypass' => 'true',
             'X-Api-Id' => $apiKey,
             'X-Nektria-App' => 'yieldmanager',
             'X-Trace' => $this->contextService()->traceId(),
             'X-Origin' => $this->contextService()->project(),
         ];
+
+        if ($forceSync) {
+            $headers['X-Sync'] = '1';
+        }
+
+        return $headers;
     }
 
     /**

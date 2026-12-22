@@ -7395,12 +7395,12 @@
       "source": {
         "type": "git",
         "url": "https://github.com/PHP-CS-Fixer/PHP-CS-Fixer.git",
-        "reference": "0cde15b7196e2391005cc20fb80b6d73467ca7f9"
+        "reference": "30dee35a2ef202d59eaf0ff16059b54f8d652a8d"
       },
       "dist": {
         "type": "zip",
-        "url": "https://api.github.com/repos/PHP-CS-Fixer/PHP-CS-Fixer/zipball/0cde15b7196e2391005cc20fb80b6d73467ca7f9",
-        "reference": "0cde15b7196e2391005cc20fb80b6d73467ca7f9",
+        "url": "https://api.github.com/repos/PHP-CS-Fixer/PHP-CS-Fixer/zipball/30dee35a2ef202d59eaf0ff16059b54f8d652a8d",
+        "reference": "30dee35a2ef202d59eaf0ff16059b54f8d652a8d",
         "shasum": ""
       },
       "require": {
@@ -7492,8 +7492,8 @@
           "type": "github"
         }
       ],
-      "time": "2026-12-22T16:34:40+00:00",
-      "published-time": "2026-12-22T16:34:47+00:00"
+      "time": "2026-12-22T17:15:18+00:00",
+      "published-time": "2026-12-22T17:15:25+00:00"
     },
     {
       "name": "nikic/php-parser",
