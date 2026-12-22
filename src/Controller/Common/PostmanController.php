@@ -516,6 +516,11 @@ readonly class PostmanController extends Controller
                 'value' => $origin,
                 'type' => 'text',
             ],
+            [
+                'key' => 'Accept-Language',
+                'value' => 'es-ES',
+                'type' => 'text',
+            ],
         ];
 
         if ($this->context->isPlayEnvironment()) {
