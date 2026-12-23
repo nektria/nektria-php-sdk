@@ -87,7 +87,7 @@ readonly class TenantMetadata extends Metadata
     }
 
     /**
-     * @return non-negative-int
+     * @return positive-int
      */
     public function extraLongSpeed(): int
     {
@@ -155,7 +155,7 @@ readonly class TenantMetadata extends Metadata
     }
 
     /**
-     * @return non-negative-int
+     * @return positive-int
      */
     public function longSpeed(): int
     {
@@ -189,7 +189,7 @@ readonly class TenantMetadata extends Metadata
     }
 
     /**
-     * @return non-negative-int
+     * @return positive-int
      */
     public function shortSpeed(): int
     {
