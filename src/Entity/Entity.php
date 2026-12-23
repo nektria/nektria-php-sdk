@@ -13,6 +13,10 @@ use Nektria\Util\StringUtil;
 #[ORM\ChangeTrackingPolicy('DEFERRED_EXPLICIT')]
 abstract class Entity implements EntityInterface
 {
+    #[IgnoreProperty]
+    #[ORM\Column(type: 'clock')]
+    public readonly Clock $createdAt;
+
     /** @var uuid */
     #[IgnoreProperty]
     #[ORM\Id]
@@ -21,11 +25,7 @@ abstract class Entity implements EntityInterface
 
     #[IgnoreProperty]
     #[ORM\Column(type: 'clock')]
-    protected Clock $createdAt;
-
-    #[IgnoreProperty]
-    #[ORM\Column(type: 'clock')]
-    protected Clock $updatedAt;
+    public private(set) Clock $updatedAt;
 
     /**
      * @param uuid|null $id
@@ -45,11 +45,6 @@ abstract class Entity implements EntityInterface
         return $this->id;
     }
 
-    public function createdAt(): Clock
-    {
-        return $this->createdAt;
-    }
-
     /**
      * @return uuid
      */
@@ -61,10 +56,5 @@ abstract class Entity implements EntityInterface
     public function refresh(): void
     {
         $this->updatedAt = Clock::now();
-    }
-
-    public function updatedAt(): Clock
-    {
-        return $this->updatedAt;
     }
 }
