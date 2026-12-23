@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Nektria\Infrastructure;
 
 use Nektria\Dto\Clock;
+use Nektria\Service\LogService;
 use RuntimeException;
 use Throwable;
 
@@ -20,6 +21,7 @@ abstract class InternalReferenceRedisCache extends RedisCache
      */
     public function __construct(
         private readonly InternalRedisCache $internalRedisCache,
+        private readonly LogService $logService,
         string $redisDsn,
         string $redisPrefix,
         string $env,
@@ -31,7 +33,8 @@ abstract class InternalReferenceRedisCache extends RedisCache
     {
         try {
             $this->init()->eval("for _,k in ipairs(redis.call('keys','{$this->fqn}:*')) do redis.call('del',k) end");
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            $this->logService->exception($e);
         }
     }
 
@@ -39,7 +42,8 @@ abstract class InternalReferenceRedisCache extends RedisCache
     {
         try {
             $this->init()->flushDB();
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            $this->logService->exception($e);
         }
     }
 
@@ -47,7 +51,8 @@ abstract class InternalReferenceRedisCache extends RedisCache
     {
         try {
             $this->init()->del("{$this->fqn}:{$key}");
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            $this->logService->exception($e);
         }
     }
 
@@ -80,7 +85,9 @@ abstract class InternalReferenceRedisCache extends RedisCache
             }
 
             return unserialize($item, ['allowed_classes' => true]);
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            $this->logService->exception($e);
+
             return null;
         }
     }
@@ -138,7 +145,9 @@ abstract class InternalReferenceRedisCache extends RedisCache
             }
 
             return $result;
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            $this->logService->exception($e);
+
             return [];
         }
     }
@@ -200,7 +209,9 @@ abstract class InternalReferenceRedisCache extends RedisCache
             }
 
             return $result;
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            $this->logService->exception($e);
+
             return [];
         }
     }
@@ -270,7 +281,9 @@ abstract class InternalReferenceRedisCache extends RedisCache
             }
 
             return $result;
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            $this->logService->exception($e);
+
             return [];
         }
     }
@@ -285,7 +298,9 @@ abstract class InternalReferenceRedisCache extends RedisCache
             }
 
             return $item;
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            $this->logService->exception($e);
+
             return null;
         }
     }
@@ -308,7 +323,8 @@ abstract class InternalReferenceRedisCache extends RedisCache
         try {
             $item = implode(',', $items);
             $this->init()->set("{$this->fqn}:{$key}", $item, ['ex' => $ttl]);
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            $this->logService->exception($e);
         }
     }
 
@@ -322,7 +338,8 @@ abstract class InternalReferenceRedisCache extends RedisCache
 
         try {
             $this->init()->set("{$this->fqn}:{$key}", $item, ['ex' => $ttl]);
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            $this->logService->exception($e);
         }
     }
 }
