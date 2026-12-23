@@ -24,6 +24,10 @@ class StringUtil
 
     public const string UPPER_CASE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
+    /**
+     * @param positive-int $length
+     * @return non-empty-string
+     */
     public static function bytes(
         int $length,
         bool $lowerCase = true,
@@ -50,10 +54,6 @@ class StringUtil
             throw new ValueError('At least one character set must be enabled.');
         }
 
-        if ($length < 1) {
-            throw new ValueError('Length must be greater than 0.');
-        }
-
         return $randomizer->getBytesFromString(
             $chars,
             $length,
@@ -65,13 +65,23 @@ class StringUtil
         return ucwords(strtolower($input));
     }
 
+    /**
+     * @return non-empty-string
+     */
     public static function className(object $class): string
     {
         $path = explode('\\', $class::class);
 
-        return array_pop($path);
+        /** @var non-empty-string $part */
+        $part = array_pop($path);
+
+        return $part;
     }
 
+    /**
+     * @param non-empty-string $value
+     * @param positive-int $length
+     */
     public static function fit(string $value, int $length): string
     {
         $value .= '00000000000000000000000000000000';
@@ -84,6 +94,9 @@ class StringUtil
         return preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $uuid) === 1;
     }
 
+    /**
+     * @return non-empty-string
+     */
     public static function randomColor(): string
     {
         try {
