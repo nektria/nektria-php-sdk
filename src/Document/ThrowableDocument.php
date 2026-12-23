@@ -34,7 +34,7 @@ readonly class ThrowableDocument extends Document
     public function __construct(
         Throwable $throwable,
     ) {
-        parent::__construct();
+
         $exception = $throwable;
         if ($exception instanceof NektriaException) {
             $this->silent = $exception->convertToAlert;

@@ -27,9 +27,7 @@ readonly class Address extends Document
         public string $countryCode,
         public float $latitude,
         public float $longitude,
-    ) {
-        parent::__construct();
-    }
+    ) {}
 
     /**
      * @return array{

@@ -7,19 +7,13 @@ namespace Nektria\Document;
 use Nektria\Exception\NektriaException;
 use Nektria\Service\ContextService;
 
+use function deepclone_hydrate;
+
 /**
  * @template-covariant TData of array<mixed> = array<mixed>
  */
 readonly abstract class Document
 {
-    protected mixed $cache;
-
-    public function __construct()
-    {
-        // Esto es necesario, o deserialzar redis peta
-        $this->cache = null;
-    }
-
     public function __toString(): string
     {
         if (property_exists($this, 'id')) {
@@ -29,6 +23,19 @@ readonly abstract class Document
         $clss = $this::class;
 
         throw new NektriaException("Document {$clss} does not have an id attribute");
+    }
+
+    /**
+     * @param array<mixed> $data
+     */
+    public function __unserialize(array $data): void
+    {
+        unset(
+            $data["\0" . self::class . "\0cache"],
+            $data["\0*\0cache"],
+        );
+
+        deepclone_hydrate($this, $data);
     }
 
     /**

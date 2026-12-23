@@ -27,9 +27,7 @@ readonly class DocumentCollection extends Document implements IteratorAggregate,
      */
     public function __construct(
         private array $items = [],
-    ) {
-        parent::__construct();
-    }
+    ) {}
 
     /**
      * @return nmap<DocumentCollection<T>>

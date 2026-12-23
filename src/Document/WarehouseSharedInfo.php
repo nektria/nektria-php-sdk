@@ -23,9 +23,7 @@ readonly class WarehouseSharedInfo extends Document
         public Address $address,
         public float $latitudeFactor,
         public float $longitudeFactor,
-    ) {
-        parent::__construct();
-    }
+    ) {}
 
     public function data(?ContextService $context): array
     {

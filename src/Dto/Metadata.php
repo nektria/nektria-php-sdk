@@ -21,7 +21,6 @@ readonly class Metadata extends Document
     final public function __construct(array $data = [])
     {
         $this->data = $data;
-        parent::__construct();
     }
 
     public function data(?ContextService $context): array

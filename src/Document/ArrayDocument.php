@@ -8,10 +8,7 @@ use Nektria\Service\ContextService;
 
 readonly class ArrayDocument extends Document
 {
-    public function __construct(public mixed $data)
-    {
-        parent::__construct();
-    }
+    public function __construct(public mixed $data) {}
 
     public function data(?ContextService $context): array
     {

@@ -24,9 +24,7 @@ readonly class Tenant extends Document
         public string $timezone,
         public string $alias,
         public string $countryCode,
-    ) {
-        parent::__construct();
-    }
+    ) {}
 
     public function data(?ContextService $context): array
     {
