@@ -16,6 +16,7 @@ readonly abstract class Document
 
     public function __construct()
     {
+        // Esto es necesario, o deserialzar redis peta
         $this->cache = null;
     }
 
