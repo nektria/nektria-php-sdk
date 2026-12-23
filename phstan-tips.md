@@ -333,6 +333,7 @@ PHPStan comprueba los literales y los tipos de retorno. Combina `minLength()` y 
 | `$data->retrieveId('shiftId')` en `ArrayDataFetcher` | `uuid` |
 | `$data->getId('shiftId')` en `ArrayDataFetcher` | `uuid\|null` |
 | `Validate::uuid4($id)` | Tras la llamada, `$id` cumple `uuid`. |
+| `ValidateEach::uuid4($ids)` | Tras la llamada, `$ids` pasa de `nlist<string>` a `nlist<uuid>`. |
 | `ValidateOpt::uuid4($id)` | Si `$id` era `?string`, tras la llamada cumple `uuid\|null`. |
 
 ```php
