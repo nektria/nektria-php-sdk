@@ -34,6 +34,7 @@ readonly class ThrowableDocument extends Document
     public function __construct(
         Throwable $throwable,
     ) {
+        parent::__construct();
         $exception = $throwable;
         if ($exception instanceof NektriaException) {
             $this->silent = $exception->convertToAlert;
@@ -71,6 +72,48 @@ readonly class ThrowableDocument extends Document
         }
 
         $this->throwable = $exception;
+    }
+
+    public function data(?ContextService $context): array
+    {
+        $exception = $this->throwable;
+        if ($exception instanceof NektriaException) {
+            $exception = $exception->realException();
+        }
+
+        $message = 'Internal Server Error';
+        if (
+            $context === null || $context->isPlayEnvironment()
+            || $context->traceId() === '00000000-0000-4000-8000-000000000000'
+            || $context->getExtra('role') === RoleManager::ROLE_ADMIN
+            || $context->getExtra('role') === RoleManager::ROLE_SYSTEM
+        ) {
+            $message = $exception->getMessage();
+        }
+
+        if (
+            $this->status !== Response::HTTP_INTERNAL_SERVER_ERROR
+            || ($context !== null && $context->traceId() === '00000000-0000-4000-8000-000000000000')
+        ) {
+            $message = $exception->getMessage();
+        }
+
+        $data = [
+            'message' => $message,
+            'errorId' => $context?->traceId(),
+        ];
+
+        if (
+            $context === null
+            || $context->isPlayEnvironment()
+            || $context->traceId() === '00000000-0000-4000-8000-000000000000'
+        ) {
+            $data['file'] = str_replace('/workspace/', '', $exception->getFile());
+            $data['line'] = $exception->getLine();
+            $data['trace'] = $this->trace($context);
+        }
+
+        return $data;
     }
 
     public function toDevArray(?ContextService $context): mixed
@@ -140,47 +183,5 @@ readonly class ThrowableDocument extends Document
         }
 
         return array_slice($finalTrace, 0, 10);
-    }
-
-    public function data(?ContextService $context): array
-    {
-        $exception = $this->throwable;
-        if ($exception instanceof NektriaException) {
-            $exception = $exception->realException();
-        }
-
-        $message = 'Internal Server Error';
-        if (
-            $context === null || $context->isPlayEnvironment()
-            || $context->traceId() === '00000000-0000-4000-8000-000000000000'
-            || $context->getExtra('role') === RoleManager::ROLE_ADMIN
-            || $context->getExtra('role') === RoleManager::ROLE_SYSTEM
-        ) {
-            $message = $exception->getMessage();
-        }
-
-        if (
-            $this->status !== Response::HTTP_INTERNAL_SERVER_ERROR
-            || ($context !== null && $context->traceId() === '00000000-0000-4000-8000-000000000000')
-        ) {
-            $message = $exception->getMessage();
-        }
-
-        $data = [
-            'message' => $message,
-            'errorId' => $context?->traceId(),
-        ];
-
-        if (
-            $context === null
-            || $context->isPlayEnvironment()
-            || $context->traceId() === '00000000-0000-4000-8000-000000000000'
-        ) {
-            $data['file'] = str_replace('/workspace/', '', $exception->getFile());
-            $data['line'] = $exception->getLine();
-            $data['trace'] = $this->trace($context);
-        }
-
-        return $data;
     }
 }

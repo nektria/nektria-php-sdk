@@ -31,6 +31,7 @@ readonly class User extends Document
         public ?string $aiThreadId,
     ) {
         $this->socketInfo = new SocketInfo();
+        parent::__construct();
     }
 
     /**

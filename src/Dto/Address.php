@@ -27,7 +27,35 @@ readonly class Address extends Document
         public string $countryCode,
         public float $latitude,
         public float $longitude,
-    ) {}
+    ) {
+        parent::__construct();
+    }
+
+    /**
+     * @return array{
+     *     addressLine1: non-empty-string,
+     *     addressLine2: string,
+     *     elevator: bool,
+     *     postalCode: non-empty-string,
+     *     city: string,
+     *     countryCode: string<2, 2>,
+     *     latitude: latitude,
+     *     longitude: longitude,
+     * }
+     */
+    public function data(?ContextService $context): array
+    {
+        return [
+            'addressLine1' => $this->addressLine1,
+            'addressLine2' => $this->addressLine2,
+            'elevator' => $this->elevator,
+            'postalCode' => $this->postalCode,
+            'city' => $this->city,
+            'countryCode' => $this->countryCode,
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
+        ];
+    }
 
     public function hasCoordinates(): bool
     {
@@ -70,31 +98,5 @@ readonly class Address extends Document
         )->toString());
 
         return $parsed === '' ? '-' : $parsed;
-    }
-
-    /**
-     * @return array{
-     *     addressLine1: non-empty-string,
-     *     addressLine2: string,
-     *     elevator: bool,
-     *     postalCode: non-empty-string,
-     *     city: string,
-     *     countryCode: string<2, 2>,
-     *     latitude: latitude,
-     *     longitude: longitude,
-     * }
-     */
-    public function data(?ContextService $context): array
-    {
-        return [
-            'addressLine1' => $this->addressLine1,
-            'addressLine2' => $this->addressLine2,
-            'elevator' => $this->elevator,
-            'postalCode' => $this->postalCode,
-            'city' => $this->city,
-            'countryCode' => $this->countryCode,
-            'latitude' => $this->latitude,
-            'longitude' => $this->longitude,
-        ];
     }
 }

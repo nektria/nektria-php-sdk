@@ -21,6 +21,12 @@ readonly class Metadata extends Document
     final public function __construct(array $data = [])
     {
         $this->data = $data;
+        parent::__construct();
+    }
+
+    public function data(?ContextService $context): array
+    {
+        return $this->data;
     }
 
     public function getField(string $field): mixed
@@ -60,10 +66,5 @@ readonly class Metadata extends Document
         $data[$field] = $value;
 
         return new static($data);
-    }
-
-    public function data(?ContextService $context): array
-    {
-        return $this->data;
     }
 }

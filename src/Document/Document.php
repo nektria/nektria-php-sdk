@@ -12,6 +12,13 @@ use Nektria\Service\ContextService;
  */
 readonly abstract class Document
 {
+    protected mixed $cache;
+
+    public function __construct()
+    {
+        $this->cache = null;
+    }
+
     public function __toString(): string
     {
         if (property_exists($this, 'id')) {

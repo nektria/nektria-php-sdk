@@ -24,6 +24,7 @@ readonly class FileDocument extends Document
         ?string $filename = null,
         ?string $mime = null,
     ) {
+        parent::__construct();
         $size = filesize($file);
         if ($size === false) {
             $size = 0;

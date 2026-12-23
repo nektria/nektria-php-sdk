@@ -22,7 +22,9 @@ readonly class PaginatedDocumentCollection extends Document
         public int $page,
         public int $pageSize,
         public int $totalItems,
-    ) {}
+    ) {
+        parent::__construct();
+    }
 
     public function data(?ContextService $context): array
     {
