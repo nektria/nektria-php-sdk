@@ -632,6 +632,29 @@ readonly class ArrayDataFetcher
 
     /**
      * @param non-empty-string $field
+     * @return nmap<mixed>|null
+     */
+    public function getNMap(string $field): ?array
+    {
+        $values = $this->getArray($field);
+        if ($values === null) {
+            return null;
+        }
+
+        $map = [];
+        foreach ($values as $key => $value) {
+            if (!is_string($key)) {
+                throw new InvalidRequestParamException($field, 'an array with string keys');
+            }
+
+            $map[$key] = $value;
+        }
+
+        return $map;
+    }
+
+    /**
+     * @param non-empty-string $field
      * @return non-empty-string|null
      */
     public function getNonEmptyString(string $field): ?string
@@ -1358,6 +1381,15 @@ readonly class ArrayDataFetcher
     public function retrieveNegativeIntNList(string $field): array
     {
         return $this->getNegativeIntNList($field) ?? throw new MissingRequestParamException($field);
+    }
+
+    /**
+     * @param non-empty-string $field
+     * @return nmap<mixed>
+     */
+    public function retrieveNMap(string $field): array
+    {
+        return $this->getNMap($field) ?? throw new MissingRequestParamException($field);
     }
 
     /**

@@ -427,6 +427,8 @@ PHPStan conserva cada límite conocido, incluso si el otro es una variable. Si e
 
 También existen pares `get…` y `retrieve…` para `Latitude`, `Longitude`, `Array` y `ScalarNMap`. Devuelven respectivamente `latitude`, `longitude`, `array<mixed>` y `nmap<scalar|null>`, con `|null` en los lectores opcionales.
 
+`getNMap('metadata')` devuelve `nmap<mixed>|null` y `retrieveNMap('metadata')` devuelve `nmap<mixed>`. Ambos exigen claves de texto en el primer nivel y conservan los valores sin modificarlos, incluidos los arrays anidados y `null`. Un mapa vacío es válido.
+
 ### Migrar los nombres anteriores
 
 Aplica los mismos cambios a los prefijos `get` y `retrieve`, y a las tres clases `Validate`, `ValidateOpt` y `ValidateEach`.
