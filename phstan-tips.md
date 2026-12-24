@@ -1,6 +1,6 @@
 # Tipos especiales de PHPStan
 
-Referencia para **PHPStan 2.4.0** y el SDK PHP de Nektria. Puedes usar estos tipos en `@param`, `@return`, `@var` y `@property`. El tipo PHPDoc debe ser compatible con el tipo nativo de PHP.
+Referencia para **PHPStan 2.4.0** y el SDK PHP de Nektria. Puedes usar estos tipos en `@param`, `@return` y `@var`. El tipo PHPDoc debe ser compatible con el tipo nativo de PHP.
 
 | Si necesitas expresar… | Usa |
 |---|---|
@@ -10,6 +10,8 @@ Referencia para **PHPStan 2.4.0** y el SDK PHP de Nektria. Puedes usar estos tip
 | Latitud | [`latitude`](#coordenadas-en-el-sdk) |
 | Longitud geográfica | [`longitude`](#coordenadas-en-el-sdk) |
 | Número de pedido que admite `'0'` | `non-empty-string` |
+| Correo electrónico validado | `email` |
+| Contraseña de 6 a 256 caracteres | `string<6, 256>` |
 | Nombre de 2 a 10 caracteres | [`string<2, 10>`](#longitud-y-expresiones-regulares) |
 | Dos letras mayúsculas ASCII | [`regex-string<'/^[A-Z]{2}$/D'>`](#longitud-y-expresiones-regulares) |
 | Líneas de pedido con índices enteros | [`nlist<OrderLine>`](#arrays-listas-e-iterables) |
@@ -294,7 +296,7 @@ use Nektria\Util\ValidateOpt;
 /** @return string<6, 256>|null */
 function readPassword(?string $value): ?string
 {
-    ValidateOpt::minLength($value, 6);
+    ValidateOpt::password($value);
 
     return $value;
 }
@@ -302,7 +304,7 @@ function readPassword(?string $value): ?string
 /** @return string<2, 10> */
 function readName(string $value): string
 {
-    Validate::minLength($value, 2, 10);
+    Validate::minMaxString($value, 2, 10);
 
     return $value;
 }
@@ -328,9 +330,9 @@ saveArea('día', 'ES');
 saveArea(readName('Madrid'), readCountryCode(null));
 ```
 
-`minLength()` usa el mismo máximo de 256 caracteres que `getLimitedString()`. Para aceptar valores más largos, indica el máximo en el tercer argumento. Con `Validate::minLength($value, 6, PHP_INT_MAX)` se exige solo el mínimo y PHPStan infiere `string<6, max>`. Una llamada posterior a `maxLength()` puede reducir el intervalo.
+`Validate::minString($value, 6)` exige al menos 6 caracteres y permite que PHPStan infiera `string<6, max>`. Puedes combinarlo con `maxString()` en cualquier orden. Para una contraseña, `ValidateOpt::password($value)` admite `null` o entre 6 y 256 caracteres. `ValidateEach::password($values)` comprueba todos los elementos e infiere `nlist<string<6, 256>>`.
 
-`ValidateOpt` conserva la posibilidad de `null`. Con `ValidateEach::minLength($values, 6)`, PHPStan infiere `nlist<string<6, 256>>`. Si el mínimo conocido supera al máximo, PHPStan avisa con `nektria.invalidLengthRange`.
+`Validate::email($value)` usa `FILTER_VALIDATE_EMAIL`. El tipo `email` también sirve como `non-empty-string`. PHPStan comprueba los literales con el mismo validador que el SDK.
 
 PHPStan comprueba los literales y los tipos de retorno. Conserva los límites conocidos al analizar la llamada. Usa el mismo patrón en la anotación y en `regexp()`, ya que la extensión no deduce si dos expresiones distintas son equivalentes.
 
@@ -384,32 +386,59 @@ Para valores externos que ya son `float`, `Validate::latitude()` y `Validate::lo
 
 En [ArrayDataFetcher](src/Util/ArrayDataFetcher.php), `get…` devuelve `null` si falta el campo o su valor es nulo. En ese caso `retrieve…` lanza `MissingRequestParamException`. Ambos rechazan un valor presente que incumpla la restricción con `InvalidRequestParamException` (HTTP 400).
 
-| Opcional | Obligatorio | Tipo PHPStan del valor | Condición |
-|---|---|---|---|
-| `getNonEmptyString` | `retrieveNonEmptyString` | `non-empty-string` | Queda texto tras normalizar los espacios. Se admite `'0'`. |
-| `getLimitedString` | `retrieveLimitedString` | `string<2, 10>` para los límites `2, 10` | Mínimo y máximo incluidos, en caracteres UTF-8. |
-| `getPositiveInt` | `retrievePositiveInt` | `positive-int` | Entero mayor que 0. |
-| `getNaturalInt` | `retrieveNaturalInt` | `non-negative-int` | Entero mayor o igual que 0. |
-| `getPositiveFloat` | `retrievePositiveFloat` | `positive-float` | Decimal finito mayor que 0. |
-| `getNaturalFloat` | `retrieveNaturalFloat` | `non-negative-float` | Decimal finito mayor o igual que 0. |
-| `getLatitude` | `retrieveLatitude` | `latitude` | De −90 a 90 grados, ambos incluidos. |
-| `getLongitude` | `retrieveLongitude` | `longitude` | De −180 a 180 grados, ambos incluidos. |
-| `getArray` | `retrieveArray` | `array<mixed>` | Cualquier array, incluidas las listas y los mapas. |
-| `getScalarNMap` | `retrieveScalarNMap` | `nmap<scalar\|null>` | Claves de texto y valores escalares o nulos. Se admite un mapa vacío. |
+Para cada nombre de la tabla existen cuatro lectores. Por ejemplo, `getRangeInt`, `retrieveRangeInt`, `getRangeIntNList` y `retrieveRangeIntNList` comparten los mismos límites. El primer parámetro es siempre un `non-empty-string` con el nombre del campo. Las variantes `NList` conservan las claves enteras, admiten un array vacío y señalan el índice del elemento inválido, por ejemplo `prices.2`.
 
-Los métodos `get…` añaden `|null` al tipo de la tabla. Para un campo `?int` como `weight`, usa `getNaturalInt('weight')`. Los lectores numéricos admiten los formatos de `getInt()` y `getFloat()`, incluidas las cadenas numéricas de la URL.
+| Nombre | Valor o restricción |
+|---|---|
+| `Int`, `Float` | Entero o decimal finito. |
+| `PositiveInt`, `PositiveFloat` | Mayor que cero. |
+| `NonPositiveInt`, `NonPositiveFloat` | Menor o igual que cero. |
+| `NegativeInt`, `NegativeFloat` | Menor que cero. |
+| `NonNegativeInt`, `NonNegativeFloat` | Mayor o igual que cero. |
+| `MinInt`, `MinFloat` | Desde `$min`, incluido. |
+| `MaxInt`, `MaxFloat` | Hasta `$max`, incluido. |
+| `RangeInt`, `RangeFloat` | Entre `$min` y `$max`, ambos incluidos. |
+| `String` | Cadena de texto, incluida la cadena vacía. |
+| `NonEmptyString` | Texto no vacío tras normalizar los espacios. Se admite `'0'`. |
+| `MinString`, `MaxString` | Solo el mínimo o el máximo de caracteres indicado. |
+| `MinMaxString` | Entre `$minLength` y `$maxLength` caracteres, ambos incluidos. |
+| `Email` | Dirección de correo válida, de tipo `email`. |
+| `Password` | De 6 a 256 caracteres, de tipo `string<6, 256>`. |
+
+Los lectores de enteros admiten enteros, decimales integrales representables y cadenas enteras canónicas. Los de decimales convierten los enteros y las cadenas numéricas a `float` y rechazan `NAN` e infinitos. Los de texto solo aceptan cadenas y aplican `StringUtil::trim()`. Las cadenas `'true'`, `'false'` y `'null'` se leen como texto.
 
 ```php
 use Nektria\Util\ArrayDataFetcher;
 
-$data = new ArrayDataFetcher(['name' => ' día ', 'weight' => '0', 'price' => '2.5']);
+$data = new ArrayDataFetcher(['name' => ' día ', 'weight' => '0', 'prices' => [1, '2.5']]);
 
-$name = $data->retrieveLimitedString('name', 3, 3); // 'día', string<3, 3>
-$weight = $data->getNaturalInt('weight');           // 0, non-negative-int|null
-$price = $data->retrievePositiveFloat('price');     // 2.5, positive-float
+$name = $data->retrieveMinMaxString('name', 3, 3);   // 'día', string<3, 3>
+$weight = $data->getNonNegativeInt('weight');        // 0, non-negative-int|null
+$prices = $data->retrieveRangeFloatNList('prices', 1, 3); // [1.0, 2.5], nlist<float<1, 3>>
 ```
 
-En `getLimitedString()` y `retrieveLimitedString()`, el máximo por defecto es de 256 caracteres. Por ejemplo, `getLimitedString('name', 3)` devuelve `string<3, 256>|null`. Los límites deben cumplir `0 <= minLength <= maxLength`. PHPStan conserva los límites conocidos al analizar la llamada y avisa con `nektria.invalidLengthRange` si el mínimo supera al máximo. En ejecución, un rango inválido lanza `InvalidArgumentException`. Con un mínimo de 1 o más, el resultado también sirve como `non-empty-string` una vez descartado `null`.
+Para comprobar valores sin convertirlos, usa `Validate` con el nombre en minúscula inicial, por ejemplo `Validate::rangeFloat($price, 1, 3)`. `ValidateOpt` permite `null` y `ValidateEach` requiere un array con claves enteras y elementos no nulos. Estos métodos lanzan `InvalidArgumentException` si falla la validación.
+
+PHPStan conserva cada límite conocido, incluso si el otro es una variable. Si el mínimo supera al máximo, emite `nektria.invalidRange` o `nektria.invalidLengthRange`. Los límites numéricos deben ser finitos y las longitudes deben ser enteros no negativos. Una configuración incorrecta lanza `InvalidArgumentException` incluso con campos ausentes o listas vacías.
+
+También existen pares `get…` y `retrieve…` para `Latitude`, `Longitude`, `Array` y `ScalarNMap`. Devuelven respectivamente `latitude`, `longitude`, `array<mixed>` y `nmap<scalar|null>`, con `|null` en los lectores opcionales.
+
+### Migrar los nombres anteriores
+
+Aplica los mismos cambios a los prefijos `get` y `retrieve`, y a las tres clases `Validate`, `ValidateOpt` y `ValidateEach`.
+
+| Antes | Ahora |
+|---|---|
+| `getNaturalInt($field)`, `getNaturalFloat($field)` | `getNonNegativeInt($field)`, `getNonNegativeFloat($field)` |
+| `getLimitedString($field, $min, $max)` | `getMinMaxString($field, $min, $max)` |
+| `getLimitedString($field, $min)` | `getMinMaxString($field, $min, 256)` para conservar el máximo anterior |
+| `getLimitedString('password', 6, 256)` | `getPassword('password')` |
+| `notEmpty($value)` | `nonEmptyString($value)` |
+| `naturalNumber($value)` | `nonNegativeInt($value)` o `nonNegativeFloat($value)` según el tipo |
+| `percentileNumber($value)` | `rangeFloat($value, 0, 1)` o `rangeInt($value, 0, 1)` según el tipo |
+| `minLength($value, $min, $max)` | `minMaxString($value, $min, $max)` |
+| `minLength($value, $min)` | `minMaxString($value, $min, 256)` para conservar el máximo anterior |
+| `maxLength($value, $max)` | `maxString($value, $max)` |
 
 ### Ejemplo aplicado a NewSaveOrder
 
@@ -439,17 +468,17 @@ function readOrder(ArrayDataFetcher $data): NewSaveOrder
     return new NewSaveOrder(
         orderNumber: $data->retrieveNonEmptyString('orderNumber'),
         area: $data->getNonEmptyString('area'),
-        weight: $data->getNaturalInt('weight'),
+        weight: $data->getNonNegativeInt('weight'),
         shiftId: $data->getId('shiftId'),
     );
 }
 ```
 
-PHPStan avisa con `staticMethod.alreadyNarrowedType` si repites una validación que ya garantiza el tipo, por ejemplo `ValidateOpt::naturalNumber($order->weight)` o `ValidateOpt::uuid4($order->shiftId)`. También reconoce `notEmpty()`, `minLength()`, `maxLength()` y las comparaciones numéricas `greaterThan()` y `greaterOrEqualThan()` con cero. El PHPDoc por sí solo no valida datos en ejecución.
+PHPStan avisa con `staticMethod.alreadyNarrowedType` si repites una validación que ya garantiza el tipo, por ejemplo `ValidateOpt::nonNegativeInt($order->weight)` o `ValidateOpt::uuid4($order->shiftId)`. También reconoce `nonEmptyString()`, `minString()`, `maxString()` y las comparaciones numéricas `greaterThan()` y `greaterOrEqualThan()` con cero. El PHPDoc por sí solo no valida datos en ejecución.
 
 ## Formatos que necesitan validación adicional
 
-PHPStan 2.4.0 no incluye tipos específicos para correo electrónico, URL, IP, fechas, horas, JSON, Base64, códigos de país, códigos postales, teléfonos o cadenas hexadecimales. Puedes usar `regex-string` del SDK cuando baste con comprobar el formato mediante un patrón.
+PHPStan 2.4.0 no incluye tipos específicos para URL, IP, fechas, horas, JSON, Base64, códigos de país, códigos postales, teléfonos o cadenas hexadecimales. Puedes usar `regex-string` del SDK cuando baste con comprobar el formato mediante un patrón.
 
 Para estos formatos, valida el valor en tiempo de ejecución. Si quieres que PHPStan distinga el resultado de un `string` genérico, puedes implementar un [tipo PHPDoc personalizado](https://phpstan.org/developing-extensions/custom-phpdoc-types) como el [tipo UUID del SDK](src/PHPStan/UuidType.php).
 

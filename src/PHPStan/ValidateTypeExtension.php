@@ -23,7 +23,6 @@ use PHPStan\Type\TypeCombinator;
 
 use function count;
 use function in_array;
-use function is_int;
 use function is_string;
 
 final class ValidateTypeExtension implements StaticMethodTypeSpecifyingExtension, TypeSpecifierAwareExtension
@@ -34,6 +33,7 @@ final class ValidateTypeExtension implements StaticMethodTypeSpecifyingExtension
     public function __construct(
         private readonly string $validator,
         private readonly TypeStringResolver $typeStringResolver,
+        private readonly RangeExtension $ranges,
     ) {}
 
     public function getClass(): string
@@ -46,14 +46,15 @@ final class ValidateTypeExtension implements StaticMethodTypeSpecifyingExtension
         StaticCall $node,
         TypeSpecifierContext $context,
     ): bool {
-        if ($this->validator === ValidateEach::class) {
-            return $context->null() && in_array($staticMethodReflection->getName(), ['minLength', 'maxLength'], true);
-        }
+        $method = $staticMethodReflection->getName();
 
-        return $context->null() && in_array(
-            $staticMethodReflection->getName(),
-            ['uuid4', 'minLength', 'maxLength', 'regexp', 'greaterThan', 'greaterOrEqualThan'],
-            true,
+        return $context->null() && (
+            RangeExtension::supportsValidator($method)
+            || ($this->validator !== ValidateEach::class && in_array(
+                $method,
+                ['uuid4', 'regexp', 'greaterThan', 'greaterOrEqualThan'],
+                true,
+            ))
         );
     }
 
@@ -72,7 +73,7 @@ final class ValidateTypeExtension implements StaticMethodTypeSpecifyingExtension
             $key = $arg->name->name ?? $index;
             if (in_array($key, [0, 'value', 'values', 'id', 'number'], true)) {
                 $argument = $arg->value;
-            } elseif (in_array($key, [1, 'length', 'regexp', 'limit'], true)) {
+            } elseif (in_array($key, [1, 'regexp', 'limit'], true)) {
                 $constraint = $arg->value;
             }
         }
@@ -83,21 +84,30 @@ final class ValidateTypeExtension implements StaticMethodTypeSpecifyingExtension
         $method = $staticMethodReflection->getName();
         if ($method === 'uuid4') {
             $type = new UuidType();
+        } elseif (RangeExtension::supportsValidator($method)) {
+            $type = $this->ranges->valueType($method, $node, $scope);
         } else {
             if ($constraint === null) {
                 return new SpecifiedTypes();
             }
-            $type = $method === 'minLength'
-                ? LimitedStringExtension::lengthType($node, $scope)
-                : $this->constraintType($method, $scope->getType($argument), $scope->getType($constraint));
-            if ($type === null) {
-                return new SpecifiedTypes();
-            }
+            $type = $this->constraintType($method, $scope->getType($argument), $scope->getType($constraint));
+        }
+        if ($type === null) {
+            return new SpecifiedTypes();
         }
         if ($this->validator === ValidateOpt::class) {
             $type = TypeCombinator::addNull($type);
         } elseif ($this->validator === ValidateEach::class) {
             $type = new ArrayType(new IntegerType(), $type);
+        }
+
+        // A known bound may be redundant while the other still needs checking at runtime.
+        if (
+            RangeExtension::supportsValidator($method)
+            && $type->isSuperTypeOf($scope->getType($argument))->yes()
+            && RangeExtension::hasDynamicBound($method, $node, $scope)
+        ) {
+            return new SpecifiedTypes();
         }
 
         return $this->typeSpecifier->create(
@@ -131,12 +141,9 @@ final class ValidateTypeExtension implements StaticMethodTypeSpecifyingExtension
                 $method === 'greaterThan' ? 'positive-int|positive-float' : 'non-negative-int|non-negative-float',
             );
         }
-        if ($method === 'regexp' && is_string($value)) {
-            return ConstrainedStringType::regex($value);
-        }
 
-        return $method === 'maxLength' && is_int($value) && $value >= 0
-            ? ConstrainedStringType::length(0, $value)
+        return $method === 'regexp' && is_string($value)
+            ? ConstrainedStringType::regex($value)
             : null;
     }
 }

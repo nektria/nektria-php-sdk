@@ -60,7 +60,7 @@ services:
         tags:
             - phpstan.phpDoc.typeNodeResolverExtension
     -
-        class: Nektria\PHPStan\LimitedStringExtension
+        class: Nektria\PHPStan\RangeExtension
         tags:
             - phpstan.broker.dynamicMethodReturnTypeExtension
             - phpstan.rules.rule

@@ -16,24 +16,21 @@ use Throwable;
 use function count;
 use function in_array;
 use function is_float;
+use function is_int;
+use function is_string;
 use function mb_strlen;
 
 use const FILTER_VALIDATE_EMAIL;
+use const PHP_INT_MAX;
 
 class Validate
 {
-    public const int DEFAULT_MAX_STRING_LENGTH = 256;
-
-    // dates
-
     public static function classFieldReturnsNotNull(string $className, string $name, mixed $field): void
     {
         if ($field === null) {
             throw new MissingFieldRequiredToCreateClassException($className, $name);
         }
     }
-
-    // numbers
 
     /**
      * @param nlist<string> $fields
@@ -61,14 +58,20 @@ class Validate
         }
     }
 
-    // Strings
-
-    public static function email(string $value): void
+    /** @phpstan-assert email $value */
+    public static function email(mixed $value): void
     {
+        self::string($value);
         if (filter_var($value, FILTER_VALIDATE_EMAIL) === false) {
-            throw new InvalidArgumentException(
-                "Invalid email '{$value}'.",
-            );
+            throw new InvalidArgumentException('Expected a valid email address.');
+        }
+    }
+
+    /** @phpstan-assert float $value */
+    public static function float(mixed $value): void
+    {
+        if (!is_float($value) || !is_finite($value)) {
+            throw new InvalidArgumentException('Expected a finite float.');
         }
     }
 
@@ -114,18 +117,19 @@ class Validate
         }
     }
 
+    /** @phpstan-assert int $value */
+    public static function int(mixed $value): void
+    {
+        if (!is_int($value)) {
+            throw new InvalidArgumentException('Expected an integer.');
+        }
+    }
+
     /** @phpstan-assert latitude $value */
     public static function latitude(float $value): void
     {
         if (!is_finite($value) || $value < -90.0 || $value > 90.0) {
             throw new InvalidArgumentException('Expected a latitude between -90 and 90.');
-        }
-    }
-
-    public static function lengthRange(int $minLength, int $maxLength): void
-    {
-        if ($minLength < 0 || $maxLength < $minLength) {
-            throw new InvalidArgumentException('Expected 0 <= minLength <= maxLength.');
         }
     }
 
@@ -151,13 +155,27 @@ class Validate
         }
     }
 
-    public static function maxLength(string $value, int $length): void
+    public static function maxFloat(mixed $value, float $max): void
     {
-        if (mb_strlen($value, 'UTF-8') > $length) {
-            throw new InvalidArgumentException(
-                "Invalid string '{$value}', must be as maximum {$length} characters long.",
-            );
+        Bounds::numeric(max: $max);
+        self::float($value);
+        if ($value > $max) {
+            throw new InvalidArgumentException("Expected a float at most {$max}.");
         }
+    }
+
+    public static function maxInt(mixed $value, int $max): void
+    {
+        self::int($value);
+        if ($value > $max) {
+            throw new InvalidArgumentException("Expected an integer at most {$max}.");
+        }
+    }
+
+    /** @param non-negative-int $maxLength */
+    public static function maxString(mixed $value, int $maxLength): void
+    {
+        self::minMaxString($value, 0, $maxLength);
     }
 
     /**
@@ -170,36 +188,92 @@ class Validate
         }
     }
 
-    /**
-     * @param non-negative-int $length
-     * @param non-negative-int $maxLength
-     */
-    public static function minLength(
-        string $value,
-        int $length,
-        int $maxLength = self::DEFAULT_MAX_STRING_LENGTH,
-    ): void {
-        self::lengthRange($length, $maxLength);
-        $size = mb_strlen($value, 'UTF-8');
-        if ($size < $length || $size > $maxLength) {
-            throw new InvalidArgumentException("Expected a string of {$length} to {$maxLength} characters.");
+    public static function minFloat(mixed $value, float $min): void
+    {
+        Bounds::numeric(min: $min);
+        self::float($value);
+        if ($value < $min) {
+            throw new InvalidArgumentException("Expected a float at least {$min}.");
         }
     }
 
-    /** @phpstan-assert non-negative-int|non-negative-float $number */
-    public static function naturalNumber(int | float $number): void
+    public static function minInt(mixed $value, int $min): void
     {
-        if ($number < 0 || is_nan($number)) {
-            throw new InvalidArgumentException('Expected a non-negative number.');
+        self::int($value);
+        if ($value < $min) {
+            throw new InvalidArgumentException("Expected an integer at least {$min}.");
         }
+    }
+
+    /**
+     * @param non-negative-int $minLength
+     * @param non-negative-int $maxLength
+     */
+    public static function minMaxString(mixed $value, int $minLength, int $maxLength): void
+    {
+        Bounds::lengths($minLength, $maxLength);
+        self::string($value);
+        $size = mb_strlen($value, 'UTF-8');
+        if ($size < $minLength) {
+            throw new InvalidArgumentException("Expected a string of at least {$minLength} characters.");
+        }
+        if ($size > $maxLength) {
+            throw new InvalidArgumentException("Expected a string of at most {$maxLength} characters.");
+        }
+    }
+
+    /** @param non-negative-int $minLength */
+    public static function minString(mixed $value, int $minLength): void
+    {
+        self::minMaxString($value, $minLength, PHP_INT_MAX);
+    }
+
+    /** @phpstan-assert negative-float $value */
+    public static function negativeFloat(mixed $value): void
+    {
+        self::float($value);
+        if ($value >= 0.0) {
+            throw new InvalidArgumentException('Expected a float less than zero.');
+        }
+    }
+
+    /** @phpstan-assert negative-int $value */
+    public static function negativeInt(mixed $value): void
+    {
+        self::maxInt($value, -1);
     }
 
     /** @phpstan-assert non-empty-string $value */
-    public static function notEmpty(string $value): void
+    public static function nonEmptyString(mixed $value): void
     {
+        self::string($value);
         if ($value === '') {
-            throw new InvalidArgumentException("Invalid string '{$value}', must not be empty.");
+            throw new InvalidArgumentException('Expected a non-empty string.');
         }
+    }
+
+    /** @phpstan-assert non-negative-float $value */
+    public static function nonNegativeFloat(mixed $value): void
+    {
+        self::minFloat($value, 0.0);
+    }
+
+    /** @phpstan-assert non-negative-int $value */
+    public static function nonNegativeInt(mixed $value): void
+    {
+        self::minInt($value, 0);
+    }
+
+    /** @phpstan-assert non-positive-float $value */
+    public static function nonPositiveFloat(mixed $value): void
+    {
+        self::maxFloat($value, 0.0);
+    }
+
+    /** @phpstan-assert non-positive-int $value */
+    public static function nonPositiveInt(mixed $value): void
+    {
+        self::maxInt($value, 0);
     }
 
     public static function pagination(int $page, int $maxResults): void
@@ -213,10 +287,42 @@ class Validate
         }
     }
 
-    public static function percentileNumber(int | float $number): void
+    /** @phpstan-assert string<6, 256> $value */
+    public static function password(mixed $value): void
     {
-        if ($number < 0 || $number > 1) {
-            throw new InvalidArgumentException("Invalid percentile number '{$number}', must be >= 0 and <= 1.");
+        self::minMaxString($value, 6, 256);
+    }
+
+    /** @phpstan-assert positive-float $value */
+    public static function positiveFloat(mixed $value): void
+    {
+        self::float($value);
+        if ($value <= 0.0) {
+            throw new InvalidArgumentException('Expected a float greater than zero.');
+        }
+    }
+
+    /** @phpstan-assert positive-int $value */
+    public static function positiveInt(mixed $value): void
+    {
+        self::minInt($value, 1);
+    }
+
+    public static function rangeFloat(mixed $value, float $min, float $max): void
+    {
+        Bounds::numeric($min, $max);
+        self::float($value);
+        if ($value < $min || $value > $max) {
+            throw new InvalidArgumentException("Expected a float between {$min} and {$max}.");
+        }
+    }
+
+    public static function rangeInt(mixed $value, int $min, int $max): void
+    {
+        Bounds::numeric($min, $max);
+        self::int($value);
+        if ($value < $min || $value > $max) {
+            throw new InvalidArgumentException("Expected an integer between {$min} and {$max}.");
         }
     }
 
@@ -226,8 +332,6 @@ class Validate
             throw new InvalidArgumentException("Invalid string '{$value}', does not match with '{$regexp}'.");
         }
     }
-
-    // times
 
     public static function role(string $role): void
     {
@@ -242,6 +346,14 @@ class Validate
 
         if ($start->dateString() !== $end->dateString()) {
             throw new InvalidArgumentException('Invalid timeRange, startTime and endTime must be in the same day');
+        }
+    }
+
+    /** @phpstan-assert string $value */
+    public static function string(mixed $value): void
+    {
+        if (!is_string($value)) {
+            throw new InvalidArgumentException('Expected a string.');
         }
     }
 
@@ -267,14 +379,12 @@ class Validate
     public static function timezone(string $value): void
     {
         try {
-            self::notEmpty($value);
+            self::nonEmptyString($value);
             Clock::now()->setTimezone($value);
         } catch (Throwable $e) {
             throw new InvalidArgumentException("Invalid canonical timezone '{$value}'", $e->getCode(), $e);
         }
     }
-
-    // classes
 
     public static function uuid4(string $id): void
     {

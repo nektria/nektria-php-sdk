@@ -24,6 +24,9 @@ final class StringConstraintResolver implements TypeNodeResolverExtension
 {
     public function resolve(TypeNode $typeNode, NameScope $nameScope): ?Type
     {
+        if ($typeNode instanceof IdentifierTypeNode && $typeNode->name === 'email') {
+            return new EmailType();
+        }
         if (!$typeNode instanceof GenericTypeNode) {
             return null;
         }

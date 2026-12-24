@@ -122,7 +122,7 @@ final class ConstrainedStringType extends StringType
 
     public function tryIntersect(Type $otherType): ?Type
     {
-        // Combine minLength() and maxLength() regardless of the order of the calls.
+        // Combine minString() and maxString() regardless of the order of the calls.
         if ($this->pattern !== null || !$otherType instanceof self || $otherType->pattern !== null) {
             return null;
         }

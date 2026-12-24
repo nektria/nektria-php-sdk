@@ -6,16 +6,12 @@ namespace Nektria\Util;
 
 readonly class ValidateOpt
 {
-    // dates
-
     public static function color(?string $value): void
     {
         if ($value !== null) {
             Validate::color($value);
         }
     }
-
-    // numbers
 
     public static function date(?string $date): void
     {
@@ -24,10 +20,19 @@ readonly class ValidateOpt
         }
     }
 
-    public static function email(?string $value): void
+    /** @phpstan-assert email|null $value */
+    public static function email(mixed $value): void
     {
         if ($value !== null) {
             Validate::email($value);
+        }
+    }
+
+    /** @phpstan-assert float|null $value */
+    public static function float(mixed $value): void
+    {
+        if ($value !== null) {
+            Validate::float($value);
         }
     }
 
@@ -55,7 +60,13 @@ readonly class ValidateOpt
         }
     }
 
-    // Strings
+    /** @phpstan-assert int|null $value */
+    public static function int(mixed $value): void
+    {
+        if ($value !== null) {
+            Validate::int($value);
+        }
+    }
 
     /** @phpstan-assert latitude|null $value */
     public static function latitude(?float $value): void
@@ -87,11 +98,34 @@ readonly class ValidateOpt
         }
     }
 
-    public static function maxLength(?string $value, int $length): void
+    public static function maxFloat(mixed $value, float $max): void
+    {
+        if ($value === null) {
+            Bounds::numeric(max: $max);
+
+            return;
+        }
+
+        Validate::maxFloat($value, $max);
+    }
+
+    public static function maxInt(mixed $value, int $max): void
     {
         if ($value !== null) {
-            Validate::maxLength($value, $length);
+            Validate::maxInt($value, $max);
         }
+    }
+
+    /** @param non-negative-int $maxLength */
+    public static function maxString(mixed $value, int $maxLength): void
+    {
+        if ($value === null) {
+            Bounds::lengths(maxLength: $maxLength);
+
+            return;
+        }
+
+        Validate::maxString($value, $maxLength);
     }
 
     /**
@@ -104,37 +138,104 @@ readonly class ValidateOpt
         }
     }
 
-    /**
-     * @param non-negative-int $length
-     * @param non-negative-int $maxLength
-     */
-    public static function minLength(
-        ?string $value,
-        int $length,
-        int $maxLength = Validate::DEFAULT_MAX_STRING_LENGTH,
-    ): void {
+    public static function minFloat(mixed $value, float $min): void
+    {
         if ($value === null) {
-            Validate::lengthRange($length, $maxLength);
+            Bounds::numeric(min: $min);
 
             return;
         }
 
-        Validate::minLength($value, $length, $maxLength);
+        Validate::minFloat($value, $min);
     }
 
-    /** @phpstan-assert non-negative-int|non-negative-float|null $number */
-    public static function naturalNumber(int | float | null $number): void
+    public static function minInt(mixed $value, int $min): void
     {
-        if ($number !== null) {
-            Validate::naturalNumber($number);
+        if ($value !== null) {
+            Validate::minInt($value, $min);
+        }
+    }
+
+    /**
+     * @param non-negative-int $minLength
+     * @param non-negative-int $maxLength
+     */
+    public static function minMaxString(mixed $value, int $minLength, int $maxLength): void
+    {
+        if ($value === null) {
+            Bounds::lengths($minLength, $maxLength);
+
+            return;
+        }
+
+        Validate::minMaxString($value, $minLength, $maxLength);
+    }
+
+    /** @param non-negative-int $minLength */
+    public static function minString(mixed $value, int $minLength): void
+    {
+        if ($value === null) {
+            Bounds::lengths(minLength: $minLength);
+
+            return;
+        }
+
+        Validate::minString($value, $minLength);
+    }
+
+    /** @phpstan-assert negative-float|null $value */
+    public static function negativeFloat(mixed $value): void
+    {
+        if ($value !== null) {
+            Validate::negativeFloat($value);
+        }
+    }
+
+    /** @phpstan-assert negative-int|null $value */
+    public static function negativeInt(mixed $value): void
+    {
+        if ($value !== null) {
+            Validate::negativeInt($value);
         }
     }
 
     /** @phpstan-assert non-empty-string|null $value */
-    public static function notEmpty(?string $value): void
+    public static function nonEmptyString(mixed $value): void
     {
         if ($value !== null) {
-            Validate::notEmpty($value);
+            Validate::nonEmptyString($value);
+        }
+    }
+
+    /** @phpstan-assert non-negative-float|null $value */
+    public static function nonNegativeFloat(mixed $value): void
+    {
+        if ($value !== null) {
+            Validate::nonNegativeFloat($value);
+        }
+    }
+
+    /** @phpstan-assert non-negative-int|null $value */
+    public static function nonNegativeInt(mixed $value): void
+    {
+        if ($value !== null) {
+            Validate::nonNegativeInt($value);
+        }
+    }
+
+    /** @phpstan-assert non-positive-float|null $value */
+    public static function nonPositiveFloat(mixed $value): void
+    {
+        if ($value !== null) {
+            Validate::nonPositiveFloat($value);
+        }
+    }
+
+    /** @phpstan-assert non-positive-int|null $value */
+    public static function nonPositiveInt(mixed $value): void
+    {
+        if ($value !== null) {
+            Validate::nonPositiveInt($value);
         }
     }
 
@@ -143,11 +244,50 @@ readonly class ValidateOpt
         Validate::pagination($page ?? 1, $maxResults ?? 1);
     }
 
-    public static function percentileNumber(int | float | null $number): void
+    /** @phpstan-assert string<6, 256>|null $value */
+    public static function password(mixed $value): void
     {
-        if ($number !== null) {
-            Validate::percentileNumber($number);
+        if ($value !== null) {
+            Validate::password($value);
         }
+    }
+
+    /** @phpstan-assert positive-float|null $value */
+    public static function positiveFloat(mixed $value): void
+    {
+        if ($value !== null) {
+            Validate::positiveFloat($value);
+        }
+    }
+
+    /** @phpstan-assert positive-int|null $value */
+    public static function positiveInt(mixed $value): void
+    {
+        if ($value !== null) {
+            Validate::positiveInt($value);
+        }
+    }
+
+    public static function rangeFloat(mixed $value, float $min, float $max): void
+    {
+        if ($value === null) {
+            Bounds::numeric($min, $max);
+
+            return;
+        }
+
+        Validate::rangeFloat($value, $min, $max);
+    }
+
+    public static function rangeInt(mixed $value, int $min, int $max): void
+    {
+        if ($value === null) {
+            Bounds::numeric($min, $max);
+
+            return;
+        }
+
+        Validate::rangeInt($value, $min, $max);
     }
 
     public static function regexp(?string $value, string $regexp): void
@@ -161,6 +301,14 @@ readonly class ValidateOpt
     {
         if ($value !== null) {
             Validate::role($value);
+        }
+    }
+
+    /** @phpstan-assert string|null $value */
+    public static function string(mixed $value): void
+    {
+        if ($value !== null) {
+            Validate::string($value);
         }
     }
 

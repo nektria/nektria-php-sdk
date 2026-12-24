@@ -54,19 +54,23 @@ The `nektria.arrayKey` rule rejects `T[]`, `list<T>` and two-argument
 It also checks nested types and local type aliases.
 Array shapes and tuples remain available for fixed fields.
 
-### String types
+### Scalar inputs
 
-The shared configuration supports `uuid`, `string<min, max>` and `regex-string<'pattern'>`.
+`ArrayDataFetcher` provides optional `get…` and required `retrieve…` methods.
+Append `NList` to validate each item and preserve its integer key. For example,
+`getRangeFloatNList('prices', 0.5, 10)` returns `nlist<float<0.5, 10>>|null`.
+Both endpoints are inclusive. The equivalent validators are
+`Validate::rangeFloat()`, `ValidateOpt::rangeFloat()` and `ValidateEach::rangeFloat()`.
 
-Length bounds are inclusive and count UTF-8 code points, so `día` has length 3.
-`Validate::minLength($value, 6)` checks 6 to 256 characters by default. Pass a
-third argument for a different maximum, or `PHP_INT_MAX` for a minimum only.
-`ValidateOpt::minLength($value, 6)` and `$data->getLimitedString('password', 6)`
-both narrow the value to `string<6, 256>|null` in PHPStan. `ValidateEach::minLength()`
-applies the same bounds to each string in an array.
-`Validate::regexp()` requires a successful PCRE match. The corresponding
-`ValidateOpt` methods also accept `null`.
-See [PHPStan examples](phstan-tips.md#longitud-y-expresiones-regulares) for usage.
+String readers require actual strings. Lengths count UTF-8 code points.
+`getMinString('name', 2)` only checks the lower bound. Use
+`getMinMaxString('name', 2, 30)` for both limits. `getPassword('password')`
+returns `string<6, 256>|null` and `getEmail('email')` returns `email|null`.
+The SDK also supports `uuid` and `regex-string<'pattern'>`.
+
+See the [reader and validator guide](phstan-tips.md#leer-y-validar-campos-con-arraydatafetcher)
+and the [migration table](phstan-tips.md#migrar-los-nombres-anteriores).
+Run `composer test` for runtime checks and `composer check` for the PHPStan assertions.
 
 The native PHP type stays `string`. The PHPDoc type `uuid` follows
 `Validate::uuid4()` and accepts lowercase UUID v4 strings. Use `uuid|null`

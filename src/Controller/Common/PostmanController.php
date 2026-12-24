@@ -7,7 +7,6 @@ namespace Nektria\Controller\Common;
 use Nektria\Controller\Controller;
 use Nektria\Dto\Clock;
 use Nektria\Service\ContextService;
-use Nektria\Util\ArrayDataFetcher;
 use Nektria\Util\Controller\Route;
 use Nektria\Util\FileUtil;
 use Nektria\Util\JsonUtil;
@@ -20,7 +19,6 @@ use Throwable;
 
 use function count;
 use function is_array;
-use function is_string;
 
 #[Route('/postman')]
 readonly class PostmanController extends Controller
@@ -750,7 +748,7 @@ readonly class PostmanController extends Controller
             $line = $previousLine . StringUtil::trim($line);
             $previousLine = '';
             // A comma can separate the field and the two limits across multiple lines.
-            if (preg_match('/->(?:get|retrieve)LimitedString\([^)]*$/', $line) === 1) {
+            if (preg_match('/->(?:get|retrieve)(?:Min|Max|Range)\w+\([^)]*$/', $line) === 1) {
                 $previousLine = $line;
 
                 continue;
@@ -807,6 +805,10 @@ readonly class PostmanController extends Controller
                 $found = true;
                 $type = $matches[1];
                 $name = $matches[3];
+                $isList = str_ends_with($type, 'NList');
+                if ($isList) {
+                    $type = substr($type, 0, -5);
+                }
 
                 $sample = match ($type) {
                     'Address' => [
@@ -826,23 +828,26 @@ readonly class PostmanController extends Controller
                     'ClockTz' => $defaultNow->iso8601String(),
                     'Coordinates' => ['latitude' => 0.1, 'longitude' => 0.2],
                     'Date', 'LocalDate' => $defaultNow->dateString(),
-                    'Float', 'NaturalFloat', 'PositiveFloat' => 1.2,
+                    'Email' => 'user@example.com',
+                    'Float', 'NonNegativeFloat', 'PositiveFloat' => 1.2,
+                    'NegativeFloat', 'NonPositiveFloat' => -1.2,
                     'Id' => self::SAMPLE_ID,
-                    'IdNList' => [self::SAMPLE_ID],
                     'IdsCSV' => 'ID_1,ID_2,...,ID_N',
-                    'Int', 'NaturalInt', 'PositiveInt' => 1,
+                    'Int', 'NonNegativeInt', 'PositiveInt' => 1,
+                    'NegativeInt', 'NonPositiveInt' => -1,
                     'Latitude' => 0.1,
                     'Length' => [],
-                    'LimitedString' => $this->limitedStringSample($line),
                     'Longitude' => 0.2,
+                    'MinInt', 'MaxInt', 'RangeInt',
+                    'MinFloat', 'MaxFloat', 'RangeFloat',
+                    'MinString', 'MaxString', 'MinMaxString' => $this->rangeSample($type, $line),
+                    'Password' => 'example-password',
                     'String', 'NonEmptyString' => 'string',
-                    'StringNList', 'NonEmptyStringNList' => ['string'],
-                    'IntNList' => [1],
                     'Metadata' => [],
                     default => '?',
                 };
 
-                if (is_string($sample) && $type !== 'LimitedString') {
+                if ($type === 'String' || $type === 'NonEmptyString') {
                     if (str_contains($name, 'startTime')) {
                         $sample = $defaultStartTime->dateTimeString();
                     } elseif (str_contains($name, 'endTime')) {
@@ -852,6 +857,9 @@ readonly class PostmanController extends Controller
 
                 if ($sample === '?') {
                     throw new RuntimeException($type);
+                }
+                if ($isList) {
+                    $sample = [$sample];
                 }
 
                 $parts = array_reverse(explode('.', $name));
@@ -905,22 +913,27 @@ readonly class PostmanController extends Controller
         return $body;
     }
 
-    private function limitedStringSample(string $line): string
+    private function rangeSample(string $type, string $line): int | float | string
     {
-        if (preg_match('/->(?:get|retrieve)LimitedString\(([^)]*)\)/', $line, $call) !== 1) {
-            return 'string';
-        }
-
-        $limits = ['minLength' => 0, 'maxLength' => ArrayDataFetcher::DEFAULT_MAX_STRING_LENGTH];
-        foreach (explode(',', $call[1]) as $index => $argument) {
-            if (preg_match('/^\s*(?:(minLength|maxLength):\s*)?(\d+)\s*$/', $argument, $match) !== 1) {
+        preg_match('/->(?:get|retrieve)\w+\(([^)]*)\)/', $line, $call);
+        $limits = [];
+        foreach (explode(',', $call[1] ?? '') as $index => $argument) {
+            if (preg_match('/^\s*(?:(min|max)(?:Length)?:\s*)?([+-]?[\d.]+(?:[eE][+-]?\d+)?)\s*$/', $argument, $match) !== 1) {
                 continue;
             }
 
-            $key = $match[1] !== '' ? $match[1] : ($index === 1 ? 'minLength' : 'maxLength');
-            $limits[$key] = (int) $match[2];
+            $key = $match[1] !== '' ? $match[1] : ($index === 1 && !str_starts_with($type, 'Max') ? 'min' : 'max');
+            $limits[$key] = $match[2];
         }
 
-        return str_pad(substr('string', 0, $limits['maxLength']), $limits['minLength'], 'x');
+        if (str_ends_with($type, 'String')) {
+            $length = max((int) ($limits['min'] ?? 0), min(6, (int) ($limits['max'] ?? 6)));
+
+            return str_pad(substr('string', 0, $length), $length, 'x');
+        }
+
+        $sample = $limits['min'] ?? $limits['max'] ?? 1;
+
+        return str_ends_with($type, 'Float') ? (float) $sample : (int) $sample;
     }
 }

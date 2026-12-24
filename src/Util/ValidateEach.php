@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Nektria\Util;
 
+use InvalidArgumentException;
+
 use function count;
+use function is_int;
 
 class ValidateEach
 {
-    // dates
-
     /**
      * @param nlist<string> $values
      */
@@ -20,10 +21,9 @@ class ValidateEach
         }
     }
 
-    // numbers
-
     /**
      * @param nlist<string> $values
+     * @phpstan-assert =nlist<non-empty-string> $values
      */
     public static function date(array $values): void
     {
@@ -33,13 +33,21 @@ class ValidateEach
     }
 
     /**
-     * @param nlist<string> $values
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<email> $values
      */
     public static function email(array $values): void
     {
-        foreach ($values as $item) {
-            Validate::email($item);
-        }
+        self::each($values, Validate::email(...));
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<float> $values
+     */
+    public static function float(array $values): void
+    {
+        self::each($values, Validate::float(...));
     }
 
     /**
@@ -63,8 +71,10 @@ class ValidateEach
     }
 
     /**
+     * @template T of string
      * @param nlist<string> $values
-     * @param nlist<string> $validValues
+     * @param nlist<T> $validValues
+     * @phpstan-assert =nlist<T> $values
      */
     public static function inStringList(array $values, array $validValues): void
     {
@@ -74,7 +84,17 @@ class ValidateEach
     }
 
     /**
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<int> $values
+     */
+    public static function int(array $values): void
+    {
+        self::each($values, Validate::int(...));
+    }
+
+    /**
      * @param nlist<float> $values
+     * @phpstan-assert nlist<latitude> $values
      */
     public static function latitude(array $values): void
     {
@@ -82,8 +102,6 @@ class ValidateEach
             Validate::latitude($item);
         }
     }
-
-    // Strings
 
     /**
      * @param nlist<int>|nlist<float> $values
@@ -97,6 +115,7 @@ class ValidateEach
 
     /**
      * @param nlist<float> $values
+     * @phpstan-assert nlist<longitude> $values
      */
     public static function longitude(array $values): void
     {
@@ -106,17 +125,44 @@ class ValidateEach
     }
 
     /**
-     * @param nlist<string> $values
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<float> $values
      */
-    public static function maxLength(array $values, int $length): void
+    public static function maxFloat(array $values, float $max): void
     {
-        foreach ($values as $item) {
-            Validate::maxLength($item, $length);
+        if (count($values) === 0) {
+            Bounds::numeric(max: $max);
         }
+
+        self::each($values, static fn (mixed $value) => Validate::maxFloat($value, $max));
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<int> $values
+     */
+    public static function maxInt(array $values, int $max): void
+    {
+        self::each($values, static fn (mixed $value) => Validate::maxInt($value, $max));
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @param non-negative-int $maxLength
+     * @phpstan-assert nlist<string> $values
+     */
+    public static function maxString(array $values, int $maxLength): void
+    {
+        if (count($values) === 0) {
+            Bounds::lengths(maxLength: $maxLength);
+        }
+
+        self::each($values, static fn (mixed $value) => Validate::maxString($value, $maxLength));
     }
 
     /**
      * @param nmatrix<mixed> $values
+     * @phpstan-assert =($length is positive-int ? nlist<non-empty-array<int, mixed>> : nmatrix<mixed>) $values
      */
     public static function minArrayLength(array $values, int $length): void
     {
@@ -126,55 +172,170 @@ class ValidateEach
     }
 
     /**
-     * @param nlist<string> $values
-     * @param non-negative-int $length
-     * @param non-negative-int $maxLength
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<float> $values
      */
-    public static function minLength(
-        array $values,
-        int $length,
-        int $maxLength = Validate::DEFAULT_MAX_STRING_LENGTH,
-    ): void {
-        if (count($values) === 0) {
-            Validate::lengthRange($length, $maxLength);
-        }
-
-        foreach ($values as $item) {
-            Validate::minLength($item, $length, $maxLength);
-        }
-    }
-
-    /**
-     * @param nlist<int>|nlist<float> $values
-     */
-    public static function naturalNumber(array $values): void
+    public static function minFloat(array $values, float $min): void
     {
-        foreach ($values as $item) {
-            Validate::naturalNumber($item);
+        if (count($values) === 0) {
+            Bounds::numeric(min: $min);
         }
+
+        self::each($values, static fn (mixed $value) => Validate::minFloat($value, $min));
     }
 
     /**
-     * @param nlist<string> $values
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<int> $values
+     */
+    public static function minInt(array $values, int $min): void
+    {
+        self::each($values, static fn (mixed $value) => Validate::minInt($value, $min));
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @param non-negative-int $minLength
+     * @param non-negative-int $maxLength
+     * @phpstan-assert nlist<string> $values
+     */
+    public static function minMaxString(array $values, int $minLength, int $maxLength): void
+    {
+        if (count($values) === 0) {
+            Bounds::lengths($minLength, $maxLength);
+        }
+
+        self::each($values, static fn (mixed $value) => Validate::minMaxString($value, $minLength, $maxLength));
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @param non-negative-int $minLength
+     * @phpstan-assert nlist<string> $values
+     */
+    public static function minString(array $values, int $minLength): void
+    {
+        if (count($values) === 0) {
+            Bounds::lengths(minLength: $minLength);
+        }
+
+        self::each($values, static fn (mixed $value) => Validate::minString($value, $minLength));
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<negative-float> $values
+     */
+    public static function negativeFloat(array $values): void
+    {
+        self::each($values, Validate::negativeFloat(...));
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<negative-int> $values
+     */
+    public static function negativeInt(array $values): void
+    {
+        self::each($values, Validate::negativeInt(...));
+    }
+
+    /**
+     * @param array<mixed> $values
      * @phpstan-assert nlist<non-empty-string> $values
      */
-    public static function notEmpty(array $values): void
+    public static function nonEmptyString(array $values): void
     {
-        foreach ($values as $item) {
-            Validate::notEmpty($item);
-        }
+        self::each($values, Validate::nonEmptyString(...));
     }
 
-    // coordinates
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<non-negative-float> $values
+     */
+    public static function nonNegativeFloat(array $values): void
+    {
+        self::each($values, Validate::nonNegativeFloat(...));
+    }
 
     /**
-     * @param nlist<int>|nlist<float> $values
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<non-negative-int> $values
      */
-    public static function percentileNumber(array $values): void
+    public static function nonNegativeInt(array $values): void
     {
-        foreach ($values as $item) {
-            Validate::percentileNumber($item);
+        self::each($values, Validate::nonNegativeInt(...));
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<non-positive-float> $values
+     */
+    public static function nonPositiveFloat(array $values): void
+    {
+        self::each($values, Validate::nonPositiveFloat(...));
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<non-positive-int> $values
+     */
+    public static function nonPositiveInt(array $values): void
+    {
+        self::each($values, Validate::nonPositiveInt(...));
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<string<6, 256>> $values
+     */
+    public static function password(array $values): void
+    {
+        self::each($values, Validate::password(...));
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<positive-float> $values
+     */
+    public static function positiveFloat(array $values): void
+    {
+        self::each($values, Validate::positiveFloat(...));
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<positive-int> $values
+     */
+    public static function positiveInt(array $values): void
+    {
+        self::each($values, Validate::positiveInt(...));
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<float> $values
+     */
+    public static function rangeFloat(array $values, float $min, float $max): void
+    {
+        if (count($values) === 0) {
+            Bounds::numeric($min, $max);
         }
+
+        self::each($values, static fn (mixed $value) => Validate::rangeFloat($value, $min, $max));
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<int> $values
+     */
+    public static function rangeInt(array $values, int $min, int $max): void
+    {
+        if (count($values) === 0) {
+            Bounds::numeric($min, $max);
+        }
+
+        self::each($values, static fn (mixed $value) => Validate::rangeInt($value, $min, $max));
     }
 
     /**
@@ -189,12 +350,22 @@ class ValidateEach
 
     /**
      * @param nlist<string> $values
+     * @phpstan-assert =nlist<non-empty-string> $values
      */
     public static function role(array $values): void
     {
         foreach ($values as $item) {
             Validate::role($item);
         }
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert nlist<string> $values
+     */
+    public static function string(array $values): void
+    {
+        self::each($values, Validate::string(...));
     }
 
     /**
@@ -206,8 +377,6 @@ class ValidateEach
             Validate::time($item);
         }
     }
-
-    // times
 
     /**
      * @param nlist<string> $values
@@ -228,6 +397,21 @@ class ValidateEach
     {
         foreach ($values as $item) {
             Validate::uuid4($item);
+        }
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @param callable(mixed): void $validate
+     */
+    private static function each(array $values, callable $validate): void
+    {
+        foreach ($values as $key => $value) {
+            if (!is_int($key)) {
+                throw new InvalidArgumentException('Expected an array with integer keys.');
+            }
+
+            $validate($value);
         }
     }
 }
