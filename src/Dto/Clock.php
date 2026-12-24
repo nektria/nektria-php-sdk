@@ -96,6 +96,9 @@ class Clock
         return $ret;
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function __toString(): string
     {
         try {
@@ -131,6 +134,10 @@ class Clock
         return $this->timestamp($in) <=> $to->timestamp($in);
     }
 
+    /**
+     * @param non-empty-string|null $timeZone
+     * @return non-empty-string
+     */
     public function dateString(?string $timeZone = null): string
     {
         try {
@@ -145,7 +152,10 @@ class Clock
         }
     }
 
-    /** @return non-empty-string */
+    /**
+     * @param non-empty-string|null $timeZone
+     * @return non-empty-string
+     */
     public function dateTimeString(?string $timeZone = null): string
     {
         try {
@@ -160,6 +170,9 @@ class Clock
         }
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function day(): string
     {
         return $this->dateTime->format('d');
@@ -190,6 +203,9 @@ class Clock
         return $this->dateTime;
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function hour(): string
     {
         return $this->dateTime->format('H');
@@ -243,6 +259,10 @@ class Clock
         return $this->timestamp($in) !== $to->timestamp($in);
     }
 
+    /**
+     * @param non-empty-string|null $timeZone
+     * @return non-empty-string
+     */
     public function iso8601String(?string $timeZone = null): string
     {
         try {
@@ -257,6 +277,10 @@ class Clock
         }
     }
 
+    /**
+     * @param non-empty-string|null $timeZone
+     * @return non-empty-string
+     */
     public function microDateTimeString(?string $timeZone = null): string
     {
         try {
@@ -276,6 +300,9 @@ class Clock
         return new self($this->dateTime->modify($modifier));
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function month(): string
     {
         return $this->dateTime->format('m');
@@ -290,6 +317,7 @@ class Clock
     }
 
     /**
+     * @param non-empty-string $timeZone
      * @deprecated
      */
     public function replaceTimezone(string $timeZone): self
@@ -304,11 +332,17 @@ class Clock
         }
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function rfc1123String(): string
     {
         return $this->dateTime->format('D, d M Y H:i:s') . ' GMT';
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function rfc3339String(): string
     {
         return $this->dateTime->format(DateTimeImmutable::RFC3339);
@@ -325,6 +359,7 @@ class Clock
     }
 
     /**
+     * @param non-empty-string $timeZone
      * @deprecated
      */
     public function setTimezone(string $timeZone): self
@@ -341,6 +376,9 @@ class Clock
         return new self($this->dateTime->setISODate($year, $week));
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function sinceString(): string
     {
         $since = $this->dateTime->getTimestamp() - time();
@@ -377,6 +415,10 @@ class Clock
         return "$count {$name}s ago";
     }
 
+    /**
+     * @param non-empty-string|null $timeZone
+     * @return non-empty-string
+     */
     public function timeString(bool $withSeconds = false, ?string $timeZone = null): string
     {
         try {
@@ -412,6 +454,9 @@ class Clock
         };
     }
 
+    /**
+     * @param non-empty-string|null $timezone
+     */
     public function toLocal(?string $timezone = null): LocalClock
     {
         $timezone ??= LocalClock::$timezone;
@@ -425,16 +470,25 @@ class Clock
         }
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function week(): string
     {
         return $this->dateTime->format('W');
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function year(): string
     {
         return $this->dateTime->format('Y');
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function yearAndWeek(): string
     {
         return $this->dateTime->format('oW');

@@ -18,6 +18,9 @@ use Throwable;
  */
 class LocalClock
 {
+    /**
+     * @var non-empty-string
+     */
     public static string $timezone = 'UTC';
 
     private DateTimeImmutable $dateTime;
@@ -30,80 +33,9 @@ class LocalClock
         $this->dateTime = $dateTime ?? new DateTimeImmutable();
     }
 
-    public static function defaultTimezone(string $timezone): void
-    {
-        self::$timezone = $timezone;
-    }
-
-    public static function fromPhpDateTime(DateTimeInterface $dateTime): self
-    {
-        return new self($dateTime);
-    }
-
-    public static function fromString(string $dateTime): self
-    {
-        try {
-            return new self(new DateTimeImmutable($dateTime));
-        } catch (Throwable $e) {
-            throw NektriaException::extend($e);
-        }
-    }
-
-    public static function fromStringOrNull(?string $dateTime): ?self
-    {
-        if ($dateTime === null) {
-            return null;
-        }
-
-        try {
-            return new self(new DateTimeImmutable($dateTime));
-        } catch (Throwable $e) {
-            throw NektriaException::extend($e);
-        }
-    }
-
     /**
-     * @param CtTimeFormat $in
+     * @return non-empty-string
      */
-    public static function max(self $a, self $b, string $in = 'seconds'): self
-    {
-        return $a->isAfter($b, $in) ? $a : $b;
-    }
-
-    /**
-     * @param CtTimeFormat $in
-     */
-    public static function min(self $a, self $b, string $in = 'seconds'): self
-    {
-        return $a->isBefore($b, $in) ? $a : $b;
-    }
-
-    public static function now(?string $timezone = null): self
-    {
-        return Clock::now()->toLocal($timezone ?? self::$timezone);
-    }
-
-    /**
-     * @param CtTimeFormat $in
-     * @return nlist<LocalClock>
-     */
-    public static function sequence(self $from, self $to, string $in = 'days', bool $includeLast = false): array
-    {
-        $ret = [];
-
-        $current = $from;
-        while ($current->isBefore($to, $in)) {
-            $ret[] = $current;
-            $current = new self($current->dateTime->modify("+1 {$in}"));
-        }
-
-        if ($includeLast) {
-            $ret[] = $to;
-        }
-
-        return $ret;
-    }
-
     public function __toString(): string
     {
         return $this->dateTimeString();
@@ -135,6 +67,10 @@ class LocalClock
         return $this->timestamp($in) <=> $to->timestamp($in);
     }
 
+    /**
+     * @param non-empty-string|null $timeZone
+     * @return non-empty-string
+     */
     public function dateString(?string $timeZone = null): string
     {
         try {
@@ -148,8 +84,6 @@ class LocalClock
             throw NektriaException::extend($e);
         }
     }
-
-    // still is UTC but the hour is the same as the timezone selected
 
     /** @return non-empty-string */
     public function dateTimeString(?string $timeZone = null): string
@@ -166,9 +100,20 @@ class LocalClock
         }
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function day(): string
     {
         return $this->dateTime->format('d');
+    }
+
+    /**
+     * @param non-empty-string $timezone
+     */
+    public static function defaultTimezone(string $timezone): void
+    {
+        self::$timezone = $timezone;
     }
 
     /**
@@ -191,11 +136,43 @@ class LocalClock
         return $diff->invert === 1 ? $absDiff : -$absDiff;
     }
 
+    public static function fromPhpDateTime(DateTimeInterface $dateTime): self
+    {
+        return new self($dateTime);
+    }
+
+    public static function fromString(string $dateTime): self
+    {
+        try {
+            return new self(new DateTimeImmutable($dateTime));
+        } catch (Throwable $e) {
+            throw NektriaException::extend($e);
+        }
+    }
+
+    public static function fromStringOrNull(?string $dateTime): ?self
+    {
+        if ($dateTime === null) {
+            return null;
+        }
+
+        try {
+            return new self(new DateTimeImmutable($dateTime));
+        } catch (Throwable $e) {
+            throw NektriaException::extend($e);
+        }
+    }
+
     public function getPHPDateTime(): DateTimeImmutable
     {
         return $this->dateTime;
     }
 
+    // still is UTC but the hour is the same as the timezone selected
+
+    /**
+     * @return non-empty-string
+     */
     public function hour(): string
     {
         return $this->dateTime->format('H');
@@ -259,6 +236,18 @@ class LocalClock
         return $diff <= $offset;
     }
 
+    /**
+     * @param CtTimeFormat $in
+     */
+    public static function max(self $a, self $b, string $in = 'seconds'): self
+    {
+        return $a->isAfter($b, $in) ? $a : $b;
+    }
+
+    /**
+     * @param non-empty-string|null $timeZone
+     * @return non-empty-string
+     */
     public function microDateTimeString(?string $timeZone = null): string
     {
         try {
@@ -273,6 +262,17 @@ class LocalClock
         }
     }
 
+    /**
+     * @param CtTimeFormat $in
+     */
+    public static function min(self $a, self $b, string $in = 'seconds'): self
+    {
+        return $a->isBefore($b, $in) ? $a : $b;
+    }
+
+    /**
+     * @return non-empty-string
+     */
     public function minute(): string
     {
         return $this->dateTime->format('i');
@@ -283,9 +283,20 @@ class LocalClock
         return new self($this->dateTime->modify($modifier));
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function month(): string
     {
         return $this->dateTime->format('m');
+    }
+
+    /**
+     * @param non-empty-string|null $timezone
+     */
+    public static function now(?string $timezone = null): self
+    {
+        return Clock::now()->toLocal($timezone ?? self::$timezone);
     }
 
     /**
@@ -297,6 +308,7 @@ class LocalClock
     }
 
     /**
+     * @param non-empty-string $timeZone
      * @deprecated
      */
     public function replaceTimezone(string $timeZone): self
@@ -309,6 +321,27 @@ class LocalClock
         } catch (Throwable $e) {
             throw new DomainException($e->getMessage(), $e->getCode(), $e);
         }
+    }
+
+    /**
+     * @param CtTimeFormat $in
+     * @return nlist<LocalClock>
+     */
+    public static function sequence(self $from, self $to, string $in = 'days', bool $includeLast = false): array
+    {
+        $ret = [];
+
+        $current = $from;
+        while ($current->isBefore($to, $in)) {
+            $ret[] = $current;
+            $current = new self($current->dateTime->modify("+1 {$in}"));
+        }
+
+        if ($includeLast) {
+            $ret[] = $to;
+        }
+
+        return $ret;
     }
 
     public function setTime(int $hour, int $minutes = 0): self
@@ -369,6 +402,9 @@ class LocalClock
         return new self($this->dateTime->setISODate($year, $week));
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function sinceString(): string
     {
         $since = $this->dateTime->getTimestamp() - time();
@@ -405,6 +441,10 @@ class LocalClock
         return "$count {$name}s ago";
     }
 
+    /**
+     * @param non-empty-string|null $timeZone
+     * @return non-empty-string
+     */
     public function timeString(bool $withSeconds = false, ?string $timeZone = null): string
     {
         try {
@@ -440,6 +480,9 @@ class LocalClock
         };
     }
 
+    /**
+     * @param non-empty-string|null $timezone
+     */
     public function toUTC(?string $timezone = null): Clock
     {
         $timezone ??= self::$timezone;
@@ -454,11 +497,17 @@ class LocalClock
         }
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function week(): string
     {
         return $this->dateTime->format('W');
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function weekDay(): string
     {
         return $this->dateTime->format('w');
@@ -475,11 +524,17 @@ class LocalClock
         return $weekDay;
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function year(): string
     {
         return $this->dateTime->format('Y');
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function yearAndWeek(): string
     {
         return $this->dateTime->format('oW');

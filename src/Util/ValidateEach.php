@@ -200,6 +200,7 @@ class ValidateEach
 
     /**
      * @param nlist<string> $values
+     * @phpstan-assert =nlist<non-empty-string> $values
      */
     public static function timezone(array $values): void
     {

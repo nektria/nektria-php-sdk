@@ -160,6 +160,7 @@ readonly class ValidateOpt
         }
     }
 
+    /** @phpstan-assert =non-empty-string|null $value */
     public static function timezone(?string $value): void
     {
         if ($value !== null) {

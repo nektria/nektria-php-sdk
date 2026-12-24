@@ -247,11 +247,11 @@ class Validate
         }
     }
 
-    // array
-
+    /** @phpstan-assert =non-empty-string $value */
     public static function timezone(string $value): void
     {
         try {
+            self::notEmpty($value);
             Clock::now()->setTimezone($value);
         } catch (Throwable $e) {
             throw new InvalidArgumentException("Invalid canonical timezone '{$value}'", $e->getCode(), $e);

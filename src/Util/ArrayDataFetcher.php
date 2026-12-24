@@ -45,6 +45,7 @@ readonly class ArrayDataFetcher
         return $this->data;
     }
 
+    /** @param non-empty-string $field */
     public function getAddress(string $field): ?Address
     {
         if (!$this->hasField($field)) {
@@ -79,6 +80,7 @@ readonly class ArrayDataFetcher
     }
 
     /**
+     * @param non-empty-string $field
      * @return array<mixed>|null
      */
     public function getArray(string $field): ?array
@@ -96,6 +98,7 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /** @param non-empty-string $field */
     public function getBool(string $field): ?bool
     {
         $value = $this->getValue($field);
@@ -115,6 +118,7 @@ readonly class ArrayDataFetcher
         throw new InvalidRequestParamException($field, 'bool');
     }
 
+    /** @param non-empty-string $field */
     public function getClock(string $field): ?Clock
     {
         $value = $this->getValue($field);
@@ -130,6 +134,10 @@ readonly class ArrayDataFetcher
         }
     }
 
+    /**
+     * @param non-empty-string $field
+     * @param non-empty-string $timezone
+     */
     public function getClockAsLocal(string $field, string $timezone): ?Clock
     {
         $value = $this->getClock($field);
@@ -137,6 +145,10 @@ readonly class ArrayDataFetcher
         return $value?->replaceTimezone($timezone)->removeTimeZone();
     }
 
+    /**
+     * @param non-empty-string $field
+     * @param non-empty-string $timezone
+     */
     public function getClockFromLocal(string $field, string $timezone): ?Clock
     {
         $value = $this->getLocalClock($field);
@@ -148,12 +160,14 @@ readonly class ArrayDataFetcher
         return $value->toUTC($timezone);
     }
 
+    /** @param non-empty-string $field */
     public function getClockTz(string $field): ?Clock
     {
         return $this->getClock($field);
     }
 
     /**
+     * @param non-empty-string $field
      * @return array{latitude, longitude}|null
      */
     public function getCoordinates(string $field): ?array
@@ -168,11 +182,13 @@ readonly class ArrayDataFetcher
         return null;
     }
 
+    /** @param non-empty-string $field */
     public function getDate(string $field): ?Clock
     {
         return $this->getClock($field);
     }
 
+    /** @param non-empty-string $field */
     public function getFloat(string $field): ?float
     {
         $value = $this->getValue($field);
@@ -188,7 +204,10 @@ readonly class ArrayDataFetcher
         return (float) $value;
     }
 
-    /** @return uuid|null */
+    /**
+     * @param non-empty-string $field
+     * @return uuid|null
+     */
     public function getId(string $field): ?string
     {
         $val = $this->getString($field);
@@ -198,7 +217,10 @@ readonly class ArrayDataFetcher
         return $val;
     }
 
-    /** @return nlist<uuid>|null */
+    /**
+     * @param non-empty-string $field
+     * @return nlist<uuid>|null
+     */
     public function getIdNList(string $field): ?array
     {
         if (!$this->hasField($field)) {
@@ -215,6 +237,7 @@ readonly class ArrayDataFetcher
     }
 
     /**
+     * @param non-empty-string $field
      * @return nlist<string>|null
      */
     public function getIdsCSV(string $field): ?array
@@ -232,6 +255,7 @@ readonly class ArrayDataFetcher
         return explode(',', $value);
     }
 
+    /** @param non-empty-string $field */
     public function getInt(string $field): ?int
     {
         $value = $this->getValue($field);
@@ -252,6 +276,7 @@ readonly class ArrayDataFetcher
     }
 
     /**
+     * @param non-empty-string $field
      * @return nlist<int>|null
      */
     public function getIntNList(string $field): ?array
@@ -269,7 +294,10 @@ readonly class ArrayDataFetcher
         return $ret;
     }
 
-    /** @return latitude|null */
+    /**
+     * @param non-empty-string $field
+     * @return latitude|null
+     */
     public function getLatitude(string $field): ?float
     {
         $value = $this->getFloat($field);
@@ -283,6 +311,7 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /** @param non-empty-string $field */
     public function getLength(string $field): int
     {
         $fieldParts = explode('.', $field);
@@ -322,6 +351,7 @@ readonly class ArrayDataFetcher
     }
 
     /**
+     * @param non-empty-string $field
      * @param non-negative-int $minLength
      * @param non-negative-int $maxLength
      */
@@ -344,6 +374,7 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /** @param non-empty-string $field */
     public function getLocalClock(string $field): ?LocalClock
     {
         $value = $this->getValue($field);
@@ -359,12 +390,16 @@ readonly class ArrayDataFetcher
         }
     }
 
+    /** @param non-empty-string $field */
     public function getLocalDate(string $field): ?LocalClock
     {
         return $this->getLocalClock($field);
     }
 
-    /** @return longitude|null */
+    /**
+     * @param non-empty-string $field
+     * @return longitude|null
+     */
     public function getLongitude(string $field): ?float
     {
         $value = $this->getFloat($field);
@@ -378,6 +413,7 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /** @param non-empty-string $field */
     public function getMetadata(string $field): ?Metadata
     {
         /** @var nmap<mixed>|null $value */
@@ -390,7 +426,10 @@ readonly class ArrayDataFetcher
         return new Metadata($value);
     }
 
-    /** @return non-negative-float|null */
+    /**
+     * @param non-empty-string $field
+     * @return non-negative-float|null
+     */
     public function getNaturalFloat(string $field): ?float
     {
         $value = $this->getFloat($field);
@@ -401,7 +440,10 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
-    /** @return non-negative-int|null */
+    /**
+     * @param non-empty-string $field
+     * @return non-negative-int|null
+     */
     public function getNaturalInt(string $field): ?int
     {
         $value = $this->getInt($field);
@@ -412,7 +454,10 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
-    /** @return non-empty-string|null */
+    /**
+     * @param non-empty-string $field
+     * @return non-empty-string|null
+     */
     public function getNonEmptyString(string $field): ?string
     {
         $value = $this->getString($field);
@@ -423,7 +468,10 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
-    /** @return nlist<non-empty-string>|null */
+    /**
+     * @param non-empty-string $field
+     * @return nlist<non-empty-string>|null
+     */
     public function getNonEmptyStringNList(string $field): ?array
     {
         if (!$this->hasField($field)) {
@@ -439,7 +487,10 @@ readonly class ArrayDataFetcher
         return $strings;
     }
 
-    /** @return positive-float|null */
+    /**
+     * @param non-empty-string $field
+     * @return positive-float|null
+     */
     public function getPositiveFloat(string $field): ?float
     {
         $value = $this->getFloat($field);
@@ -450,7 +501,10 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
-    /** @return positive-int|null */
+    /**
+     * @param non-empty-string $field
+     * @return positive-int|null
+     */
     public function getPositiveInt(string $field): ?int
     {
         $value = $this->getInt($field);
@@ -461,7 +515,10 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
-    /** @return nmap<scalar|null>|null */
+    /**
+     * @param non-empty-string $field
+     * @return nmap<scalar|null>|null
+     */
     public function getScalarNMap(string $field): ?array
     {
         $values = $this->getArray($field);
@@ -485,6 +542,7 @@ readonly class ArrayDataFetcher
         return $map;
     }
 
+    /** @param non-empty-string $field */
     public function getString(string $field): ?string
     {
         $value = $this->getValue($field);
@@ -501,6 +559,7 @@ readonly class ArrayDataFetcher
     }
 
     /**
+     * @param non-empty-string $field
      * @return nlist<string>|null
      */
     public function getStringNList(string $field): ?array
@@ -518,11 +577,13 @@ readonly class ArrayDataFetcher
         return $ret;
     }
 
+    /** @param non-empty-string $field */
     public function hasField(string $field): bool
     {
         return $this->getValue($field) !== null;
     }
 
+    /** @param non-empty-string $field */
     public function retrieveAddress(string $field): Address
     {
         $value = $this->getAddress($field);
@@ -535,6 +596,7 @@ readonly class ArrayDataFetcher
     }
 
     /**
+     * @param non-empty-string $field
      * @return array<mixed>
      */
     public function retrieveArray(string $field): array
@@ -548,6 +610,7 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /** @param non-empty-string $field */
     public function retrieveBool(string $field): bool
     {
         $value = $this->getBool($field);
@@ -559,6 +622,7 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /** @param non-empty-string $field */
     public function retrieveClock(string $field): Clock
     {
         $value = $this->getClock($field);
@@ -570,6 +634,10 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /**
+     * @param non-empty-string $field
+     * @param non-empty-string $timezone
+     */
     public function retrieveClockFromLocal(string $field, string $timezone): Clock
     {
         $value = $this->getClockFromLocal($field, $timezone);
@@ -581,16 +649,19 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /** @param non-empty-string $field */
     public function retrieveClockTz(string $field): Clock
     {
         return $this->retrieveClock($field);
     }
 
+    /** @param non-empty-string $field */
     public function retrieveDate(string $field): Clock
     {
         return $this->retrieveClock($field);
     }
 
+    /** @param non-empty-string $field */
     public function retrieveFloat(string $field): float
     {
         $value = $this->getFloat($field);
@@ -602,7 +673,10 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
-    /** @return uuid */
+    /**
+     * @param non-empty-string $field
+     * @return uuid
+     */
     public function retrieveId(string $field): string
     {
         $value = $this->retrieveString($field);
@@ -612,13 +686,17 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
-    /** @return nlist<uuid> */
+    /**
+     * @param non-empty-string $field
+     * @return nlist<uuid>
+     */
     public function retrieveIdNList(string $field): array
     {
         return $this->getIdNList($field) ?? throw new MissingRequestParamException($field);
     }
 
     /**
+     * @param non-empty-string $field
      * @return nlist<string>
      */
     public function retrieveIdsCSV(string $field): array
@@ -632,6 +710,7 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /** @param non-empty-string $field */
     public function retrieveInt(string $field): int
     {
         $value = $this->getInt($field);
@@ -644,6 +723,7 @@ readonly class ArrayDataFetcher
     }
 
     /**
+     * @param non-empty-string $field
      * @return nlist<int>
      */
     public function retrieveIntNList(string $field): array
@@ -656,12 +736,16 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
-    /** @return latitude */
+    /**
+     * @param non-empty-string $field
+     * @return latitude
+     */
     public function retrieveLatitude(string $field): float
     {
         return $this->getLatitude($field) ?? throw new MissingRequestParamException($field);
     }
 
+    /** @param non-empty-string $field */
     public function retrieveLength(string $field): int
     {
         $fieldParts = explode('.', $field);
@@ -716,6 +800,7 @@ readonly class ArrayDataFetcher
     }
 
     /**
+     * @param non-empty-string $field
      * @param non-negative-int $minLength
      * @param non-negative-int $maxLength
      */
@@ -731,6 +816,7 @@ readonly class ArrayDataFetcher
         ) ?? throw new MissingRequestParamException($field);
     }
 
+    /** @param non-empty-string $field */
     public function retrieveLocalClock(string $field): LocalClock
     {
         $value = $this->getLocalClock($field);
@@ -742,6 +828,7 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /** @param non-empty-string $field */
     public function retrieveLocalDate(string $field): LocalClock
     {
         $value = $this->getLocalClock($field);
@@ -753,12 +840,16 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
-    /** @return longitude */
+    /**
+     * @param non-empty-string $field
+     * @return longitude
+     */
     public function retrieveLongitude(string $field): float
     {
         return $this->getLongitude($field) ?? throw new MissingRequestParamException($field);
     }
 
+    /** @param non-empty-string $field */
     public function retrieveMetadata(string $field): Metadata
     {
         $value = $this->getMetadata($field);
@@ -770,25 +861,37 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
-    /** @return non-negative-float */
+    /**
+     * @param non-empty-string $field
+     * @return non-negative-float
+     */
     public function retrieveNaturalFloat(string $field): float
     {
         return $this->getNaturalFloat($field) ?? throw new MissingRequestParamException($field);
     }
 
-    /** @return non-negative-int */
+    /**
+     * @param non-empty-string $field
+     * @return non-negative-int
+     */
     public function retrieveNaturalInt(string $field): int
     {
         return $this->getNaturalInt($field) ?? throw new MissingRequestParamException($field);
     }
 
-    /** @return non-empty-string */
+    /**
+     * @param non-empty-string $field
+     * @return non-empty-string
+     */
     public function retrieveNonEmptyString(string $field): string
     {
         return $this->getNonEmptyString($field) ?? throw new MissingRequestParamException($field);
     }
 
-    /** @return nlist<non-empty-string> */
+    /**
+     * @param non-empty-string $field
+     * @return nlist<non-empty-string>
+     */
     public function retrieveNonEmptyStringNList(string $field): array
     {
         return $this->getNonEmptyStringNList($field) ?? throw new MissingRequestParamException($field);
@@ -802,24 +905,34 @@ readonly class ArrayDataFetcher
         );
     }
 
-    /** @return positive-float */
+    /**
+     * @param non-empty-string $field
+     * @return positive-float
+     */
     public function retrievePositiveFloat(string $field): float
     {
         return $this->getPositiveFloat($field) ?? throw new MissingRequestParamException($field);
     }
 
-    /** @return positive-int */
+    /**
+     * @param non-empty-string $field
+     * @return positive-int
+     */
     public function retrievePositiveInt(string $field): int
     {
         return $this->getPositiveInt($field) ?? throw new MissingRequestParamException($field);
     }
 
-    /** @return nmap<scalar|null> */
+    /**
+     * @param non-empty-string $field
+     * @return nmap<scalar|null>
+     */
     public function retrieveScalarNMap(string $field): array
     {
         return $this->getScalarNMap($field) ?? throw new MissingRequestParamException($field);
     }
 
+    /** @param non-empty-string $field */
     public function retrieveString(string $field): string
     {
         $value = $this->getString($field);
@@ -832,6 +945,7 @@ readonly class ArrayDataFetcher
     }
 
     /**
+     * @param non-empty-string $field
      * @return nlist<string>
      */
     public function retrieveStringNList(string $field): array
@@ -844,6 +958,7 @@ readonly class ArrayDataFetcher
         return $value;
     }
 
+    /** @param non-empty-string $field */
     protected function getValue(string $field): mixed
     {
         if (!str_contains($field, '.')) {
