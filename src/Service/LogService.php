@@ -51,6 +51,10 @@ readonly class LogService extends AbstractService
         string $message,
         bool $ignoreRedis = false,
     ): void {
+        if ($this->contextService->isTest()) {
+            return;
+        }
+
         $user = $this->securityService()->currentUser();
         if (!$ignoreRedis && ($this->data['channel'] === false || !$this->contextService->debugMode())) {
             $this->sharedLogCache->addLog([
@@ -85,6 +89,9 @@ readonly class LogService extends AbstractService
      */
     public function error(array $payload, string $message): void
     {
+        if ($this->contextService->isTest()) {
+            return;
+        }
         if ($this->data['channel'] === false) {
             return;
         }
@@ -103,6 +110,9 @@ readonly class LogService extends AbstractService
      */
     public function exception(Throwable $exception, array $extra = [], bool $asWarning = false): void
     {
+        if ($this->contextService->isTest()) {
+            return;
+        }
         if ($this->data['channel'] === false) {
             return;
         }
@@ -166,6 +176,9 @@ readonly class LogService extends AbstractService
      */
     public function info(array $payload, string $message): void
     {
+        if ($this->contextService->isTest()) {
+            return;
+        }
         if ($this->data['channel'] === false) {
             return;
         }
@@ -198,6 +211,9 @@ readonly class LogService extends AbstractService
 
     public function temporalLogs(): void
     {
+        if ($this->contextService->isTest()) {
+            return;
+        }
         if ($this->data['channel'] === false) {
             return;
         }
@@ -237,6 +253,10 @@ readonly class LogService extends AbstractService
      */
     public function warning(array $payload, string $message): void
     {
+        if ($this->contextService->isTest()) {
+            return;
+        }
+
         try {
             if ($this->data['channel'] === false) {
                 return;

@@ -43,6 +43,8 @@ final class ScalarTypes
         assertType('array<int, string<2, 2>>', $data->retrieveMinMaxStringNList('codes', 2, 2));
         assertType('email|null', $data->getEmail('email'));
         assertType('array<int, string<6, 256>>|null', $data->getPasswordNList('passwords'));
+        assertType('array<int, Nektria\Dto\LocalClock>|null', $data->getLocalDateNList('targets'));
+        assertType('array<int, Nektria\Dto\LocalClock>', $data->retrieveLocalDateNList('targets'));
     }
 
     /** @param array<mixed> $values */

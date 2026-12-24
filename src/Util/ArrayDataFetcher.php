@@ -359,6 +359,15 @@ readonly class ArrayDataFetcher
 
     /**
      * @param non-empty-string $field
+     * @return nlist<LocalClock>|null
+     */
+    public function getLocalDateNList(string $field): ?array
+    {
+        return $this->readNList($field, $this->retrieveLocalDate(...));
+    }
+
+    /**
+     * @param non-empty-string $field
      * @return longitude|null
      */
     public function getLongitude(string $field): ?float
@@ -1164,6 +1173,15 @@ readonly class ArrayDataFetcher
         }
 
         return $value;
+    }
+
+    /**
+     * @param non-empty-string $field
+     * @return nlist<LocalClock>
+     */
+    public function retrieveLocalDateNList(string $field): array
+    {
+        return $this->getLocalDateNList($field) ?? throw new MissingRequestParamException($field);
     }
 
     /**

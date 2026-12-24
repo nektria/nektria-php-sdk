@@ -405,6 +405,7 @@ Para cada nombre de la tabla existen cuatro lectores. Por ejemplo, `getRangeInt`
 | `MinMaxString` | Entre `$minLength` y `$maxLength` caracteres, ambos incluidos. |
 | `Email` | Dirección de correo válida, de tipo `email`. |
 | `Password` | De 6 a 256 caracteres, de tipo `string<6, 256>`. |
+| `LocalDate` | Fecha local de tipo `LocalClock`. Las variantes `NList` leen cada fecha con `retrieveLocalDate()`. |
 
 Los lectores de enteros admiten enteros, decimales integrales representables y cadenas enteras canónicas. Los de decimales convierten los enteros y las cadenas numéricas a `float` y rechazan `NAN` e infinitos. Los de texto solo aceptan cadenas y aplican `StringUtil::trim()`. Las cadenas `'true'`, `'false'` y `'null'` se leen como texto.
 

@@ -128,6 +128,31 @@ final class ArrayDataFetcherTest extends TestCase
         self::assertFalse($data->retrieveBool('items.1'));
     }
 
+    public function testLocalDateNList(): void
+    {
+        $data = new ArrayDataFetcher([
+            'targets' => [2 => '2024-02-29', 5 => '2024-03-01'],
+            'empty' => [],
+            'null' => null,
+            'nested' => ['targets' => ['2024-03-01', 'not-a-date']],
+            'incomplete' => [null],
+        ]);
+
+        $targets = [
+            2 => $data->retrieveLocalDate('targets.2'),
+            5 => $data->retrieveLocalDate('targets.5'),
+        ];
+        self::assertEquals($targets, $data->getLocalDateNList('targets'));
+        self::assertEquals($targets, $data->retrieveLocalDateNList('targets'));
+        self::assertSame([], $data->retrieveLocalDateNList('empty'));
+        foreach (['absent', 'null'] as $field) {
+            self::assertNull($data->getLocalDateNList($field));
+            self::rejects(MissingRequestParamException::class, static fn () => $data->retrieveLocalDateNList($field), $field);
+        }
+        self::rejects(InvalidRequestParamException::class, static fn () => $data->getLocalDateNList('nested.targets'), 'nested.targets.1');
+        self::rejects(MissingRequestParamException::class, static fn () => $data->getLocalDateNList('incomplete'), 'incomplete.0');
+    }
+
     public function testPercentileValidation(): void
     {
         $validate = self::checkedCallable(Validate::class, 'percentile');
