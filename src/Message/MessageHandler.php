@@ -28,6 +28,9 @@ readonly abstract class MessageHandler
         self::CONTAINER_BOX->set($container);
     }
 
+    /**
+     * @param uuid $tenantId
+     */
     protected function checkAccessToTenant(string $tenantId): void
     {
         if ($tenantId !== $this->tenant()->id) {
@@ -35,6 +38,9 @@ readonly abstract class MessageHandler
         }
     }
 
+    /**
+     * @param uuid $warehouseId
+     */
     protected function checkAccessToWarehouse(string $warehouseId): void
     {
         if (!$this->hasAccessToWarehouse($warehouseId)) {
@@ -47,6 +53,9 @@ readonly abstract class MessageHandler
         return self::CONTAINER_BOX;
     }
 
+    /**
+     * @param uuid $warehouseId
+     */
     protected function hasAccessToWarehouse(string $warehouseId): bool
     {
         $user = $this->userService()->retrieveCurrentUser();
