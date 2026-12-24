@@ -104,11 +104,22 @@ readonly class ValidateOpt
         }
     }
 
-    public static function minLength(?string $value, int $length): void
-    {
-        if ($value !== null) {
-            Validate::minLength($value, $length);
+    /**
+     * @param non-negative-int $length
+     * @param non-negative-int $maxLength
+     */
+    public static function minLength(
+        ?string $value,
+        int $length,
+        int $maxLength = Validate::DEFAULT_MAX_STRING_LENGTH,
+    ): void {
+        if ($value === null) {
+            Validate::lengthRange($length, $maxLength);
+
+            return;
         }
+
+        Validate::minLength($value, $length, $maxLength);
     }
 
     /** @phpstan-assert non-negative-int|non-negative-float|null $number */

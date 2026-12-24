@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Nektria\Util;
 
+use function count;
+
 class ValidateEach
 {
     // dates
@@ -125,11 +127,20 @@ class ValidateEach
 
     /**
      * @param nlist<string> $values
+     * @param non-negative-int $length
+     * @param non-negative-int $maxLength
      */
-    public static function minLength(array $values, int $length): void
-    {
+    public static function minLength(
+        array $values,
+        int $length,
+        int $maxLength = Validate::DEFAULT_MAX_STRING_LENGTH,
+    ): void {
+        if (count($values) === 0) {
+            Validate::lengthRange($length, $maxLength);
+        }
+
         foreach ($values as $item) {
-            Validate::minLength($item, $length);
+            Validate::minLength($item, $length, $maxLength);
         }
     }
 

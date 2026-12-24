@@ -22,6 +22,8 @@ use const FILTER_VALIDATE_EMAIL;
 
 class Validate
 {
+    public const int DEFAULT_MAX_STRING_LENGTH = 256;
+
     // dates
 
     public static function classFieldReturnsNotNull(string $className, string $name, mixed $field): void
@@ -120,6 +122,13 @@ class Validate
         }
     }
 
+    public static function lengthRange(int $minLength, int $maxLength): void
+    {
+        if ($minLength < 0 || $maxLength < $minLength) {
+            throw new InvalidArgumentException('Expected 0 <= minLength <= maxLength.');
+        }
+    }
+
     public static function lessOrEqualThan(int | float $number, int | float $limit): void
     {
         if ($number > $limit) {
@@ -161,12 +170,19 @@ class Validate
         }
     }
 
-    public static function minLength(string $value, int $length): void
-    {
-        if (mb_strlen($value, 'UTF-8') < $length) {
-            throw new InvalidArgumentException(
-                "Invalid string '{$value}', must be at least {$length} characters long.",
-            );
+    /**
+     * @param non-negative-int $length
+     * @param non-negative-int $maxLength
+     */
+    public static function minLength(
+        string $value,
+        int $length,
+        int $maxLength = self::DEFAULT_MAX_STRING_LENGTH,
+    ): void {
+        self::lengthRange($length, $maxLength);
+        $size = mb_strlen($value, 'UTF-8');
+        if ($size < $length || $size > $maxLength) {
+            throw new InvalidArgumentException("Expected a string of {$length} to {$maxLength} characters.");
         }
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Nektria\PHPStan;
 
 use Nektria\Util\Validate;
+use Nektria\Util\ValidateEach;
 use Nektria\Util\ValidateOpt;
 use PhpParser\Node\Expr\StaticCall;
 use PHPStan\Analyser\Scope;
@@ -14,6 +15,8 @@ use PHPStan\Analyser\TypeSpecifierAwareExtension;
 use PHPStan\Analyser\TypeSpecifierContext;
 use PHPStan\PhpDoc\TypeStringResolver;
 use PHPStan\Reflection\MethodReflection;
+use PHPStan\Type\ArrayType;
+use PHPStan\Type\IntegerType;
 use PHPStan\Type\StaticMethodTypeSpecifyingExtension;
 use PHPStan\Type\Type;
 use PHPStan\Type\TypeCombinator;
@@ -23,13 +26,11 @@ use function in_array;
 use function is_int;
 use function is_string;
 
-use const PHP_INT_MAX;
-
 final class ValidateTypeExtension implements StaticMethodTypeSpecifyingExtension, TypeSpecifierAwareExtension
 {
     private TypeSpecifier $typeSpecifier;
 
-    /** @param class-string<Validate|ValidateOpt> $validator */
+    /** @param class-string<Validate|ValidateOpt|ValidateEach> $validator */
     public function __construct(
         private readonly string $validator,
         private readonly TypeStringResolver $typeStringResolver,
@@ -45,6 +46,10 @@ final class ValidateTypeExtension implements StaticMethodTypeSpecifyingExtension
         StaticCall $node,
         TypeSpecifierContext $context,
     ): bool {
+        if ($this->validator === ValidateEach::class) {
+            return $context->null() && in_array($staticMethodReflection->getName(), ['minLength', 'maxLength'], true);
+        }
+
         return $context->null() && in_array(
             $staticMethodReflection->getName(),
             ['uuid4', 'minLength', 'maxLength', 'regexp', 'greaterThan', 'greaterOrEqualThan'],
@@ -65,7 +70,7 @@ final class ValidateTypeExtension implements StaticMethodTypeSpecifyingExtension
                 return new SpecifiedTypes();
             }
             $key = $arg->name->name ?? $index;
-            if (in_array($key, [0, 'value', 'id', 'number'], true)) {
+            if (in_array($key, [0, 'value', 'values', 'id', 'number'], true)) {
                 $argument = $arg->value;
             } elseif (in_array($key, [1, 'length', 'regexp', 'limit'], true)) {
                 $constraint = $arg->value;
@@ -82,13 +87,17 @@ final class ValidateTypeExtension implements StaticMethodTypeSpecifyingExtension
             if ($constraint === null) {
                 return new SpecifiedTypes();
             }
-            $type = $this->constraintType($method, $scope->getType($argument), $scope->getType($constraint));
+            $type = $method === 'minLength'
+                ? LimitedStringExtension::lengthType($node, $scope)
+                : $this->constraintType($method, $scope->getType($argument), $scope->getType($constraint));
             if ($type === null) {
                 return new SpecifiedTypes();
             }
         }
         if ($this->validator === ValidateOpt::class) {
             $type = TypeCombinator::addNull($type);
+        } elseif ($this->validator === ValidateEach::class) {
+            $type = new ArrayType(new IntegerType(), $type);
         }
 
         return $this->typeSpecifier->create(
@@ -125,14 +134,9 @@ final class ValidateTypeExtension implements StaticMethodTypeSpecifyingExtension
         if ($method === 'regexp' && is_string($value)) {
             return ConstrainedStringType::regex($value);
         }
-        if (!is_int($value) || $value < 0) {
-            return null;
-        }
 
-        return match ($method) {
-            'minLength' => ConstrainedStringType::length($value, PHP_INT_MAX),
-            'maxLength' => ConstrainedStringType::length(0, $value),
-            default => null,
-        };
+        return $method === 'maxLength' && is_int($value) && $value >= 0
+            ? ConstrainedStringType::length(0, $value)
+            : null;
     }
 }

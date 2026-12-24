@@ -291,11 +291,18 @@ Usa un patrón PCRE literal con delimitadores. `preg_match()` busca una coincide
 use Nektria\Util\Validate;
 use Nektria\Util\ValidateOpt;
 
+/** @return string<6, 256>|null */
+function readPassword(?string $value): ?string
+{
+    ValidateOpt::minLength($value, 6);
+
+    return $value;
+}
+
 /** @return string<2, 10> */
 function readName(string $value): string
 {
-    Validate::minLength($value, 2);
-    Validate::maxLength($value, 10);
+    Validate::minLength($value, 2, 10);
 
     return $value;
 }
@@ -321,7 +328,11 @@ saveArea('día', 'ES');
 saveArea(readName('Madrid'), readCountryCode(null));
 ```
 
-PHPStan comprueba los literales y los tipos de retorno. Combina `minLength()` y `maxLength()` en cualquier orden. Las variantes de `ValidateOpt` conservan la posibilidad de `null`. Para inferir el tipo, PHPStan necesita conocer los límites o el patrón en el momento del análisis. Usa el mismo patrón en la anotación y en `regexp()`, ya que la extensión no deduce si dos expresiones distintas son equivalentes.
+`minLength()` usa el mismo máximo de 256 caracteres que `getLimitedString()`. Para aceptar valores más largos, indica el máximo en el tercer argumento. Con `Validate::minLength($value, 6, PHP_INT_MAX)` se exige solo el mínimo y PHPStan infiere `string<6, max>`. Una llamada posterior a `maxLength()` puede reducir el intervalo.
+
+`ValidateOpt` conserva la posibilidad de `null`. Con `ValidateEach::minLength($values, 6)`, PHPStan infiere `nlist<string<6, 256>>`. Si el mínimo conocido supera al máximo, PHPStan avisa con `nektria.invalidLengthRange`.
+
+PHPStan comprueba los literales y los tipos de retorno. Conserva los límites conocidos al analizar la llamada. Usa el mismo patrón en la anotación y en `regexp()`, ya que la extensión no deduce si dos expresiones distintas son equivalentes.
 
 ## UUID en el SDK
 

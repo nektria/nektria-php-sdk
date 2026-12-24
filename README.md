@@ -58,9 +58,14 @@ Array shapes and tuples remain available for fixed fields.
 
 The shared configuration supports `uuid`, `string<min, max>` and `regex-string<'pattern'>`.
 
-Length bounds are inclusive. `Validate::minLength()` and `Validate::maxLength()`
-count UTF-8 code points, so `día` has length 3. `Validate::regexp()` requires a
-successful PCRE match. The corresponding `ValidateOpt` methods also accept `null`.
+Length bounds are inclusive and count UTF-8 code points, so `día` has length 3.
+`Validate::minLength($value, 6)` checks 6 to 256 characters by default. Pass a
+third argument for a different maximum, or `PHP_INT_MAX` for a minimum only.
+`ValidateOpt::minLength($value, 6)` and `$data->getLimitedString('password', 6)`
+both narrow the value to `string<6, 256>|null` in PHPStan. `ValidateEach::minLength()`
+applies the same bounds to each string in an array.
+`Validate::regexp()` requires a successful PCRE match. The corresponding
+`ValidateOpt` methods also accept `null`.
 See [PHPStan examples](phstan-tips.md#longitud-y-expresiones-regulares) for usage.
 
 The native PHP type stays `string`. The PHPDoc type `uuid` follows

@@ -21,14 +21,13 @@ use function is_float;
 use function is_int;
 use function is_scalar;
 use function is_string;
-use function mb_strlen;
 
 use const PHP_INT_MAX;
 use const PHP_INT_MIN;
 
 readonly class ArrayDataFetcher
 {
-    public const int DEFAULT_MAX_STRING_LENGTH = 256;
+    public const int DEFAULT_MAX_STRING_LENGTH = Validate::DEFAULT_MAX_STRING_LENGTH;
 
     public const string INVALID_ADDRESS = 'Calle vacia -1';
 
@@ -360,14 +359,13 @@ readonly class ArrayDataFetcher
         int $minLength,
         int $maxLength = self::DEFAULT_MAX_STRING_LENGTH,
     ): ?string {
-        self::validateLengthRange($minLength, $maxLength);
+        // Invalid bounds are caller errors, even if the field is missing.
+        Validate::lengthRange($minLength, $maxLength);
         $value = $this->getString($field);
-        if ($value === null) {
-            return null;
-        }
 
-        $length = mb_strlen($value, 'UTF-8');
-        if ($length < $minLength || $length > $maxLength) {
+        try {
+            ValidateOpt::minLength($value, $minLength, $maxLength);
+        } catch (InvalidArgumentException) {
             throw new InvalidRequestParamException($field, "a string of {$minLength} to {$maxLength} characters");
         }
 
@@ -1032,12 +1030,5 @@ readonly class ArrayDataFetcher
         }
 
         return null;
-    }
-
-    private static function validateLengthRange(int $minLength, int $maxLength): void
-    {
-        if ($minLength < 0 || $maxLength < $minLength) {
-            throw new InvalidArgumentException('Expected 0 <= minLength <= maxLength.');
-        }
     }
 }
