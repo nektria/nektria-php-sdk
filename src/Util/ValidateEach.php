@@ -296,6 +296,15 @@ class ValidateEach
 
     /**
      * @param array<mixed> $values
+     * @phpstan-assert nlist<int<0, 1>|float<0, 1>> $values
+     */
+    public static function percentile(array $values): void
+    {
+        self::each($values, Validate::percentile(...));
+    }
+
+    /**
+     * @param array<mixed> $values
      * @phpstan-assert nlist<positive-float> $values
      */
     public static function positiveFloat(array $values): void

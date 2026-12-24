@@ -62,6 +62,10 @@ Append `NList` to validate each item and preserve its integer key. For example,
 Both endpoints are inclusive. The equivalent validators are
 `Validate::rangeFloat()`, `ValidateOpt::rangeFloat()` and `ValidateEach::rangeFloat()`.
 
+`getPercentile('percentile')` returns `float<0, 1>|null`. The required reader
+and both `NList` variants use the same inclusive range. The three `percentile()`
+validators also accept the integers `0` and `1` and preserve the input type.
+
 String readers require actual strings. Lengths count UTF-8 code points.
 `getMinString('name', 2)` only checks the lower bound. Use
 `getMinMaxString('name', 2, 30)` for both limits. `getPassword('password')`

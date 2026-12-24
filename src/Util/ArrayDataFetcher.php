@@ -747,6 +747,24 @@ readonly class ArrayDataFetcher
 
     /**
      * @param non-empty-string $field
+     * @return float<0, 1>|null
+     */
+    public function getPercentile(string $field): ?float
+    {
+        return $this->getRangeFloat($field, 0.0, 1.0);
+    }
+
+    /**
+     * @param non-empty-string $field
+     * @return nlist<float<0, 1>>|null
+     */
+    public function getPercentileNList(string $field): ?array
+    {
+        return $this->readNList($field, $this->retrievePercentile(...));
+    }
+
+    /**
+     * @param non-empty-string $field
      * @return positive-float|null
      */
     public function getPositiveFloat(string $field): ?float
@@ -1438,6 +1456,24 @@ readonly class ArrayDataFetcher
     public function retrievePasswordNList(string $field): array
     {
         return $this->getPasswordNList($field) ?? throw new MissingRequestParamException($field);
+    }
+
+    /**
+     * @param non-empty-string $field
+     * @return float<0, 1>
+     */
+    public function retrievePercentile(string $field): float
+    {
+        return $this->getPercentile($field) ?? throw new MissingRequestParamException($field);
+    }
+
+    /**
+     * @param non-empty-string $field
+     * @return nlist<float<0, 1>>
+     */
+    public function retrievePercentileNList(string $field): array
+    {
+        return $this->getPercentileNList($field) ?? throw new MissingRequestParamException($field);
     }
 
     /**

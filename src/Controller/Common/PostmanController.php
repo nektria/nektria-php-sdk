@@ -842,6 +842,7 @@ readonly class PostmanController extends Controller
                     'MinFloat', 'MaxFloat', 'RangeFloat',
                     'MinString', 'MaxString', 'MinMaxString' => $this->rangeSample($type, $line),
                     'Password' => 'example-password',
+                    'Percentile' => 0.95,
                     'String', 'NonEmptyString' => 'string',
                     'Metadata' => [],
                     default => '?',

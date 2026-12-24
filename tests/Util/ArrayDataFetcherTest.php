@@ -40,6 +40,8 @@ final class ArrayDataFetcherTest extends TestCase
             ['MinFloat', [1.5], 1.5, 1.49],
             ['MaxFloat', [-0.5], -0.5, -0.49],
             ['RangeFloat', [-1.5, 3.5], -1.5, 3.51],
+            ['Percentile', [], 0.0, -0.01],
+            ['Percentile', [], 1.0, 1.01],
             ['String', [], '', 42],
             ['NonEmptyString', [], '0', ''],
             ['MinString', [2], str_repeat('á', 300), 'á'],
@@ -101,6 +103,7 @@ final class ArrayDataFetcherTest extends TestCase
         $data = new ArrayDataFetcher([
             'numbers' => [3, 3.0, '3'],
             'prices' => ['-1.2', 2, '2.5'],
+            'percentiles' => [0, '0.5', 0.95, 1],
             'empty' => '',
             'text' => '  true  ',
             'numericText' => '0123',
@@ -109,6 +112,7 @@ final class ArrayDataFetcherTest extends TestCase
         self::assertSame([3, 3, 3], $data->getRangeIntNList('numbers', 3, 3));
         self::assertSame([3.0, 3.0, 3.0], $data->retrieveRangeFloatNList('numbers', 3, 3));
         self::assertSame([-1.2, 2.0, 2.5], $data->getRangeFloatNList('prices', -1.2, 2.5));
+        self::assertSame([0.0, 0.5, 0.95, 1.0], $data->retrievePercentileNList('percentiles'));
         self::assertSame('', $data->getMinMaxString('empty', 0, 0));
         self::assertSame('true', $data->getString('text'));
         self::assertSame('0123', $data->getString('numericText'));
@@ -122,6 +126,25 @@ final class ArrayDataFetcherTest extends TestCase
         self::assertSame($strings, $data->retrieveStringNList('items'));
         self::assertTrue($data->retrieveBool('items.0'));
         self::assertFalse($data->retrieveBool('items.1'));
+    }
+
+    public function testPercentileValidation(): void
+    {
+        $validate = self::checkedCallable(Validate::class, 'percentile');
+        $validateOpt = self::checkedCallable(ValidateOpt::class, 'percentile');
+        $validateEach = self::checkedCallable(ValidateEach::class, 'percentile');
+        $validate(0);
+        $validateOpt(1);
+        $validateEach([0, 0.95, 1]);
+
+        foreach ([-1, 2, '0.5', true, NAN, INF, -INF] as $invalid) {
+            self::rejects(InvalidArgumentException::class, static fn () => $validate($invalid));
+            self::rejects(InvalidArgumentException::class, static fn () => $validateOpt($invalid));
+            self::rejects(InvalidArgumentException::class, static fn () => $validateEach([0.5, $invalid]));
+        }
+        self::rejects(InvalidArgumentException::class, static fn () => $validate(null));
+        self::rejects(InvalidArgumentException::class, static fn () => $validateEach([null]));
+        self::rejects(InvalidArgumentException::class, static fn () => $validateEach(['key' => 0.5]));
     }
 
     public function testRejectsInvalidTypesAndValues(): void

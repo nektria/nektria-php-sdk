@@ -398,6 +398,7 @@ Para cada nombre de la tabla existen cuatro lectores. Por ejemplo, `getRangeInt`
 | `MinInt`, `MinFloat` | Desde `$min`, incluido. |
 | `MaxInt`, `MaxFloat` | Hasta `$max`, incluido. |
 | `RangeInt`, `RangeFloat` | Entre `$min` y `$max`, ambos incluidos. |
+| `Percentile` | Entre 0 y 1, ambos incluidos. Devuelve `float<0, 1>`. |
 | `String` | Cadena de texto, incluida la cadena vacía. |
 | `NonEmptyString` | Texto no vacío tras normalizar los espacios. Se admite `'0'`. |
 | `MinString`, `MaxString` | Solo el mínimo o el máximo de caracteres indicado. |
@@ -419,6 +420,8 @@ $prices = $data->retrieveRangeFloatNList('prices', 1, 3); // [1.0, 2.5], nlist<f
 
 Para comprobar valores sin convertirlos, usa `Validate` con el nombre en minúscula inicial, por ejemplo `Validate::rangeFloat($price, 1, 3)`. `ValidateOpt` permite `null` y `ValidateEach` requiere un array con claves enteras y elementos no nulos. Estos métodos lanzan `InvalidArgumentException` si falla la validación.
 
+`getPercentile('percentile')` equivale a `getRangeFloat('percentile', 0, 1)`. Los validadores `percentile()` también admiten los enteros `0` y `1` sin convertirlos. Para un valor de tipo `?float`, `ValidateOpt::percentile($value)` permite a PHPStan deducir `float<0, 1>|null`.
+
 PHPStan conserva cada límite conocido, incluso si el otro es una variable. Si el mínimo supera al máximo, emite `nektria.invalidRange` o `nektria.invalidLengthRange`. Los límites numéricos deben ser finitos y las longitudes deben ser enteros no negativos. Una configuración incorrecta lanza `InvalidArgumentException` incluso con campos ausentes o listas vacías.
 
 También existen pares `get…` y `retrieve…` para `Latitude`, `Longitude`, `Array` y `ScalarNMap`. Devuelven respectivamente `latitude`, `longitude`, `array<mixed>` y `nmap<scalar|null>`, con `|null` en los lectores opcionales.
@@ -435,7 +438,7 @@ Aplica los mismos cambios a los prefijos `get` y `retrieve`, y a las tres clases
 | `getLimitedString('password', 6, 256)` | `getPassword('password')` |
 | `notEmpty($value)` | `nonEmptyString($value)` |
 | `naturalNumber($value)` | `nonNegativeInt($value)` o `nonNegativeFloat($value)` según el tipo |
-| `percentileNumber($value)` | `rangeFloat($value, 0, 1)` o `rangeInt($value, 0, 1)` según el tipo |
+| `percentileNumber($value)` | `percentile($value)` |
 | `minLength($value, $min, $max)` | `minMaxString($value, $min, $max)` |
 | `minLength($value, $min)` | `minMaxString($value, $min, 256)` para conservar el máximo anterior |
 | `maxLength($value, $max)` | `maxString($value, $max)` |

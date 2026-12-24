@@ -252,6 +252,14 @@ readonly class ValidateOpt
         }
     }
 
+    /** @phpstan-assert int<0, 1>|float<0, 1>|null $value */
+    public static function percentile(mixed $value): void
+    {
+        if ($value !== null) {
+            Validate::percentile($value);
+        }
+    }
+
     /** @phpstan-assert positive-float|null $value */
     public static function positiveFloat(mixed $value): void
     {

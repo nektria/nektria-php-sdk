@@ -293,6 +293,18 @@ class Validate
         self::minMaxString($value, 6, 256);
     }
 
+    /** @phpstan-assert int<0, 1>|float<0, 1> $value */
+    public static function percentile(mixed $value): void
+    {
+        if (is_int($value)) {
+            self::rangeInt($value, 0, 1);
+
+            return;
+        }
+
+        self::rangeFloat($value, 0.0, 1.0);
+    }
+
     /** @phpstan-assert positive-float $value */
     public static function positiveFloat(mixed $value): void
     {
