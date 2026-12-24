@@ -10,6 +10,7 @@ use Nektria\Infrastructure\SecurityServiceInterface;
 use Nektria\Service\ContextService;
 use Nektria\Service\RoleManager;
 use Nektria\Util\StringUtil;
+use Nektria\Util\Validate;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -56,6 +57,8 @@ abstract class RequestListener extends BaseRequestListener
             ) {
                 throw new InvalidAuthorizationException();
             }
+
+            Validate::uuid4($tenantId);
 
             $token = substr($authorization, 7);
             $this->securityService->authenticateApi($token);

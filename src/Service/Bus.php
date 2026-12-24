@@ -13,6 +13,7 @@ use Nektria\Message\Event;
 use Nektria\Message\Query;
 use Nektria\Util\Annotation\RolesRequired;
 use Nektria\Util\MessageStamp\ContextStamp;
+use Nektria\Util\Validate;
 use ReflectionClass;
 use RuntimeException;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
@@ -81,12 +82,17 @@ readonly class Bus extends AbstractService implements BusInterface
     ): void {
         $this->validateAccess($command);
 
+        $tenantId = (string) $this->contextService()->getExtra('tenantId');
+        $userId = (string) $this->contextService()->getExtra('userId');
+        Validate::uuid4($tenantId);
+        Validate::uuid4($userId);
+
         $stamps = [
             new ContextStamp(
                 traceId: $this->contextService()->traceId(),
                 context: $this->contextService()->context(),
-                tenantId: $this->contextService()->getExtra('tenantId'),
-                userId: $this->contextService()->getExtra('userId'),
+                tenantId: $tenantId,
+                userId: $userId,
             ),
         ];
 
@@ -143,12 +149,18 @@ readonly class Bus extends AbstractService implements BusInterface
         ?int $delayMs = null,
         ?array $retryOptions = null,
     ): void {
+
+        $tenantId = (string) $this->contextService()->getExtra('tenantId');
+        $userId = (string) $this->contextService()->getExtra('userId');
+        Validate::uuid4($tenantId);
+        Validate::uuid4($userId);
+
         $stamps = [
             new ContextStamp(
                 traceId: $this->contextService()->traceId(),
                 context: $this->contextService()->context(),
-                tenantId: $this->contextService()->getExtra('tenantId'),
-                userId: $this->contextService()->getExtra('userId'),
+                tenantId: $tenantId,
+                userId: $userId,
             ),
         ];
 
@@ -187,12 +199,17 @@ readonly class Bus extends AbstractService implements BusInterface
         try {
             $this->validateAccess($query);
 
+            $tenantId = (string) $this->contextService()->getExtra('tenantId');
+            $userId = (string) $this->contextService()->getExtra('userId');
+            Validate::uuid4($tenantId);
+            Validate::uuid4($userId);
+
             $result = $this->bus->dispatch($query, [
                 new ContextStamp(
                     traceId: $this->contextService()->traceId(),
                     context: $this->contextService()->context(),
-                    tenantId: $this->contextService()->getExtra('tenantId'),
-                    userId: $this->contextService()->getExtra('userId'),
+                    tenantId: $tenantId,
+                    userId: $userId,
                 ),
             ])->last(HandledStamp::class);
 

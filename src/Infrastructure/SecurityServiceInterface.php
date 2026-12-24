@@ -11,12 +11,21 @@ interface SecurityServiceInterface
 {
     public function authenticateApi(string $apiKey): void;
 
+    /**
+     * @param uuid $tenantId
+     */
     public function authenticateSystem(string $tenantId): void;
 
     public function authenticateUser(string $apiKey): void;
 
+    /**
+     * @param uuid $tenantId
+     */
     public function checkAccessToTenant(string $tenantId): void;
 
+    /**
+     * @param uuid $warehouseId
+     */
     public function checkAccessToWarehouse(string $warehouseId): void;
 
     public function clearAuthentication(): void;
@@ -25,6 +34,9 @@ interface SecurityServiceInterface
 
     public function currentUser(): ?User;
 
+    /**
+     * @param uuid $warehouseId
+     */
     public function hasAccessToWarehouse(string $warehouseId): bool;
 
     public function retrieveCurrentTenant(): Tenant;
@@ -32,7 +44,7 @@ interface SecurityServiceInterface
     public function retrieveCurrentUser(): User;
 
     /**
-     * @param nlist<string> $roles
+     * @param nlist<non-empty-string> $roles
      */
     public function validateRole(array $roles): void;
 }

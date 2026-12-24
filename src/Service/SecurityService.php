@@ -53,6 +53,9 @@ readonly class SecurityService extends AbstractService implements SecurityServic
         LocalClock::defaultTimezone($user->tenant->timezone);
     }
 
+    /**
+     * @param uuid $tenantId
+     */
     public function authenticateSystem(string $tenantId): void
     {
         $this->clearAuthentication();
@@ -98,6 +101,9 @@ readonly class SecurityService extends AbstractService implements SecurityServic
         LocalClock::defaultTimezone($user->tenant->timezone);
     }
 
+    /**
+     * @param uuid $tenantId
+     */
     public function checkAccessToTenant(string $tenantId): void
     {
         if ($tenantId !== $this->retrieveCurrentTenant()->id) {
@@ -105,6 +111,9 @@ readonly class SecurityService extends AbstractService implements SecurityServic
         }
     }
 
+    /**
+     * @param uuid $warehouseId
+     */
     public function checkAccessToWarehouse(string $warehouseId): void
     {
         if (!$this->hasAccessToWarehouse($warehouseId)) {
@@ -147,6 +156,9 @@ readonly class SecurityService extends AbstractService implements SecurityServic
         return $this->userContainer->user();
     }
 
+    /**
+     * @param uuid $warehouseId
+     */
     public function hasAccessToWarehouse(string $warehouseId): bool
     {
         $user = $this->securityService()->retrieveCurrentUser();
@@ -186,7 +198,7 @@ readonly class SecurityService extends AbstractService implements SecurityServic
     }
 
     /**
-     * @param nlist<string> $roles
+     * @param nlist<non-empty-string> $roles
      */
     public function validateRole(array $roles): void
     {

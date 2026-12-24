@@ -16,6 +16,7 @@ use Nektria\Service\AlertService;
 use Nektria\Service\LogService;
 use Nektria\Service\OutputService;
 use Nektria\Util\Console\OutputFormatterStyle;
+use Nektria\Util\Validate;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command as BaseCommand;
 use Symfony\Component\Console\Input\InputInterface;
@@ -67,20 +68,23 @@ abstract class Console extends BaseCommand
         return $this->input()->getArgument($name);
     }
 
+    /**
+     * @return uuid
+     */
+    public function readId(string $name): string
+    {
+        $id = $this->input()->getArgument($name);
+        Validate::uuid4($id);
+
+        return $id;
+    }
+
     protected function alertService(): AlertService
     {
         /** @var AlertService $alertService */
         $alertService = $this->container()->get(AlertService::class);
 
         return $alertService;
-    }
-
-    protected function logService(): LogService
-    {
-        /** @var LogService $logService */
-        $logService = $this->container()->get(LogService::class);
-
-        return $logService;
     }
 
     protected function beep(): void
@@ -124,6 +128,7 @@ abstract class Console extends BaseCommand
     }
 
     /**
+     * @param uuid|null $tenantId
      * @param array{
      *     currentTry: int,
      *     maxTries: int,
@@ -145,6 +150,7 @@ abstract class Console extends BaseCommand
     }
 
     /**
+     * @param uuid $tenantId
      * @template T of Document
      * @param Query<T> $query
      */
@@ -287,9 +293,20 @@ abstract class Console extends BaseCommand
         return 0;
     }
 
+    /**
+     * @param uuid $tenantId
+     */
     protected function impersonate(string $tenantId): void
     {
         $this->userService()->authenticateSystem($tenantId);
+    }
+
+    protected function logService(): LogService
+    {
+        /** @var LogService $logService */
+        $logService = $this->container()->get(LogService::class);
+
+        return $logService;
     }
 
     abstract protected function play(): void;

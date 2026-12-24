@@ -8,6 +8,10 @@ use Symfony\Component\Messenger\Stamp\StampInterface;
 
 readonly class ContextStamp implements StampInterface
 {
+    /**
+     * @param uuid|null $tenantId
+     * @param uuid|null $userId
+     */
     public function __construct(
         public string $traceId,
         public string $context,
