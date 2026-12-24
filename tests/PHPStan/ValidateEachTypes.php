@@ -28,5 +28,6 @@ function validateUuidList(array $ids, ?array $validated): void
     ValidateEach::uuid4(values: $ids);
     assertType('array<int, uuid>', $ids);
 
+    // @phpstan-ignore staticMethod.alreadyNarrowedType (Both the UUID list and the empty fallback are already valid.)
     ValidateEach::uuid4($validated ?? []);
 }

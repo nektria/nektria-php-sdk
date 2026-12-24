@@ -8,5 +8,5 @@ composer update
 composer check
 
 git add .
-git commit -am "auto commit"
+git commit -am "${1:-auto commit}"
 git push

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Nektria\PHPStan;
 
 use Nektria\Util\Validate;
-use Nektria\Util\ValidateEach;
 use Nektria\Util\ValidateOpt;
 use PhpParser\Node\Expr\StaticCall;
 use PHPStan\Analyser\Scope;
@@ -30,7 +29,7 @@ final class ValidateTypeExtension implements StaticMethodTypeSpecifyingExtension
 {
     private TypeSpecifier $typeSpecifier;
 
-    /** @param class-string<Validate|ValidateEach|ValidateOpt> $validator */
+    /** @param class-string<Validate|ValidateOpt> $validator */
     public function __construct(
         private readonly string $validator,
         private readonly TypeStringResolver $typeStringResolver,
@@ -46,10 +45,6 @@ final class ValidateTypeExtension implements StaticMethodTypeSpecifyingExtension
         StaticCall $node,
         TypeSpecifierContext $context,
     ): bool {
-        if ($this->validator === ValidateEach::class) {
-            return $context->null() && $staticMethodReflection->getName() === 'uuid4';
-        }
-
         return $context->null() && in_array(
             $staticMethodReflection->getName(),
             ['uuid4', 'minLength', 'maxLength', 'regexp', 'greaterThan', 'greaterOrEqualThan'],
@@ -70,7 +65,7 @@ final class ValidateTypeExtension implements StaticMethodTypeSpecifyingExtension
                 return new SpecifiedTypes();
             }
             $key = $arg->name->name ?? $index;
-            if (in_array($key, [0, 'value', 'values', 'id', 'number'], true)) {
+            if (in_array($key, [0, 'value', 'id', 'number'], true)) {
                 $argument = $arg->value;
             } elseif (in_array($key, [1, 'length', 'regexp', 'limit'], true)) {
                 $constraint = $arg->value;
@@ -81,12 +76,7 @@ final class ValidateTypeExtension implements StaticMethodTypeSpecifyingExtension
         }
 
         $method = $staticMethodReflection->getName();
-        if ($this->validator === ValidateEach::class) {
-            $type = $this->typeStringResolver->resolve('nlist<uuid>');
-            if ($type->isSuperTypeOf($scope->getType($argument))->yes()) {
-                return new SpecifiedTypes();
-            }
-        } elseif ($method === 'uuid4') {
+        if ($method === 'uuid4') {
             $type = new UuidType();
         } else {
             if ($constraint === null) {

@@ -73,12 +73,6 @@ services:
     -
         class: Nektria\PHPStan\ValidateTypeExtension
         arguments:
-            validator: Nektria\Util\ValidateEach
-        tags:
-            - phpstan.typeSpecifier.staticMethodTypeSpecifyingExtension
-    -
-        class: Nektria\PHPStan\ValidateTypeExtension
-        arguments:
             validator: Nektria\Util\ValidateOpt
         tags:
             - phpstan.typeSpecifier.staticMethodTypeSpecifyingExtension

@@ -208,10 +208,9 @@ class ValidateEach
         }
     }
 
-    // array
-
     /**
      * @param nlist<string> $values
+     * @phpstan-assert nlist<uuid> $values
      */
     public static function uuid4(array $values): void
     {
