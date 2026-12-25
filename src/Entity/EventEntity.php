@@ -9,6 +9,7 @@ use Nektria\Dto\Clock;
 
 abstract class EventEntity implements EntityInterface
 {
+    /** @var uuid */
     #[ORM\Column(type: 'guid')]
     protected string $tenantId;
 
@@ -16,6 +17,9 @@ abstract class EventEntity implements EntityInterface
     #[ORM\Column(type: 'micro_clock', options: ['precision' => 6])]
     protected Clock $timestamp;
 
+    /**
+     * @param uuid $tenantId
+     */
     public function __construct(string $tenantId)
     {
         $this->tenantId = $tenantId;
@@ -28,13 +32,19 @@ abstract class EventEntity implements EntityInterface
         $this->timestamp = Clock::now();
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function id(): string
     {
-        return (string) $this->timestamp;
+        return $this->timestamp->microDateTimeString();
     }
 
     public function refresh(): void {}
 
+    /**
+     * @return uuid
+     */
     public function tenantId(): string
     {
         return $this->tenantId;
