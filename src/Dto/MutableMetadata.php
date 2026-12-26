@@ -55,6 +55,7 @@ class MutableMetadata
     }
 
     /**
+     * @param non-empty-string $field
      * @param T $value
      */
     public function updateField(string $field, mixed $value): void

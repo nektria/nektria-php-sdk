@@ -325,7 +325,9 @@ abstract class BaseRequestListener implements EventSubscriberInterface
                 $key = substr($key, 0, -2);
             }
 
-            $this->processRegistry()->addValue($key, $value);
+            if ($key !== '') {
+                $this->processRegistry()->addValue($key, $value);
+            }
         }
 
         $this->processRegistry()->addValue('path', $route);

@@ -38,9 +38,6 @@ abstract class JsonType extends DoctrineJsonType
         return $this->convertToPhp($value);
     }
 
-    /**
-     * @param nmap<mixed> $column
-     */
     public function getSQLDeclaration(array $column, AbstractPlatform $platform): string
     {
         return 'JSONB';

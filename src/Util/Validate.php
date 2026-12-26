@@ -243,6 +243,20 @@ class Validate
         self::maxInt($value, -1);
     }
 
+    /**
+     * @template T
+     * @param array<T> $values
+     * @phpstan-assert nmap<T> $values
+     */
+    public static function nMap(array $values): void
+    {
+        foreach ($values as $key => $_) {
+            if (!is_string($key) || $key === '') {
+                throw new InvalidArgumentException('Expected an array with non-empty string keys.');
+            }
+        }
+    }
+
     /** @phpstan-assert non-empty-string $value */
     public static function nonEmptyString(mixed $value): void
     {

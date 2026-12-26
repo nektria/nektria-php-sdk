@@ -55,6 +55,7 @@ readonly class Metadata extends Document
         return new static($newMetadata);
     }
 
+    /** @param non-empty-string $field */
     public function updateField(string $field, mixed $value): static
     {
         if ($this->getField($field) === $value) {

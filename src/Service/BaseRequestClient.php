@@ -9,7 +9,9 @@ use Nektria\Exception\NektriaException;
 use Nektria\Exception\RequestException;
 use Nektria\Util\JsonUtil;
 use Nektria\Util\StringUtil;
+use Nektria\Util\Validate;
 use Symfony\Component\HttpClient\HttpClient;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 use Throwable;
 
 readonly class BaseRequestClient extends AbstractService
@@ -93,19 +95,7 @@ readonly class BaseRequestClient extends AbstractService
             );
 
             $status = $response->getStatusCode();
-            $respHeaders = $response->getHeaders(false);
-
-            $cookies = [];
-
-            foreach ($response->getInfo()['response_headers'] as $header) {
-                $headerParts = explode(':', $header);
-
-                if ($headerParts[0] === 'Set-Cookie') {
-                    $parts = explode(';', $headerParts[1]);
-                    $cookie = explode('=', $parts[0]);
-                    $cookies[StringUtil::trim($cookie[0])] = StringUtil::trim($cookie[1]);
-                }
-            }
+            [$respHeaders, $cookies] = $this->responseHeaders($response);
 
             $returnResponse = new RequestResponse(
                 method: $method,
@@ -402,19 +392,7 @@ readonly class BaseRequestClient extends AbstractService
 
             $content = $response->getContent(false);
             $status = $response->getStatusCode();
-            $respHeaders = $response->getHeaders(false);
-
-            $cookies = [];
-
-            foreach ($response->getInfo()['response_headers'] as $header) {
-                $headerParts = explode(':', $header);
-
-                if ($headerParts[0] === 'Set-Cookie') {
-                    $parts = explode(';', $headerParts[1]);
-                    $cookie = explode('=', $parts[0]);
-                    $cookies[StringUtil::trim($cookie[0])] = StringUtil::trim($cookie[1]);
-                }
-            }
+            [$respHeaders, $cookies] = $this->responseHeaders($response);
 
             $response = new RequestResponse(
                 'POST',
@@ -527,21 +505,9 @@ readonly class BaseRequestClient extends AbstractService
                 $options,
             );
 
-            $cookies = [];
-
-            foreach ($response->getInfo()['response_headers'] as $header) {
-                $headerParts = explode(':', $header);
-
-                if ($headerParts[0] === 'Set-Cookie') {
-                    $parts = explode(';', $headerParts[1]);
-                    $cookie = explode('=', $parts[0]);
-                    $cookies[StringUtil::trim($cookie[0])] = StringUtil::trim($cookie[1]);
-                }
-            }
-
             $content = $response->getContent(false);
             $status = $response->getStatusCode();
-            $respHeaders = $response->getHeaders(false);
+            [$respHeaders, $cookies] = $this->responseHeaders($response);
 
             $response = new RequestResponse(
                 method: 'POST',
@@ -654,19 +620,7 @@ readonly class BaseRequestClient extends AbstractService
 
             $content = $response->getContent(false);
             $status = $response->getStatusCode();
-            $respHeaders = $response->getHeaders(false);
-
-            $cookies = [];
-
-            foreach ($response->getInfo()['response_headers'] as $header) {
-                $headerParts = explode(':', $header);
-
-                if ($headerParts[0] === 'Set-Cookie') {
-                    $parts = explode(';', $headerParts[1]);
-                    $cookie = explode('=', $parts[0]);
-                    $cookies[StringUtil::trim($cookie[0])] = StringUtil::trim($cookie[1]);
-                }
-            }
+            [$respHeaders, $cookies] = $this->responseHeaders($response);
 
             $end = (microtime(true) - $start) * 1000;
 
@@ -743,5 +697,27 @@ readonly class BaseRequestClient extends AbstractService
         }
 
         return $response;
+    }
+
+    /**
+     * @return array{nmap<nlist<string>>, nmap<string>}
+     */
+    private function responseHeaders(ResponseInterface $response): array
+    {
+        $headers = $response->getHeaders(false);
+        Validate::nMap($headers);
+
+        $cookies = [];
+        foreach ($response->getInfo()['response_headers'] as $header) {
+            $headerParts = explode(':', $header);
+            if ($headerParts[0] === 'Set-Cookie') {
+                $parts = explode(';', $headerParts[1]);
+                $cookie = explode('=', $parts[0]);
+                $cookies[StringUtil::trim($cookie[0])] = StringUtil::trim($cookie[1]);
+            }
+        }
+        Validate::nMap($cookies);
+
+        return [$headers, $cookies];
     }
 }

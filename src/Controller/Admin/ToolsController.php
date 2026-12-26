@@ -77,7 +77,7 @@ readonly class ToolsController extends Controller
     public function executeRetrieveProjectDebugModes(ContextService $contextService): JsonResponse
     {
         return new JsonResponse($contextService->debugModes(
-            $this->requestData->retrieveStringNList('projects'),
+            $this->requestData->retrieveNonEmptyStringNList('projects'),
         ));
     }
 

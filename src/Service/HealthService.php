@@ -63,6 +63,7 @@ class HealthService
 
     public function setContainer(ContainerInterface $container): void {}
 
+    /** @param non-empty-string $key */
     protected function addError(string $key, string $message): void
     {
         $this->errors[$key] = $message;

@@ -32,7 +32,7 @@ class ArrayUtil
     /**
      * @template T
      * @param nlist<T>|IteratorAggregate<int, T> $list
-     * @param callable(T): string $callback
+     * @param callable(T): non-empty-string $callback
      * @return nmap<nlist<T>>
      */
     public static function classify(array | IteratorAggregate $list, callable $callback): array
@@ -88,7 +88,7 @@ class ArrayUtil
     /**
      * @template T
      * @param nlist<T>|IteratorAggregate<int, T> $list
-     * @param callable(T): string $callback
+     * @param callable(T): non-empty-string $callback
      * @return nmap<T>
      */
     public static function mapify(array | IteratorAggregate $list, callable $callback, bool $keepFirst = false): array

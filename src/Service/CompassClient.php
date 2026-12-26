@@ -162,7 +162,6 @@ readonly class CompassClient extends NektriaClient
     public function getDistanceMatrix(string $travelMode, array $coordinates): array
     {
         $list = [];
-        /** @var nmap<string> $hashMap */
         $hashMap = [];
         $totalWaypoints = count($coordinates);
 

@@ -69,6 +69,7 @@ class SharedTemporalAreaDailyInfoCache extends SharedRedisCache
 
     /**
      * @param uuid $tenantId
+     * @param non-empty-string $area
      * @param TemporalAreaDailyInfo $data
      */
     public function save(string $tenantId, LocalClock $date, string $area, array $data): void

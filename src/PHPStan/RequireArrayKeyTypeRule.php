@@ -105,7 +105,7 @@ final class RequireArrayKeyTypeRule implements Rule
     private function arrayError(ArrayTypeNode | GenericTypeNode $node): ?string
     {
         if ($node instanceof ArrayTypeNode) {
-            return 'Use nlist<T> for integer keys, nmap<T> for string keys or array<T> for either.';
+            return 'Use nlist<T> for integer keys, nmap<T> for non-empty string keys or array<T> for either.';
         }
 
         $name = strtolower((string) $node->type);
@@ -128,7 +128,7 @@ final class RequireArrayKeyTypeRule implements Rule
 
         return match ($key) {
             'int' => "Use nlist<{$type}> for integer keys.",
-            'string' => "Use nmap<{$type}> for string keys.",
+            'string', 'non-empty-string' => "Use nmap<{$type}> for non-empty string keys.",
             default => "Use array<{$type}> when keys can be integers or strings.",
         };
     }

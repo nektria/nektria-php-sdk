@@ -465,8 +465,7 @@ readonly class ArrayDataFetcher
     /** @param non-empty-string $field */
     public function getMetadata(string $field): ?Metadata
     {
-        /** @var nmap<mixed>|null $value */
-        $value = $this->getArray($field);
+        $value = $this->getNMap($field);
 
         if ($value === null) {
             return null;
@@ -641,16 +640,13 @@ readonly class ArrayDataFetcher
             return null;
         }
 
-        $map = [];
-        foreach ($values as $key => $value) {
-            if (!is_string($key)) {
-                throw new InvalidRequestParamException($field, 'an array with string keys');
-            }
-
-            $map[$key] = $value;
+        try {
+            Validate::nMap($values);
+        } catch (InvalidArgumentException) {
+            throw new InvalidRequestParamException($field, 'an array with non-empty string keys');
         }
 
-        return $map;
+        return $values;
     }
 
     /**
@@ -897,17 +893,13 @@ readonly class ArrayDataFetcher
      */
     public function getScalarNMap(string $field): ?array
     {
-        $values = $this->getArray($field);
+        $values = $this->getNMap($field);
         if ($values === null) {
             return null;
         }
 
         $map = [];
         foreach ($values as $key => $value) {
-            if (!is_string($key)) {
-                throw new InvalidRequestParamException($field, 'an array with string keys');
-            }
-
             if ($value !== null && !is_scalar($value)) {
                 throw new InvalidRequestParamException("{$field}.{$key}", 'a scalar value or null');
             }

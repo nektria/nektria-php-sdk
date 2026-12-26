@@ -21,12 +21,14 @@ class ContainerBoxPass implements CompilerPassInterface
         do {
             $uses = class_uses($class);
             if ($uses !== false) {
-                $traits = [...$traits, ...$uses];
+                foreach ($uses as $trait) {
+                    $traits[$trait] = $trait;
+                }
             }
             $class = get_parent_class($class);
         } while ($class !== false);
 
-        return array_unique($traits);
+        return $traits;
     }
 
     public function process(ContainerBuilder $container): void

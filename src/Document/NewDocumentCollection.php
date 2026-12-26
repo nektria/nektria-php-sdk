@@ -51,6 +51,7 @@ readonly class NewDocumentCollection extends Document implements IteratorAggrega
     }
 
     /**
+     * @param callable(T): non-empty-string $callback
      * @return nmap<NewDocumentCollection<T>>
      */
     public function classifyCb(callable $callback): array

@@ -19,6 +19,7 @@ readonly class ProcessRegistry extends AbstractService
         $this->metadata = new MutableMetadata();
     }
 
+    /** @param non-empty-string $key */
     public function addValue(string $key, string | int | float | bool | null $value): void
     {
         $this->metadata->updateField($key, (string) ($value ?? 'undefined'));

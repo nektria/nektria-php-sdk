@@ -12,6 +12,7 @@ use Nektria\Document\PaginatedDocumentCollection;
 use Nektria\Dto\Pagination;
 use Nektria\Exception\NektriaException;
 use Nektria\Util\StringUtil;
+use Nektria\Util\ValidateEach;
 use Throwable;
 
 use function count;
@@ -184,7 +185,10 @@ abstract class ReadModel
                 $query->bindValue($key, $value);
             }
 
-            return $query->executeQuery()->fetchAllAssociative();
+            $rows = $query->executeQuery()->fetchAllAssociative();
+            ValidateEach::nMap($rows);
+
+            return $rows;
         } catch (Throwable $e) {
             throw NektriaException::extend($e);
         }

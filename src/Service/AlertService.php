@@ -142,10 +142,7 @@ readonly class AlertService extends AbstractService
      */
     public function channelsList(): array
     {
-        $keys = array_keys($this->channels()[$this->contextService()->env]);
-        ValidateEach::nonEmptyString($keys);
-
-        return $keys;
+        return array_keys($this->channels()[$this->contextService()->env]);
     }
 
     /**

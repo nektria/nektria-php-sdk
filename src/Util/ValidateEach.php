@@ -241,6 +241,16 @@ class ValidateEach
     }
 
     /**
+     * @template T
+     * @param array<array<T>> $values
+     * @phpstan-assert nlist<nmap<T>> $values
+     */
+    public static function nMap(array $values): void
+    {
+        self::each($values, Validate::nMap(...));
+    }
+
+    /**
      * @param array<mixed> $values
      * @phpstan-assert nlist<non-empty-string> $values
      */

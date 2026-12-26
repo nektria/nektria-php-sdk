@@ -52,6 +52,7 @@ class ContextService
     /** @var uuid */
     public private(set) string $traceId;
 
+    /** @param non-empty-string $project */
     public function __construct(
         private readonly SharedVariableCache $sharedVariableCache,
         public readonly string $env,
@@ -93,7 +94,7 @@ class ContextService
     }
 
     /**
-     * @param nlist<string> $projects
+     * @param nlist<non-empty-string> $projects
      * @return nmap<bool>
      */
     public function debugModes(array $projects): array

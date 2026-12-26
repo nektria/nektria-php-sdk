@@ -866,8 +866,11 @@ readonly class PostmanController extends Controller
                 $parts = array_reverse(explode('.', $name));
                 $partsLen = count($parts);
 
-                foreach ($parts as $i => $iValue) {
-                    $part = $iValue;
+                foreach ($parts as $i => $part) {
+                    if ($part === '') {
+                        throw new RuntimeException("Invalid field name '{$name}'.");
+                    }
+
                     if ($i === ($partsLen - 1)) {
                         if ($optional) {
                             $body["-{$part}"] = $sample;

@@ -120,7 +120,7 @@ Usa `array<T>` en PHPDoc cuando las claves puedan ser enteras o de texto. Este t
 
 | Alias | Definición en PHPStan | Claves |
 |---|---|---|
-| `nmap<T>` | `array<string, T>` | Cadenas de texto. |
+| `nmap<T>` | `array<non-empty-string, T>` | Cadenas de texto no vacías. |
 | `nlist<T>` | `array<int, T>` | Enteros, incluidos índices negativos o con saltos. |
 | `nmatrix<T>` | `array<int, array<int, T>>` | Enteros en ambos niveles. Las filas pueden tener distintas longitudes. |
 
@@ -427,7 +427,7 @@ PHPStan conserva cada límite conocido, incluso si el otro es una variable. Si e
 
 También existen pares `get…` y `retrieve…` para `Latitude`, `Longitude`, `Array` y `ScalarNMap`. Devuelven respectivamente `latitude`, `longitude`, `array<mixed>` y `nmap<scalar|null>`, con `|null` en los lectores opcionales.
 
-`getNMap('metadata')` devuelve `nmap<mixed>|null` y `retrieveNMap('metadata')` devuelve `nmap<mixed>`. Ambos exigen claves de texto en el primer nivel y conservan los valores sin modificarlos, incluidos los arrays anidados y `null`. Un mapa vacío es válido.
+`getNMap('metadata')` devuelve `nmap<mixed>|null` y `retrieveNMap('metadata')` devuelve `nmap<mixed>`. Ambos conservan los valores sin modificarlos, incluidos los arrays anidados y `null`. Tanto estos lectores como los de `ScalarNMap` exigen claves de texto no vacías en el primer nivel. Un mapa vacío es válido.
 
 ### Migrar los nombres anteriores
 
