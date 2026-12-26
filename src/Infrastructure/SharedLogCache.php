@@ -37,11 +37,11 @@ class SharedLogCache extends SharedRedisCache
      */
     public function addLog(array $log): void
     {
-        $logs = $this->getItem($this->contextService->traceId()) ?? [];
+        $logs = $this->getItem($this->contextService->traceId) ?? [];
         $logs[] = $log;
         $logs = array_slice($logs, -20);
 
-        $this->setItem($this->contextService->traceId(), $logs, 300);
+        $this->setItem($this->contextService->traceId, $logs, 300);
     }
 
     /**
@@ -49,8 +49,8 @@ class SharedLogCache extends SharedRedisCache
      */
     public function getLogs(): array
     {
-        $logs = $this->getItem($this->contextService->traceId()) ?? [];
-        $this->removeItem($this->contextService->traceId());
+        $logs = $this->getItem($this->contextService->traceId) ?? [];
+        $this->removeItem($this->contextService->traceId);
 
         return $logs;
     }

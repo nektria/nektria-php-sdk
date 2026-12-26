@@ -107,7 +107,7 @@ abstract class Console extends BaseCommand
 
     protected function clearPreviousLine(): void
     {
-        $this->output()->clearPreviousLine(true);
+        $this->output()->clearPreviousLine();
     }
 
     protected function container(): ContainerInterface
@@ -130,9 +130,9 @@ abstract class Console extends BaseCommand
     /**
      * @param uuid|null $tenantId
      * @param array{
-     *     currentTry: int,
-     *     maxTries: int,
-     *     interval: int,
+     *     currentTry: non-negative-int,
+     *     maxTries: non-negative-int,
+     *     interval: non-negative-int,
      * }|null $retryOptions
      */
     protected function dispatchCommand(
@@ -239,6 +239,9 @@ abstract class Console extends BaseCommand
 
         $start = microtime(true);
 
+        /** @var non-empty-string $commandName */
+        $commandName = $this->getName() ?? '-';
+
         try {
             $this->play();
             $end = microtime(true);
@@ -253,7 +256,7 @@ abstract class Console extends BaseCommand
                 'body' => [
                     'args' => $_SERVER['argv'],
                 ],
-            ], $this->getName() ?? '');
+            ], $commandName);
         } catch (Throwable $e) {
             $end = microtime(true);
             $error = NektriaException::extend($e);
@@ -269,14 +272,14 @@ abstract class Console extends BaseCommand
                 'body' => [
                     'args' => $_SERVER['argv'],
                 ],
-            ], $this->getName() ?? '');
+            ], $commandName);
 
             if (!$isSilent) {
                 try {
                     $this->alertService()->sendThrowable(
                         $this->userService()->currentUser()?->tenant->name ?? 'none',
                         'COMMAND',
-                        $this->getName() ?? '',
+                        $commandName,
                         [
                             'args' => $_SERVER['argv'],
                         ],

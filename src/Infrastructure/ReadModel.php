@@ -50,6 +50,9 @@ abstract class ReadModel
         return $this->manager;
     }
 
+    /**
+     * @param non-negative-int $pageSize
+     */
     public static function setDefaultPageSize(int $pageSize): void
     {
         self::$defaultPageSize = $pageSize;

@@ -67,6 +67,7 @@ abstract class InternalRedisCache extends RedisCache
     }
 
     /**
+     * @param non-empty-string $key
      * @return T|null
      */
     public function getItem(string $key): mixed
@@ -100,7 +101,7 @@ abstract class InternalRedisCache extends RedisCache
     }
 
     /**
-     * @param nlist<string> $keys
+     * @param nlist<non-empty-string> $keys
      * @return nmap<T|null>
      * @return ($returnMissing is true ? nmap<T|null> : nmap<T>)
      */
@@ -129,6 +130,9 @@ abstract class InternalRedisCache extends RedisCache
         return $results;
     }
 
+    /**
+     * @param non-empty-string $key
+     */
     public function removeItem(string $key): void
     {
         try {
@@ -145,6 +149,7 @@ abstract class InternalRedisCache extends RedisCache
     }
 
     /**
+     * @param non-empty-string $key
      * @param T $item
      */
     public function setItem(string $key, $item, Clock | int $ttl = 300): void

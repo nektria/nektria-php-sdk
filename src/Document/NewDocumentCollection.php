@@ -31,6 +31,7 @@ readonly class NewDocumentCollection extends Document implements IteratorAggrega
     ) {}
 
     /**
+     * @param non-empty-string $field
      * @return nmap<NewDocumentCollection<T>>
      */
     public function classify(string $field): array
@@ -153,6 +154,7 @@ readonly class NewDocumentCollection extends Document implements IteratorAggrega
     }
 
     /**
+     * @param non-empty-string $field
      * @return nmap<T>
      */
     public function mapify(string $field): array

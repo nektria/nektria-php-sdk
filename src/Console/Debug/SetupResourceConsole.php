@@ -109,7 +109,7 @@ class SetupResourceConsole extends Console
                 '__ENTITY_PATH__',
             ],
             [
-                $this->contextService->project(),
+                $this->contextService->project,
                 $resource,
                 $camelCaseResource,
                 $snakeCaseResource,

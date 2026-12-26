@@ -12,12 +12,20 @@ use const DIRECTORY_SEPARATOR;
 
 readonly class FileDocument extends Document
 {
+    /** @var non-empty-string */
     public string $filename;
 
+    /** @var non-empty-string */
     public string $mime;
 
+    /** @var non-negative-int */
     public int $size;
 
+    /**
+     * @param non-empty-string $file
+     * @param non-empty-string|null $filename
+     * @param non-empty-string|null $mime
+     */
     public function __construct(
         public string $file,
         public ?int $maxAge = null,
@@ -32,8 +40,11 @@ readonly class FileDocument extends Document
 
         $this->size = $size;
         $parts = explode(DIRECTORY_SEPARATOR, $file);
-        $this->filename = $filename ?? $parts[count($parts) - 1];
+        /** @var non-empty-string $f */
+        $f = $filename ?? $parts[count($parts) - 1];
+        $this->filename = $f;
         if ($mime === null) {
+            /** @var non-empty-string|false $autoMime */
             $autoMime = mime_content_type($file);
 
             if ($autoMime === false) {

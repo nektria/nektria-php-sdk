@@ -65,6 +65,6 @@ class SetupAssetsConsole extends Console
 
     private function fix(string $text): string
     {
-        return str_replace('__PROJECT__', $this->contextService->project(), $text);
+        return str_replace('__PROJECT__', $this->contextService->project, $text);
     }
 }

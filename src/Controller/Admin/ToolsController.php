@@ -32,29 +32,6 @@ readonly class ToolsController extends Controller
         return $this->emptyResponse();
     }
 
-    #[Route('/decrypt', method: 'PATCH')]
-    public function executeDecryptEnvironmentVariables(ContextService $contextService): JsonResponse
-    {
-        if (!$contextService->isLocalEnvironment()) {
-            throw new InsufficientCredentialsException();
-        }
-
-        $pass = $this->requestData->getString('pass') ?? $contextService->project();
-
-        return $this->documentResponse(new ArrayDocument(JsonUtil::decode(
-            (string) base64_decode(
-                (string) openssl_decrypt(
-                    $this->requestData->retrieveString('hash'),
-                    'AES-256-CBC',
-                    $pass,
-                    0,
-                    str_pad($pass, 16, '0', STR_PAD_LEFT),
-                ),
-                true,
-            ),
-        )));
-    }
-
     #[Route('/console', method: 'PATCH')]
     public function executeConsoleCommand(): Response
     {
@@ -71,6 +48,29 @@ readonly class ToolsController extends Controller
         $command->run();
 
         return $this->buildResponseForProcess($command);
+    }
+
+    #[Route('/decrypt', method: 'PATCH')]
+    public function executeDecryptEnvironmentVariables(ContextService $contextService): JsonResponse
+    {
+        if (!$contextService->isLocalEnvironment()) {
+            throw new InsufficientCredentialsException();
+        }
+
+        $pass = $this->requestData->getString('pass') ?? $contextService->project;
+
+        return $this->documentResponse(new ArrayDocument(JsonUtil::decode(
+            (string) base64_decode(
+                (string) openssl_decrypt(
+                    $this->requestData->retrieveString('hash'),
+                    'AES-256-CBC',
+                    $pass,
+                    0,
+                    str_pad($pass, 16, '0', STR_PAD_LEFT),
+                ),
+                true,
+            ),
+        )));
     }
 
     #[Route('/debug/status', method: 'PATCH')]
@@ -104,9 +104,9 @@ readonly class ToolsController extends Controller
         $result = openssl_encrypt(
             base64_encode(JsonUtil::encode($envs)),
             'AES-256-CBC',
-            $contextService->project(),
+            $contextService->project,
             0,
-            str_pad($contextService->project(), 16, '0', STR_PAD_LEFT),
+            str_pad($contextService->project, 16, '0', STR_PAD_LEFT),
         );
 
         return new Response((string) $result);

@@ -149,7 +149,7 @@ class SetupMessageConsole extends Console
                 '__MESSAGE__',
             ],
             [
-                $this->contextService->project(),
+                $this->contextService->project,
                 $resource,
                 $camelCaseResource,
                 $snakeCaseResource,

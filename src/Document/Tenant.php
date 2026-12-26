@@ -28,7 +28,7 @@ readonly class Tenant extends Document
 
     public function data(?ContextService $context): array
     {
-        if ($context?->context() === ContextService::ADMIN) {
+        if ($context?->context === ContextService::ADMIN) {
             return [
                 'aiAssistantId' => $this->aiAssistantId,
                 'id' => $this->id,

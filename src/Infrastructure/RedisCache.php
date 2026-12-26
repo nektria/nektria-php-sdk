@@ -29,6 +29,9 @@ abstract class RedisCache
         $this->redisDsn = $redisDsn;
     }
 
+    /**
+     * @param non-empty-string $key
+     */
     public function decr(string $key): void
     {
         try {
@@ -43,6 +46,9 @@ abstract class RedisCache
         // empty
     }
 
+    /**
+     * @param non-empty-string $key
+     */
     public function incr(string $key): void
     {
         try {

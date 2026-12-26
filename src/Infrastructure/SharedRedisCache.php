@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Nektria\Infrastructure;
 
 use Nektria\Dto\Clock;
-use Nektria\Util\Validate;
 use Throwable;
 
 /**
@@ -39,12 +38,11 @@ abstract class SharedRedisCache extends RedisCache
     }
 
     /**
+     * @param non-empty-string $key
      * @return T|null
      */
     protected function getItem(string $key): mixed
     {
-        Validate::nonEmptyString($key);
-
         try {
             $item = $this->init()->get("{$this->fqn}:{$key}");
 
@@ -58,10 +56,11 @@ abstract class SharedRedisCache extends RedisCache
         }
     }
 
+    /**
+     * @param non-empty-string $key
+     */
     protected function removeItem(string $key): void
     {
-        Validate::nonEmptyString($key);
-
         try {
             $this->init()->del("{$this->fqn}:{$key}");
         } catch (Throwable) {
@@ -69,12 +68,11 @@ abstract class SharedRedisCache extends RedisCache
     }
 
     /**
+     * @param non-empty-string $key
      * @param T $item
      */
     protected function setItem(string $key, $item, Clock | int $ttl = 300): void
     {
-        Validate::nonEmptyString($key);
-
         if ($ttl instanceof Clock) {
             $ttl = $ttl->diff(Clock::now());
         }

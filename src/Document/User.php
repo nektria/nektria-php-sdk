@@ -17,6 +17,9 @@ readonly class User extends Document
      * @param non-empty-string $name
      * @param nlist<uuid> $warehouses
      * @param uuid $tenantId
+     * @param non-empty-string $role
+     * @param uuid $tenantId
+     * @param non-empty-string|null $dniNie
      */
     public function __construct(
         public string $id,
@@ -54,7 +57,7 @@ readonly class User extends Document
             ];
         }
 
-        if ($context !== null && $context->context() === ContextService::INTERNAL) {
+        if ($context !== null && $context->context === ContextService::INTERNAL) {
             return [
                 'allowedTopics' => $this->socketInfo->topics(),
                 'dniNie' => $this->dniNie,

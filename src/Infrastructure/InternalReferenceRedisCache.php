@@ -47,6 +47,9 @@ abstract class InternalReferenceRedisCache extends RedisCache
         }
     }
 
+    /**
+     * @param non-empty-string $key
+     */
     public function removeItem(string $key): void
     {
         try {
@@ -57,6 +60,7 @@ abstract class InternalReferenceRedisCache extends RedisCache
     }
 
     /**
+     * @param non-empty-string $key
      * @return T|null
      */
     protected function getItem(string $key)
@@ -93,6 +97,7 @@ abstract class InternalReferenceRedisCache extends RedisCache
     }
 
     /**
+     * @param non-empty-string $key
      * @return nlist<T>
      */
     protected function getItems(string $key): array
@@ -153,7 +158,7 @@ abstract class InternalReferenceRedisCache extends RedisCache
     }
 
     /**
-     * @param nlist<string> $keys
+     * @param nlist<non-empty-string> $keys
      * @return nlist<T>
      */
     protected function getMultipleItems(array $keys): array
@@ -217,7 +222,7 @@ abstract class InternalReferenceRedisCache extends RedisCache
     }
 
     /**
-     * @param nlist<string> $keys
+     * @param nlist<non-empty-string> $keys
      * @return nlist<T>
      */
     protected function getPartialItems(array $keys): array
@@ -288,6 +293,9 @@ abstract class InternalReferenceRedisCache extends RedisCache
         }
     }
 
+    /**
+     * @param non-empty-string $key
+     */
     protected function getRawItem(string $key): ?string
     {
         try {
@@ -306,7 +314,8 @@ abstract class InternalReferenceRedisCache extends RedisCache
     }
 
     /**
-     * @param nlist<string> $items
+     * @param non-empty-string $key
+     * @param nlist<non-empty-string> $items
      */
     protected function setListItems(string $key, array $items, Clock | int $ttl = 300): void
     {
@@ -328,6 +337,9 @@ abstract class InternalReferenceRedisCache extends RedisCache
         }
     }
 
+    /**
+     * @param non-empty-string $key
+     */
     protected function setRawItem(string $key, string $item, Clock | int $ttl = 300): void
     {
         if ($ttl instanceof Clock) {

@@ -28,7 +28,7 @@ readonly class PostmanController extends Controller
     #[Route(method: 'GET')]
     public function getPostmanDocumentation(ContextService $contextService): BinaryFileResponse
     {
-        $file = "{$contextService->project()}.json";
+        $file = "{$contextService->project}.json";
         $body = $this->buildPostmanCollection($contextService);
 
         FileUtil::tmpWrite($file, JsonUtil::encode($body));
@@ -44,7 +44,7 @@ readonly class PostmanController extends Controller
      */
     private function buildPostmanCollection(ContextService $contextService): array
     {
-        $postmanId = match ($contextService->project()) {
+        $postmanId = match ($contextService->project) {
             'compass' => '068a161d-eacb-4922-ad59-cfc33f57606a',
             'metrics' => '493fdd90-bd82-466f-b4f1-23e2c65abdf7',
             'offlinemanager' => '89d6e197-b091-42cf-b06d-16772fa6e62f',
@@ -56,7 +56,7 @@ readonly class PostmanController extends Controller
             default => 'bd5c586b-4b1c-47be-a867-d9927e39177c',
         };
 
-        $host = "{{host_{$contextService->project()}}}";
+        $host = "{{host_{$contextService->project}}}";
         $host = str_replace('-', '_', $host);
 
         $command = new Process(array_merge(['../bin/console', 'debug:router', '--format=json']));
@@ -386,15 +386,15 @@ readonly class PostmanController extends Controller
             $items[] = $bc;
         }
 
-        $host = "{{host_{$contextService->project()}}}";
+        $host = "{{host_{$contextService->project}}}";
         $host = str_replace('-', '_', $host);
-        $fixedProjectName = $contextService->project();
+        $fixedProjectName = $contextService->project;
         $parts = explode('-', $fixedProjectName);
         foreach ($parts as $i => $part) {
             $parts[$i] = ucfirst($part);
         }
         $fixedProjectName = implode(' ', $parts);
-        $project = $contextService->project();
+        $project = $contextService->project;
         $uri = $this->request->getUri();
 
         $extraLine = '';
@@ -504,9 +504,9 @@ readonly class PostmanController extends Controller
         $extraHeader = [
             [
                 'key' => 'x-nektria-app',
-                'value' => str_contains($contextService->project(), 'proxy')
+                'value' => str_contains($contextService->project, 'proxy')
                     ? 'nektria-proxy'
-                    : $contextService->project(),
+                    : $contextService->project,
                 'type' => 'text',
             ],
             [

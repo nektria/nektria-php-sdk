@@ -12,12 +12,15 @@ use Nektria\Exception\ResourceNotFoundException;
  */
 class SharedWarehouseCache extends SharedRedisCache
 {
-    public function read(string $id): WarehouseSharedInfo
+    /**
+     * @param uuid $warehouseId
+     */
+    public function read(string $warehouseId): WarehouseSharedInfo
     {
-        $data = $this->getItem($id);
+        $data = $this->getItem($warehouseId);
 
         if ($data === null) {
-            throw new ResourceNotFoundException('Warehouse', $id);
+            throw new ResourceNotFoundException('Warehouse', $warehouseId);
         }
 
         $this->save($data);
@@ -25,9 +28,12 @@ class SharedWarehouseCache extends SharedRedisCache
         return $data;
     }
 
-    public function remove(string $id): void
+    /**
+     * @param uuid $warehouseId
+     */
+    public function remove(string $warehouseId): void
     {
-        $this->removeItem($id);
+        $this->removeItem($warehouseId);
     }
 
     public function save(WarehouseSharedInfo $warehouse): void

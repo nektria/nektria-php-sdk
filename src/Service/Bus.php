@@ -89,18 +89,18 @@ readonly class Bus extends AbstractService implements BusInterface
 
         $stamps = [
             new ContextStamp(
-                traceId: $this->contextService()->traceId(),
-                context: $this->contextService()->context(),
+                traceId: $this->contextService()->traceId,
+                context: $this->contextService()->context,
                 tenantId: $tenantId,
                 userId: $userId,
             ),
         ];
 
-        if ($transport !== null && !$this->contextService()->forceSync()) {
+        if ($transport !== null && !$this->contextService()->forceSync) {
             $stamps[] = new TransportNamesStamp([$transport]);
         }
 
-        if ($this->contextService()->forceSync()) {
+        if ($this->contextService()->forceSync) {
             $stamps[] = new TransportNamesStamp(['sync']);
         }
 
@@ -157,18 +157,18 @@ readonly class Bus extends AbstractService implements BusInterface
 
         $stamps = [
             new ContextStamp(
-                traceId: $this->contextService()->traceId(),
-                context: $this->contextService()->context(),
+                traceId: $this->contextService()->traceId,
+                context: $this->contextService()->context,
                 tenantId: $tenantId,
                 userId: $userId,
             ),
         ];
 
-        if ($transport !== null && !$this->contextService()->forceSync()) {
+        if ($transport !== null && !$this->contextService()->forceSync) {
             $stamps[] = new TransportNamesStamp([$transport]);
         }
 
-        if ($this->contextService()->forceSync()) {
+        if ($this->contextService()->forceSync) {
             $stamps[] = new TransportNamesStamp(['sync']);
         }
 
@@ -206,8 +206,8 @@ readonly class Bus extends AbstractService implements BusInterface
 
             $result = $this->bus->dispatch($query, [
                 new ContextStamp(
-                    traceId: $this->contextService()->traceId(),
-                    context: $this->contextService()->context(),
+                    traceId: $this->contextService()->traceId,
+                    context: $this->contextService()->context,
                     tenantId: $tenantId,
                     userId: $userId,
                 ),

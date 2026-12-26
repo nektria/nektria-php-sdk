@@ -15,6 +15,7 @@ use function count;
 class SharedDiscordCache extends SharedRedisCache
 {
     /**
+     * @param non-empty-string $channel
      * @param AlertMessage $message
      */
     public function addMessage(string $channel, array $message): void
@@ -30,6 +31,7 @@ class SharedDiscordCache extends SharedRedisCache
     }
 
     /**
+     * @param non-empty-string $channel
      * @return nlist<AlertMessage>
      */
     public function read(string $channel): array
@@ -37,11 +39,17 @@ class SharedDiscordCache extends SharedRedisCache
         return $this->getItem($channel) ?? [];
     }
 
+    /**
+     * @param non-empty-string $channel
+     */
     public function remove(string $channel): void
     {
         $this->removeItem($channel);
     }
 
+    /**
+     * @param non-empty-string $channel
+     */
     public function removeLastMessage(string $channel): void
     {
         $items = $this->read($channel);

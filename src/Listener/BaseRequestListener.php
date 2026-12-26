@@ -19,6 +19,7 @@ use Nektria\Service\ContextService;
 use Nektria\Service\LogService;
 use Nektria\Service\ProcessRegistry;
 use Nektria\Util\JsonUtil;
+use Nektria\Util\Validate;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -150,9 +151,10 @@ abstract class BaseRequestListener implements EventSubscriberInterface
             $event->setResponse($response);
         }
 
-        $tracer = $request->headers->get('X-Trace');
-        if ($tracer !== null) {
-            $this->contextService()->setTraceId($tracer);
+        $traceId = $request->headers->get('X-Trace');
+        if ($traceId !== null) {
+            Validate::uuid4($traceId);
+            $this->contextService()->setTraceId($traceId);
         }
 
         $path = $event->getRequest()->getBasePath();
@@ -310,6 +312,7 @@ abstract class BaseRequestListener implements EventSubscriberInterface
             $requestContent['dniNie'] = '********';
         }
 
+        /** @var uuid|null $tenantId */
         $tenantId = $this->contextService()->getExtra('tenantId');
         if ($tenantId !== null) {
             $this->sharedTemporalConsumptionCache()->increase($tenantId, $route);
@@ -333,8 +336,8 @@ abstract class BaseRequestListener implements EventSubscriberInterface
                 if ($event->getRequest()->getMethod() !== Request::METHOD_GET) {
                     $isDebug = false;
                 } else {
-                    $isDebug = $this->contextService()->context() === ContextService::INTERNAL
-                        || $this->contextService()->context() === ContextService::ADMIN;
+                    $isDebug = $this->contextService()->context === ContextService::INTERNAL
+                        || $this->contextService()->context === ContextService::ADMIN;
                 }
 
                 if ($logLevel !== null) {
@@ -417,11 +420,14 @@ abstract class BaseRequestListener implements EventSubscriberInterface
                 $key = "{$route}_request_500";
                 $key2 = "{$route}_count";
                 if (
-                    $this->contextService()->env() === ContextService::DEV || $this->variableCache()->refreshKey($key)
+                    $this->contextService()->env === ContextService::DEV || $this->variableCache()->refreshKey($key)
                 ) {
                     $times = $this->variableCache()->readInt($key2, 1);
+                    /** @var non-empty-string $tenantName */
                     $tenantName = $this->contextService()->getExtra('tenantName') ?? 'none';
+                    /** @var non-empty-string $method */
                     $method = $event->getRequest()->getMethod();
+                    /** @var non-empty-string $path */
                     $path = $event->getRequest()->getPathInfo();
                     $this->alertService()->sendThrowable(
                         $tenantName,

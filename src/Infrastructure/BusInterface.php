@@ -13,9 +13,9 @@ interface BusInterface
 {
     /**
      * @param array{
-     *     currentTry?: int,
-     *     maxTries: int,
-     *     interval: int,
+     *     currentTry?: non-negative-int,
+     *     maxTries: non-negative-int,
+     *     interval: non-negative-int,
      * }|null $retryOptions
      */
     public function addDelayedEvent(
@@ -27,9 +27,9 @@ interface BusInterface
 
     /**
      * @param array{
-     *     currentTry?: int,
-     *     maxTries: int,
-     *     interval: int,
+     *     currentTry?: non-negative-int,
+     *     maxTries: non-negative-int,
+     *     interval: non-negative-int,
      * }|null $retryOptions
      */
     public function dispatchCommand(
@@ -43,9 +43,9 @@ interface BusInterface
 
     /**
      * @param array{
-     *     currentTry?: int,
-     *     maxTries: int,
-     *     interval: int,
+     *     currentTry?: non-negative-int,
+     *     maxTries: non-negative-int,
+     *     interval: non-negative-int,
      * }|null $retryOptions
      */
     public function dispatchEvent(

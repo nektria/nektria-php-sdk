@@ -105,9 +105,9 @@ readonly class GoogleClient extends AbstractService
         ?string $project = null,
     ): void {
         try {
-            $project ??= $this->contextService()->project();
+            $project ??= $this->contextService()->project;
             $folder = urlencode("{$project}/{$folder}/");
-            $bucket = "nektria-{$this->contextService()->env()}";
+            $bucket = "nektria-{$this->contextService()->env}";
 
             $this->delete(
                 "https://storage.googleapis.com/storage/v1/b/{$bucket}/o/{$folder}{$filename}",
@@ -125,9 +125,9 @@ readonly class GoogleClient extends AbstractService
         ?string $project = null,
     ): void {
         try {
-            $project ??= $this->contextService()->project();
+            $project ??= $this->contextService()->project;
             $folder = urlencode("{$project}/{$folder}/");
-            $bucket = "nektria-{$this->contextService()->env()}";
+            $bucket = "nektria-{$this->contextService()->env}";
 
             $this->delete(
                 "https://storage.googleapis.com/storage/v1/b/{$bucket}/folders/{$folder}",
@@ -140,15 +140,20 @@ readonly class GoogleClient extends AbstractService
         }
     }
 
+    /**
+     * @param non-empty-string $folder
+     * @param non-empty-string $filename
+     * @param non-empty-string|null $project
+     */
     public function storageDownloadFile(
         string $folder,
         string $filename,
         ?string $project = null,
     ): FileDocument {
         try {
-            $project ??= $this->contextService()->project();
+            $project ??= $this->contextService()->project;
             $folder = urlencode("{$project}/{$folder}/");
-            $bucket = "nektria-{$this->contextService()->env()}";
+            $bucket = "nektria-{$this->contextService()->env}";
 
             $data = $this->get(
                 "https://storage.googleapis.com/storage/v1/b/{$bucket}/o/{$folder}{$filename}",
@@ -176,9 +181,9 @@ readonly class GoogleClient extends AbstractService
         ?string $project = null,
     ): void {
         try {
-            $project ??= $this->contextService()->project();
+            $project ??= $this->contextService()->project;
             $folder = urlencode("{$project}/{$folder}/");
-            $bucket = "nektria-{$this->contextService()->env()}";
+            $bucket = "nektria-{$this->contextService()->env}";
 
             $this->file(
                 "https://storage.googleapis.com/upload/storage/v1/b/{$bucket}/o",

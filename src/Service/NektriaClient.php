@@ -74,8 +74,8 @@ readonly abstract class NektriaClient extends AbstractService
             'Rate-Limit-Bypass' => 'true',
             'X-Api-Id' => $apiKey,
             'X-Nektria-App' => $this->app,
-            'X-Trace' => $context->traceId(),
-            'X-Origin' => $context->project(),
+            'X-Trace' => $context->traceId,
+            'X-Origin' => $context->project,
         ];
 
         if ($forceSync) {

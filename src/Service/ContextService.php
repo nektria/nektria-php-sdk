@@ -34,25 +34,28 @@ class ContextService
 
     public const string TEST = 'test';
 
+    /** @var non-empty-string */
+    public private(set) string $apiVersion = '-';
+
+    /** @var non-empty-string */
+    public private(set) string $context;
+
     public static ?ContextService $dummyCS;
 
-    private string $context;
-
     /**
-     * @var nmap<string>
+     * @var nmap<non-empty-string>
      */
-    private array $extras;
+    public private(set) array $extras;
 
-    private bool $forceSync;
+    public private(set) bool $forceSync;
 
-    private string $traceId;
-
-    public private(set) string $apiVersion = '-';
+    /** @var uuid */
+    public private(set) string $traceId;
 
     public function __construct(
         private readonly SharedVariableCache $sharedVariableCache,
-        private readonly string $env,
-        private readonly string $project,
+        public readonly string $env,
+        public readonly string $project,
     ) {
         $this->context = self::COMMON;
         $this->traceId = StringUtil::uuid4();
@@ -60,22 +63,10 @@ class ContextService
         $this->extras = [];
     }
 
-    public static function internal(): self
-    {
-        self::$dummyCS ??= new self(new SharedVariableCache('', ''), self::INTERNAL, 'dummy');
-        self::$dummyCS->setContext(self::INTERNAL);
-
-        return self::$dummyCS;
-    }
-
     /**
-     * @param 'v1'|'v2'|'bo'|'admin'|'private'|'console'|'queue' $apiVersion
+     * @param non-empty-string $key
+     * @param non-empty-string|null $value
      */
-    public function setApiVersion(string $apiVersion): void
-    {
-        $this->apiVersion = $apiVersion;
-    }
-
     public function addExtra(string $key, ?string $value): void
     {
         if ($value === null) {
@@ -83,11 +74,6 @@ class ContextService
         } else {
             $this->extras[$key] = $value;
         }
-    }
-
-    public function context(): string
-    {
-        return $this->context;
     }
 
     public function debugMode(?string $project = null, bool $ignoreLocalEnvironment = false): bool
@@ -123,19 +109,17 @@ class ContextService
         return $data;
     }
 
-    public function env(): string
-    {
-        return $this->env;
-    }
-
-    public function forceSync(): bool
-    {
-        return $this->forceSync;
-    }
-
     public function getExtra(string $key): ?string
     {
         return $this->extras[$key] ?? null;
+    }
+
+    public static function internal(): self
+    {
+        self::$dummyCS ??= new self(new SharedVariableCache('', ''), self::INTERNAL, 'dummy');
+        self::$dummyCS->setContext(self::INTERNAL);
+
+        return self::$dummyCS;
     }
 
     public function isDev(): bool
@@ -188,13 +172,19 @@ class ContextService
         return $this->env === self::TEST;
     }
 
-    public function project(): string
+    /**
+     * @param 'v1'|'v2'|'bo'|'admin'|'private'|'console'|'queue' $apiVersion
+     */
+    public function setApiVersion(string $apiVersion): void
     {
-        return $this->project;
+        $this->apiVersion = $apiVersion;
     }
 
     public function setContainer(ContainerInterface $container): void {}
 
+    /**
+     * @param non-empty-string $context
+     */
     public function setContext(string $context): void
     {
         $this->context = $context;
@@ -220,13 +210,11 @@ class ContextService
         $this->forceSync = $forceSync;
     }
 
+    /**
+     * @param uuid $traceId
+     */
     public function setTraceId(string $traceId): void
     {
         $this->traceId = $traceId;
-    }
-
-    public function traceId(): string
-    {
-        return $this->traceId;
     }
 }

@@ -19,15 +19,20 @@ class SharedTemporalConsumptionCache extends SharedRedisCache
         parent::__construct($redisDsn, $env);
     }
 
+    /**
+     * @param uuid $tenantId
+     * @param non-empty-string $path
+     */
     public function increase(string $tenantId, string $path): void
     {
         $data = $this->read($tenantId);
-        $data[$this->contextService->project()][$path] ??= 0;
-        ++$data[$this->contextService->project()][$path];
+        $data[$this->contextService->project][$path] ??= 0;
+        ++$data[$this->contextService->project][$path];
         $this->setItem($tenantId, $data);
     }
 
     /**
+     * @param uuid $tenantId
      * @return nmap<nmap<int>>
      */
     public function read(string $tenantId): array
@@ -35,6 +40,9 @@ class SharedTemporalConsumptionCache extends SharedRedisCache
         return $this->getItem($tenantId) ?? [];
     }
 
+    /**
+     * @param uuid $tenantId
+     */
     public function remove(string $tenantId): void
     {
         $this->removeItem($tenantId);

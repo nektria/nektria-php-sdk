@@ -81,7 +81,7 @@ class HealthService
      */
     private function checkCompass(): array
     {
-        if ($this->contextService->project() === 'compass') {
+        if ($this->contextService->project === 'compass') {
             return [];
         }
 
@@ -141,7 +141,7 @@ class HealthService
      */
     private function checkMetrics(): array
     {
-        if ($this->contextService->project() === 'metrics') {
+        if ($this->contextService->project === 'metrics') {
             return [];
         }
 
@@ -197,7 +197,7 @@ class HealthService
      */
     private function checkRouteManager(): array
     {
-        if ($this->contextService->project() === 'routemanager') {
+        if ($this->contextService->project === 'routemanager') {
             return [];
         }
 
@@ -225,7 +225,7 @@ class HealthService
     private function checkYieldManager(): array
     {
         if ($this->container->hasParameter('com')) {
-            if ($this->contextService->project() === 'yieldmanager') {
+            if ($this->contextService->project === 'yieldmanager') {
                 return [];
             }
         }

@@ -16,10 +16,6 @@ use Nektria\Infrastructure\SharedUserV2Cache;
 use function count;
 
 /**
- * YieldManager Admin and version endpoints.
- * Dates use the warehouse's local calendar. Local time ranges have no UTC offset.
- * HTTP errors raise RequestException except in getUser().
- *
  * @phpstan-import-type Page from NektriaClient
  *
  * @phpstan-type YMAddress array{
@@ -337,7 +333,7 @@ use function count;
  * }
  *
  * @phpstan-type YMUser array{
- *     apiKey: string,
+ *     apiKey: non-empty-string,
  *     dniNie: non-empty-string|null,
  *     email: non-empty-string,
  *     id: uuid,

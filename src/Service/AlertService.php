@@ -9,6 +9,7 @@ use Nektria\Dto\LocalClock;
 use Nektria\Exception\NektriaException;
 use Nektria\Infrastructure\SharedDiscordCache;
 use Nektria\Util\JsonUtil;
+use Nektria\Util\ValidateEach;
 use Throwable;
 
 use function count;
@@ -77,7 +78,7 @@ readonly class AlertService extends AbstractService
 
     public const int FLAG_SUPPRESS_NOTIFICATIONS = 1 << 12;
 
-    /** @var nlist<string> */
+    /** @var nlist<non-empty-string> */
     private array $tokens;
 
     public function __construct(
@@ -85,11 +86,14 @@ readonly class AlertService extends AbstractService
         private string $alertsToken,
     ) {
         parent::__construct();
-        $this->tokens = explode(',', $this->alertsToken);
+        $tokens = explode(',', $this->alertsToken);
+        ValidateEach::nonEmptyString($tokens);
+        $this->tokens = $tokens;
+
     }
 
     /**
-     * @return nmap<nmap<string>>
+     * @return nmap<nmap<non-empty-string>>
      */
     public function channels(): array
     {
@@ -134,13 +138,19 @@ readonly class AlertService extends AbstractService
     }
 
     /**
-     * @return nlist<string>
+     * @return nlist<non-empty-string>
      */
     public function channelsList(): array
     {
-        return array_keys($this->channels()[$this->contextService()->env()]);
+        $keys = array_keys($this->channels()[$this->contextService()->env]);
+        ValidateEach::nonEmptyString($keys);
+
+        return $keys;
     }
 
+    /**
+     * @param non-empty-string $channel
+     */
     public function cleanMessagesFromCache(string $channel): void
     {
         $this->sharedDiscordCache->remove($channel);
@@ -159,6 +169,7 @@ readonly class AlertService extends AbstractService
     }
 
     /**
+     * @param non-empty-string $channel
      * @return nlist<AlertMessage>
      */
     public function readMessagesFromCache(string $channel): array
@@ -167,6 +178,7 @@ readonly class AlertService extends AbstractService
     }
 
     /**
+     * @param non-empty-string $channel
      * @param AlertMessage $message
      */
     public function sendMessage(string $channel, array $message, ?int $flags = null): void
@@ -181,7 +193,7 @@ readonly class AlertService extends AbstractService
         $message['content'] ??= '';
         $message['content'] =
             $eol .
-            "**{$this->contextService()->project()}**{$eol}" .
+            "**{$this->contextService()->project}**{$eol}" .
             "**{$tenantName}**{$eol}" .
             $eol .
             $message['content'];
@@ -199,7 +211,7 @@ readonly class AlertService extends AbstractService
                     "```json\n" .
                     JsonUtil::encode(JsonUtil::decode($e->getMessage()), true) .
                     "\n```" .
-                    "Trace: {$this->contextService()->traceId()}\n" .
+                    "Trace: {$this->contextService()->traceId}\n" .
                     "‎\n‎";
 
                 if (str_contains($content, 'You are being rate limited.')) {
@@ -216,6 +228,9 @@ readonly class AlertService extends AbstractService
     }
 
     /**
+     * @param non-empty-string $tenantName
+     * @param non-empty-string $method
+     * @param non-empty-string $path
      * @param nmap<mixed> $input
      */
     public function sendThrowable(
@@ -227,7 +242,7 @@ readonly class AlertService extends AbstractService
         int $times = 1,
         ?int $flags = null,
     ): void {
-        if ($this->contextService()->env() === 'test') {
+        if ($this->contextService()->env === 'test') {
             return;
         }
 
@@ -250,7 +265,7 @@ readonly class AlertService extends AbstractService
         $manyTimes = $times === 1 ? '' : " (x{$times})";
         $content =
             $eol .
-            "**{$this->contextService()->project()}**{$eol}" .
+            "**{$this->contextService()->project}**{$eol}" .
             "**{$tenantName}**{$eol}" .
             $eol .
             "**{$method}** _{$path}_ {$manyTimes}\n" .
@@ -260,7 +275,7 @@ readonly class AlertService extends AbstractService
             "```json\n" .
             $documentString .
             "\n```" .
-            "Trace: {$this->contextService()->traceId()}\n" .
+            "Trace: {$this->contextService()->traceId}\n" .
             self::EMPTY_LINE;
 
         $content = str_replace(['\/', '/workspace/'], ['/', ''], $content);
@@ -273,14 +288,14 @@ readonly class AlertService extends AbstractService
         } catch (Throwable) {
             $content = self::EMPTY_LINE .
                 $eol .
-                "**{$this->contextService()->project()}**{$eol}" .
+                "**{$this->contextService()->project}**{$eol}" .
                 "**{$tenantName}**{$eol}" .
                 $eol .
                 $document->throwable->getMessage() .
                 $eol .
                 "**{$method}** _{$path}_ {$manyTimes}{$eol}" .
 
-                "Trace: {$this->contextService()->traceId()}\n" .
+                "Trace: {$this->contextService()->traceId}\n" .
                 self::EMPTY_LINE;
 
             $this->makeRequest(self::CHANNEL_BUGS, [
@@ -291,6 +306,7 @@ readonly class AlertService extends AbstractService
     }
 
     /**
+     * @param non-empty-string $message
      * @param nlist<array{
      *     name: string,
      *     value: string,
@@ -316,6 +332,8 @@ readonly class AlertService extends AbstractService
     }
 
     /**
+     * @param non-empty-string $channel
+     * @param non-empty-string $message
      * @param nlist<array{
      *     name: string,
      *     value: string,
@@ -342,11 +360,12 @@ readonly class AlertService extends AbstractService
     }
 
     /**
+     * @param non-empty-string $channel
      * @param AlertMessage $message
      */
     private function makeRequest(string $channel, array $message): void
     {
-        if ($this->contextService()->env() === 'test') {
+        if ($this->contextService()->env === 'test') {
             return;
         }
 
@@ -365,9 +384,13 @@ readonly class AlertService extends AbstractService
         $this->sharedDiscordCache->removeLastMessage($channel);
     }
 
+    /**
+     * @param non-empty-string $channelId
+     * @return non-empty-string
+     */
     private function parseChannel(string $channelId): string
     {
-        $defaultChannels = array_keys($this->channels()[$this->contextService()->env()]);
+        $defaultChannels = array_keys($this->channels()[$this->contextService()->env]);
 
         if (!in_array($channelId, $defaultChannels, true)) {
             return $channelId;
@@ -375,6 +398,6 @@ readonly class AlertService extends AbstractService
 
         $configuration = $this->channels();
 
-        return $configuration[$this->contextService()->env()][$channelId];
+        return $configuration[$this->contextService()->env][$channelId];
     }
 }

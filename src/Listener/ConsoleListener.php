@@ -52,7 +52,7 @@ readonly abstract class ConsoleListener implements EventSubscriberInterface
             return;
         }
 
-        if ($this->contextService->env() === ContextService::DEV || $this->variableCache->refreshKey($path)) {
+        if ($this->contextService->env === ContextService::DEV || $this->variableCache->refreshKey($path)) {
             $tenantName = 'none';
 
             $args = $event->getInput()->getArguments();

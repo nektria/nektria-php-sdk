@@ -10,11 +10,11 @@ use Nektria\Document\User;
  * @extends SharedRedisCache<array{
  *     aiThreadId: string|null,
  *     apiKey: string,
- *     dniNie: string|null,
+ *     dniNie: non-empty-string|null,
  *     email: non-empty-string,
  *     id: uuid,
  *     name: non-empty-string,
- *     role: string,
+ *     role: non-empty-string,
  *     tenantId: uuid,
  *     warehouses: nlist<uuid>,
  * }>
@@ -29,6 +29,9 @@ class SharedUserV2Cache extends SharedRedisCache
         parent::__construct($redisDsn, $env);
     }
 
+    /**
+     * @param non-empty-string $key
+     */
     public function read(string $key): ?User
     {
         $data = $this->getItem($key);
@@ -71,11 +74,17 @@ class SharedUserV2Cache extends SharedRedisCache
         return $user;
     }
 
-    public function remove(string $id): void
+    /**
+     * @param non-empty-string $key
+     */
+    public function remove(string $key): void
     {
-        $this->removeItem($id);
+        $this->removeItem($key);
     }
 
+    /**
+     * @param non-empty-string $key
+     */
     public function save(string $key, User $user): void
     {
         $data = [

@@ -23,24 +23,6 @@ use const PHP_VERSION;
 
 readonly class CommonController extends Controller
 {
-    #[Route('/healthz', method: 'GET')]
-    public function getServiceHealth(HealthService $healthService): DocumentResponse
-    {
-        $data = $healthService->check();
-        ksort($data['results']);
-
-        return $this->documentResponse(
-            new ArrayDocument($data),
-            count($data['errors']) === 0 ? DocumentResponse::HTTP_OK : DocumentResponse::HTTP_SERVICE_UNAVAILABLE,
-        );
-    }
-
-    #[Route('/ping', method: 'GET')]
-    public function getServicePing(): DocumentResponse
-    {
-        return $this->documentResponse(new ArrayDocument(['response' => 'pong']));
-    }
-
     #[Route('/version', method: 'GET')]
     public function getProjectVersion(ContainerInterface $container, ContextService $contextService): DocumentResponse
     {
@@ -74,8 +56,8 @@ readonly class CommonController extends Controller
                 'version' => '',
             ];
         }
-        $versionFile['env'] ??= $contextService->env();
-        $versionFile['project'] ??= $contextService->project();
+        $versionFile['env'] ??= $contextService->env;
+        $versionFile['project'] ??= $contextService->project;
         $versionFile['migration'] = $migrationVersion;
 
         if ($this->requestData->hasField('php')) {
@@ -83,5 +65,23 @@ readonly class CommonController extends Controller
         }
 
         return $this->documentResponse(new ArrayDocument($versionFile));
+    }
+
+    #[Route('/healthz', method: 'GET')]
+    public function getServiceHealth(HealthService $healthService): DocumentResponse
+    {
+        $data = $healthService->check();
+        ksort($data['results']);
+
+        return $this->documentResponse(
+            new ArrayDocument($data),
+            count($data['errors']) === 0 ? DocumentResponse::HTTP_OK : DocumentResponse::HTTP_SERVICE_UNAVAILABLE,
+        );
+    }
+
+    #[Route('/ping', method: 'GET')]
+    public function getServicePing(): DocumentResponse
+    {
+        return $this->documentResponse(new ArrayDocument(['response' => 'pong']));
     }
 }

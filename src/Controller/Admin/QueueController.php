@@ -13,6 +13,9 @@ use Nektria\Util\Controller\Route;
 #[Route('/api/admin/queues')]
 readonly class QueueController extends Controller
 {
+    /**
+     * @param non-empty-string $queue
+     */
     #[Route('/{queue}', method: 'DELETE')]
     public function deleteQueueMessages(ArrayDocumentReadModel $arrayDocumentReadModel, string $queue): DocumentResponse
     {
@@ -21,6 +24,11 @@ readonly class QueueController extends Controller
         return $this->emptyResponse();
     }
 
+    /**
+     * @param non-empty-string $queue
+     * @param non-empty-string $field
+     * @param non-empty-string $value
+     */
     #[Route('/{queue}/{field}/{value}', method: 'DELETE')]
     public function deleteQueueMessagesByFieldValue(
         ArrayDocumentReadModel $arrayDocumentReadModel,
@@ -52,6 +60,9 @@ readonly class QueueController extends Controller
         return $this->documentResponse(new ArrayDocument($data));
     }
 
+    /**
+     * @param non-empty-string $ref
+     */
     #[Route('/{ref}', method: 'GET')]
     public function getQueueMessageFieldValues(
         string $ref,
@@ -59,7 +70,7 @@ readonly class QueueController extends Controller
     ): DocumentResponse {
         $list = $arrayDocumentReadModel->readValuesFromQueueMessages(
             queue: $ref,
-            field: $this->requestData->retrieveString('field'),
+            field: $this->requestData->retrieveNonEmptyString('field'),
         );
 
         return $this->documentResponse($list);

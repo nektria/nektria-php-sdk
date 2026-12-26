@@ -12,6 +12,9 @@ use Nektria\Document\DocumentCollection;
  */
 class ArrayDocumentReadModel extends ReadModel
 {
+    /**
+     * @param non-empty-string $queue
+     */
     public function deleteAQueue(string $queue): void
     {
         $this->getRawResult(
@@ -26,6 +29,11 @@ class ArrayDocumentReadModel extends ReadModel
         );
     }
 
+    /**
+     * @param non-empty-string $queue
+     * @param non-empty-string $field
+     * @param non-empty-string $value
+     */
     public function deleteQueuesFromFieldAndValue(string $queue, string $field, string $value): void
     {
         $this->getRawResults(
@@ -73,6 +81,10 @@ class ArrayDocumentReadModel extends ReadModel
     }
 
     /**
+     * @param non-empty-string $table
+     * @param non-empty-string $order
+     * @param positive-int $page
+     * @param positive-int $limit
      * @param nmap<scalar|null> $filters
      * @return DocumentCollection<ArrayDocument>
      */
@@ -114,6 +126,8 @@ class ArrayDocumentReadModel extends ReadModel
     }
 
     /**
+     * @param non-empty-string $field
+     * @param non-empty-string $queue
      * @return DocumentCollection<ArrayDocument>
      */
     public function readValuesFromQueueMessages(string $queue, string $field): DocumentCollection

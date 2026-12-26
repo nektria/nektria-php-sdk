@@ -63,9 +63,9 @@ readonly class Controller
 
     /**
      * @param array{
-     *     currentTry: int,
-     *     maxTries: int,
-     *     interval: int,
+     *     currentTry: non-negative-int,
+     *     maxTries: non-negative-int,
+     *     interval: non-negative-int,
      * }|null $retryOptions
      */
     protected function command(
@@ -88,9 +88,9 @@ readonly class Controller
 
     /**
      * @param array{
-     *     currentTry: int,
-     *     maxTries: int,
-     *     interval: int,
+     *     currentTry: non-negative-int,
+     *     maxTries: non-negative-int,
+     *     interval: non-negative-int,
      * }|null $retryOptions
      */
     protected function emptyResponse(

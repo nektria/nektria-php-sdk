@@ -11,6 +11,8 @@ readonly class ContextStamp implements StampInterface
     /**
      * @param uuid|null $tenantId
      * @param uuid|null $userId
+     * @param non-empty-string $context
+     * @param uuid $traceId
      */
     public function __construct(
         public string $traceId,

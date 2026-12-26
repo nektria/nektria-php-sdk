@@ -35,7 +35,7 @@ class BuildNkVersionConsole extends Console
             $this->output()->writeln(JsonUtil::encode([
                 'builtAt' => Clock::now()->iso8601String('Europe/Madrid'),
                 'hash' => $commit,
-                'project' => $this->contextService->project(),
+                'project' => $this->contextService->project,
                 'type' => 'Release',
                 'version' => $version,
             ], true));
@@ -43,7 +43,7 @@ class BuildNkVersionConsole extends Console
             $this->output()->writeln(JsonUtil::encode([
                 'builtAt' => Clock::now()->iso8601String('Europe/Madrid'),
                 'hash' => '',
-                'project' => $this->contextService->project(),
+                'project' => $this->contextService->project,
                 'type' => 'Development',
                 'version' => '',
             ], true));

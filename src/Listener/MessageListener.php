@@ -143,7 +143,7 @@ abstract class MessageListener implements EventSubscriberInterface
                 exception: $originalException,
                 extra: [
                     'context' => 'messenger',
-                    'role' => $this->contextService->context(),
+                    'role' => $this->contextService->context,
                     'code' => $this->normalizeClass($class),
                     'body' => $data,
                     'messageReceivedAt' => $this->messageStartedAt,
@@ -172,7 +172,7 @@ abstract class MessageListener implements EventSubscriberInterface
                 $key = "{$tenantName}-messenger-{$classHash}";
                 $key2 = "{$tenantName}-messenger-{$classHash}_count";
 
-                if ($this->contextService->env() === ContextService::DEV || $this->variableCache->refreshKey($key)) {
+                if ($this->contextService->env === ContextService::DEV || $this->variableCache->refreshKey($key)) {
                     $times = $this->variableCache->readInt($key2, 1);
                     $sendAlert = true;
                     if (
@@ -225,7 +225,7 @@ abstract class MessageListener implements EventSubscriberInterface
                 exception: $e,
                 extra: [
                     'context' => 'messenger2',
-                    'role' => $this->contextService->context(),
+                    'role' => $this->contextService->context,
                     'code' => $this->normalizeClass($class),
                     'messageReceivedAt' => $this->messageStartedAt,
                     'messageCompletedAt' => $this->messageCompletedAt,
@@ -351,7 +351,7 @@ abstract class MessageListener implements EventSubscriberInterface
             $this->alertService->sendThrowable(
                 $this->securityService->currentUser()?->tenant->name ?? 'none',
                 'QUEUE',
-                '',
+                '-',
                 [],
                 new ThrowableDocument($e),
             );

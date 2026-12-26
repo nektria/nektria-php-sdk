@@ -11,6 +11,10 @@ use function count;
  */
 class SharedAlertCache extends SharedRedisCache
 {
+    /**
+     * @param non-empty-string $channel
+     * @param non-empty-string $message
+     */
     public function addMessage(string $channel, string $message): void
     {
         $items = $this->read($channel);
@@ -24,6 +28,7 @@ class SharedAlertCache extends SharedRedisCache
     }
 
     /**
+     * @param non-empty-string $channel
      * @return nlist<string>
      */
     public function read(string $channel): array

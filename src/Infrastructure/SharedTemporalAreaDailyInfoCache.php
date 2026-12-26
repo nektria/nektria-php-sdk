@@ -26,6 +26,7 @@ use Nektria\Dto\LocalClock;
 class SharedTemporalAreaDailyInfoCache extends SharedRedisCache
 {
     /**
+     * @param uuid $tenantId
      * @return TemporalAreaDailyInfo
      */
     public function read(string $tenantId, LocalClock $date, string $area): array
@@ -50,6 +51,7 @@ class SharedTemporalAreaDailyInfoCache extends SharedRedisCache
     }
 
     /**
+     * @param uuid $tenantId
      * @return nmap<nmap<TemporalAreaDailyInfo>>
      */
     public function readFull(string $tenantId): array
@@ -57,12 +59,16 @@ class SharedTemporalAreaDailyInfoCache extends SharedRedisCache
         return $this->getItem($tenantId) ?? [];
     }
 
+    /**
+     * @param uuid $tenantId
+     */
     public function remove(string $tenantId): void
     {
         $this->removeItem($tenantId);
     }
 
     /**
+     * @param uuid $tenantId
      * @param TemporalAreaDailyInfo $data
      */
     public function save(string $tenantId, LocalClock $date, string $area, array $data): void

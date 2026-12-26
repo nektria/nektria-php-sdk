@@ -22,6 +22,9 @@ use Nektria\Dto\TenantMetadata;
  */
 class SharedTenantCache extends SharedRedisCache
 {
+    /**
+     * @param non-empty-string $key
+     */
     public function read(string $key): ?Tenant
     {
         $data = $this->getItem($key);

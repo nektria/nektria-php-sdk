@@ -10,7 +10,11 @@ use Nektria\Service\ContextService;
 readonly class WarehouseSharedInfo extends Document
 {
     /**
-     * @param nlist<string> $areas
+     * @param uuid $id
+     * @param uuid $tenantId
+     * @param non-empty-string $name
+     * @param non-empty-string $timezone
+     * @param nlist<non-empty-string> $areas
      */
     public function __construct(
         public string $id,

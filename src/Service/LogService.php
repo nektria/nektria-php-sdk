@@ -61,7 +61,7 @@ readonly class LogService extends AbstractService
                 'labels' => $this->registry()->getMetadata()->data(),
                 'message' => $message,
                 'payload' => $payload,
-                'project' => $this->contextService->project(),
+                'project' => $this->contextService->project,
                 'tenantName' => $user->tenant->alias ?? 'none',
                 'tenant' => $user->tenant->id ?? 'none',
                 'auth' => $user->id ?? 'none',
@@ -138,8 +138,8 @@ readonly class LogService extends AbstractService
                 'logging.googleapis.com/labels' => [
                     ...$this->registry()->getMetadata()->data(),
                     ...[
-                        'app' => $this->contextService->project(),
-                        'env' => $this->contextService->env(),
+                        'app' => $this->contextService->project,
+                        'env' => $this->contextService->env,
                         'tenantName' => $user->tenant->alias ?? 'none',
                         'tenant' => $user->tenant->id ?? 'none',
                         'auth' => $user->id ?? 'none',
@@ -149,7 +149,7 @@ readonly class LogService extends AbstractService
                 'logging.googleapis.com/trace_sampled' => false,
             ];
 
-            $data['logging.googleapis.com/trace'] = $this->contextService->traceId();
+            $data['logging.googleapis.com/trace'] = $this->contextService->traceId;
 
             $payload = [
                 'type' => $exception::class,
@@ -227,13 +227,13 @@ readonly class LogService extends AbstractService
                 'severity' => self::DEBUG,
                 'logging.googleapis.com/labels' => [...($log['labels'] ?? []), ...[
                     'app' => $log['project'],
-                    'env' => $this->contextService->env(),
+                    'env' => $this->contextService->env,
                     'tenantName' => $log['tenantName'] ?? 'none',
                     'tenant' => $log['tenant'] ?? 'none',
                     'auth' => $log['auth'] ?? 'none',
                     'apiVersion' => $this->contextService->apiVersion,
                 ]],
-                'logging.googleapis.com/trace' => $this->contextService->traceId(),
+                'logging.googleapis.com/trace' => $this->contextService->traceId,
                 'logging.googleapis.com/trace_sampled' => false,
             ];
 
@@ -280,17 +280,17 @@ readonly class LogService extends AbstractService
 
         $data = [
             'message' => $message,
-            'logName' => "projects/nektria/logs/{$this->contextService->project()}",
+            'logName' => "projects/nektria/logs/{$this->contextService->project}",
             'severity' => $level,
             'logging.googleapis.com/labels' => [...$this->registry()->getMetadata()->data(), ...[
-                'app' => $this->contextService->project(),
-                'env' => $this->contextService->env(),
+                'app' => $this->contextService->project,
+                'env' => $this->contextService->env,
                 'tenantName' => $user->tenant->alias ?? 'none',
                 'tenant' => $user->tenant->id ?? 'none',
                 'auth' => $user->id ?? 'none',
                 'apiVersion' => $this->contextService->apiVersion,
             ]],
-            'logging.googleapis.com/trace' => $this->contextService->traceId(),
+            'logging.googleapis.com/trace' => $this->contextService->traceId,
             'logging.googleapis.com/trace_sampled' => false,
         ];
 

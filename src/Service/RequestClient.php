@@ -14,7 +14,7 @@ readonly class RequestClient extends BaseRequestClient
         return [
             'Content-Type' => 'application/json',
             'User-Agent' => 'Nektria/1.0',
-            'X-Origin' => $this->contextService()->project(),
+            'X-Origin' => $this->contextService()->project,
         ];
     }
 }

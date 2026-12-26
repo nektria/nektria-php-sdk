@@ -23,8 +23,8 @@ class DocumentResponse extends JsonResponse
         } elseif (
             $this->document instanceof DocumentCollection
             && (
-                $context->context() === ContextService::PUBLIC_V2
-                || $context->context() === ContextService::PRIVATE
+                $context->context === ContextService::PUBLIC_V2
+                || $context->context === ContextService::PRIVATE
             )
         ) {
             parent::__construct([
