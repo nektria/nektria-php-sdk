@@ -12,6 +12,7 @@ class FileUtil
 {
     /**
      * @param nmatrix<string> $data
+     * @return non-empty-string
      */
     public static function createCsv(array $data, ?string $filename = null): string
     {
@@ -34,6 +35,9 @@ class FileUtil
         return $path;
     }
 
+    /**
+     * @param non-empty-string $file
+     */
     public static function delete(string $file): void
     {
         if (unlink($file) === false) {
@@ -41,16 +45,25 @@ class FileUtil
         }
     }
 
+    /**
+     * @param non-empty-string $file
+     */
     public static function loadCsvReader(string $file, string $separator = ','): CsvFileReader
     {
         return new CsvFileReader($file, $separator);
     }
 
+    /**
+     * @param non-empty-string $file
+     */
     public static function loadFileReader(string $file): FileReader
     {
         return new FileReader($file);
     }
 
+    /**
+     * @param non-empty-string $file
+     */
     public static function read(string $file): string
     {
         $content = file_get_contents($file);
@@ -61,6 +74,9 @@ class FileUtil
         return $content;
     }
 
+    /**
+     * @param non-empty-string $file
+     */
     public static function tmpWrite(string $file, string $content): void
     {
         if (file_put_contents("/tmp/{$file}", $content) === false) {
@@ -68,6 +84,9 @@ class FileUtil
         }
     }
 
+    /**
+     * @param non-empty-string $file
+     */
     public static function write(string $file, string $content): void
     {
         if (file_put_contents($file, $content) === false) {

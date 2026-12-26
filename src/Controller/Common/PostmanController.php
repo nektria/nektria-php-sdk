@@ -711,6 +711,7 @@ readonly class PostmanController extends Controller
     }
 
     /**
+     * @param non-empty-string $file
      * @return nmap<mixed>|null
      */
     private function buildPostmanRequestBody(string $file, string $method): ?array

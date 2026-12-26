@@ -34,6 +34,7 @@ class JsonUtil
     }
 
     /**
+     * @param non-empty-string $file
      * @return nmap<mixed>
      */
     public static function file(string $file): array

@@ -120,6 +120,10 @@ class SetupMessageConsole extends Console
         }
     }
 
+    /**
+     * @param non-empty-string $from
+     * @param non-empty-string $to
+     */
     private function copyFile(string $from, string $to): void
     {
         FileUtil::write($to, $this->fix(FileUtil::read($from)));

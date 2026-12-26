@@ -127,6 +127,7 @@ readonly class Controller
             return null;
         }
 
+        /** @var non-empty-string $path */
         $path = $uploadedFile->getRealPath();
 
         return match ($uploadedFile->getClientMimeType()) {

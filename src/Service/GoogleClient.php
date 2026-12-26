@@ -19,6 +19,7 @@ readonly class GoogleClient extends AbstractService
     public const int TTL = 3600;
 
     /**
+     * @param non-empty-string $googleCredentialsFile
      * @param nlist<string> $googleScopes
      */
     public function __construct(
