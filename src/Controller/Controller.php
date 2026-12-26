@@ -106,6 +106,10 @@ readonly class Controller
         return new DocumentResponse(new ArrayDocument([]), $this->context, Response::HTTP_NO_CONTENT);
     }
 
+    /**
+     * @param non-empty-string $field
+     * @return non-empty-string|null
+     */
     protected function getFile(string $field): ?string
     {
         /** @var UploadedFile|null $file */
@@ -115,7 +119,10 @@ readonly class Controller
             return null;
         }
 
-        return $file->getRealPath();
+        /** @var non-empty-string $path */
+        $path = $file->getRealPath();
+
+        return $path;
     }
 
     protected function getFileReader(string $field, string $separator = ','): ?FileReader
@@ -150,6 +157,10 @@ readonly class Controller
         return new DocumentResponse($document, $this->context, $status);
     }
 
+    /**
+     * @param non-empty-string $field
+     * @return non-empty-string
+     */
     protected function retrieveFile(string $field): string
     {
         $file = $this->getFile($field);
